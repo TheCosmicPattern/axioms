@@ -1,0 +1,21 @@
+# Python bytecode & packaging caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS & editor clutter
+.DS_Store
+._*
+.vscode/
+.idea/
+*.tmp
+*.bak

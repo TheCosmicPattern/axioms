@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these axioms, relation compendia, terminology bridges, or the pure-relations package in research or engineering work, cite using the metadata below."
+type: software
+title: "AXIOMS & pure-relations: Exact Relational Verification and First-Principles Structural Bridges"
+abstract: "Zero-dependency exact integer, rational, and interval Python audit library (`pure-relations`) paired with 15 mutually transitive Core Axiom Faces, 23 subject relation compendia, 165 typed mathematical objects, 200 reversible cross-domain terminology bridges, 36 cross-domain theorems, and 16 executable counterexample diagnostics."
+authors:
+  - name: "TheCosmicPattern"
+license: "Apache-2.0"
+version: "1.0.0"
+date-released: "2026-11-29"
+repository-code: "https://github.com/TheCosmicPattern/axioms"
+url: "https://github.com/TheCosmicPattern"
+keywords:
+  - "exact-arithmetic"
+  - "rational-intervals"
+  - "smith-normal-form"
+  - "causal-inference"
+  - "functional-dependencies"
+  - "coding-theory"
+  - "group-cohomology"
+  - "formal-verification"

@@ -1,0 +1,30 @@
+AXIOMS / pure_relations — Multi-Epimorphic Relational Foundations
+Copyright 2026 TheCosmicPattern
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+========================================================================
+DEFENSIVE PUBLIC PRIOR-ART DISCLOSURE & PUBLIC-DOMAIN DEDICATION NOTICE
+========================================================================
+
+All mathematical formulations, axiom systems (Faces I-XV), cross-domain
+bridge structures, exact zero-float rational/integer algorithms, bit-routing
+identities, complement-paired encoding mechanisms, and self-verifying computational
+engines contained in this directory are hereby placed into the public record
+as unrestricted defensive prior art pursuant to 35 U.S.C. § 102(a)(1) and
+European Patent Convention Article 54(2).
+
+This disclosure is intended to enable broad academic, commercial, hardware,
+scientific, and open-source adoption without proprietary enclosure or patent
+monopolization, while preserving attribution and warranty terms under the
+Apache-2.0 License.

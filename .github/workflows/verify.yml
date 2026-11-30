@@ -1,0 +1,45 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pure-relations without external dependencies and smoke-test CLI
+        run: |
+          python3 -m pip install --no-deps -e .
+          pure-relations --explain-misunderstandings whole > /dev/null
+          pure-relations --audit-misunderstandings default > /dev/null
+      - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
+        run: |
+          python3 -B -W error -m pure_relations --verify
+          python3 -B -W error verification/probes.py
+          python3 -B -W error verification/self_audit_axioms.py
+          python3 -B -W error shipping_pack/verify_shipping_pack.py
+      - name: Verify standalone clean-room copy of pure_relations
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          tmp=$(mktemp -d)
+          cp -r pure_relations "$tmp/"
+          (cd "$tmp" && python3 -B -W error -m pure_relations --verify)
+          rm -rf "$tmp"

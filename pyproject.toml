@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pure-relations"
+version = "1.0.0"
+description = "Zero-dependency exact integer/rational relational, algebraic, geometric, coding, and causal audit library (rejects runtime floats)."
+readme = "shipping_pack/PURE_RELATIONS_QUICKSTART.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [{ name = "TheCosmicPattern" }]
+dependencies = []
+keywords = [
+    "exact-arithmetic",
+    "rational-intervals",
+    "smith-normal-form",
+    "causal-inference",
+    "functional-dependencies",
+    "coding-theory",
+    "formal-verification",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://github.com/TheCosmicPattern/axioms"
+Repository = "https://github.com/TheCosmicPattern/axioms"
+Documentation = "https://github.com/TheCosmicPattern/axioms/blob/main/INDEX.md"
+Issues = "https://github.com/TheCosmicPattern/axioms/issues"
+
+[project.scripts]
+pure-relations = "pure_relations.cli:_cli_main"
+
+[tool.setuptools]
+packages = ["pure_relations"]
