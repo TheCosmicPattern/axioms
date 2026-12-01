@@ -28,13 +28,13 @@ A library that computes with exact whole numbers and fractions instead of floati
 
 Some entries name the author's own working records — a liability ledger, a footing ledger, and the small programs that generate these pages from them. **Those are not published.** They are named so that each entry stays traceable on the author's side, and nothing here depends on your being able to open them: every claim made about *this* repository can be checked against *this* repository, with the commands in its `README.md`.
 
-On 2026-11-30 this repository has **4 open**, **18 fixed** and **1 withdrawn** entries.
+On 2026-11-30 this repository has **5 open**, **18 fixed** and **1 withdrawn** entries.
 
 A **withdrawn** entry is one the author filed and then took back, because the defect it alleged was not a defect. They are kept, with their grounds, for the same reason the fixed ones are: a reader deciding whether to trust this record is owed the times it was wrong *about itself*, not only the times the mathematics was wrong.
 
 ---
 
-## Still open (4)
+## Still open (5)
 
 ### `L20` — a claim was typed differently in two places
 
@@ -85,6 +85,18 @@ A **withdrawn** entry is one the author filed and then took back, because the de
 **How it is known.** The host's help pages, read 2026-11-30 (Edit published records; Manage files; Manage versions; Describe software): a record's title, creators and description can be edited at any time; its files within thirty days of publication, and after that by a justified request to the host's support (the two pages differ on the first half); its owner can delete it within thirty days, and after that only in justified cases such as exposed personal data; a new version is a new record linked to the others; public access to a record's files can be restricted by its owner at any time; releases of a connected repository are ingested automatically; and where both metadata files are present only the JSON one is read. NOT FOUND on those pages: whether a bare tag is ingested, whether an ingested release is published without a further step, and whether it can join the versions of an existing record. On disk the same day: no tree that ships has a tag; one of the five has a remote; none has the JSON metadata file; none names either deposit.
 
 **The fix.** DONE: bin/release_lint.py has a held-records check, asked of every tree that ships. The record numbers are read from the locus of every ledger row still open, so nothing is typed into the gate; a tree naming one fails; the check releases a record when its row closes. Row 2.8 now says the DOI half waits for L76 and L77 and that PyPI does not. Document 12 section 2 is rewritten from the host's pages, with what they do not say listed as not found. HELD, AND MINE WHEN L76 CLOSES: before a GitHub release is created on a connected repository, settle in the tree whether the release record states its relation to the paper's record. That relation is written in the JSON metadata file, and where that file is present the host reads nothing from the citation file, so it must declare the same entity. NOT MINE: what a second version of the paper says.
+
+### `L79` — a working practice, not a defect in the mathematics
+
+*Severity: high. Standing: open.*
+
+**Where.** 00_RELEASE_ARCHITECTURE.md, the repository map and the launch order; 03_LAUNCH_SEQUENCE.md rows 2.9, 3.2 and 6.6; 02_FOOTING_LEDGER.tsv, the venue_candidates column; 13_MECHANISMS.tsv, 14_ROUTES.md and bin/route_units.py (new)
+
+**What is wrong.** THE RELEASE WAS LAID OUT BY REPOSITORY, AND A REPOSITORY IS NOT A DESTINATION. Asked how many repositories the work needs, I answered with five trees and a percentage for each. The author's correction that day was that all of it has to depend on where the information goes, to whom, how, and by what submission or push mechanism. The footing ledger had held a venue cell for every one of its units for two days and nothing here read it. Read, most units have several routes, each with its own receiver, its own payload form and its own rules, and a status per repository describes none of them. The receiving ends' own rules, read from their pages, overturn steps this directory had written: the software journal asks six months of public history before submission, and the launch sequence had that submission in its second step; the preprint server refuses Markdown and PDF made from TeX, and the riemann manuscript and the notes cut from it are Markdown; a first contribution to the symbolic-mathematics project writes a name and an email into its contributor file; and the makers' section of the link aggregator excludes reading material, which two of the three planned posts are. The count was also wrong in kind: a pull request needs a fork, which is a repository, and the twelve notes have a home with no tree.
+
+**How it is known.** The receivers' own pages, read 2026-11-30: the journal's submitting, paper, review-criteria and policies pages; the preprint server's endorsement, submit, identity and submission-agreement pages; the package index's trusted-publisher page and the packaging guide; the hook framework's two pages; the symbolic-mathematics project's contributor guide; the makers' section rules; two projects' contributing files. On disk the same day, from bin/route_units.py: the routes, their states and the residue in 14_ROUTES.md section 2. NOT READ: any journal's or conference's own rules, three of the four projects a pull request would go to, and the topic forums.
+
+**The fix.** DONE: 13_MECHANISMS.tsv holds one row per receiving mechanism, with whether its rule was read; bin/route_units.py resolves every venue cell to those rows, checks each payload among the tracked files of the tree that ships, keeps what it cannot match, and counts the trees and forks the routes require; 14_ROUTES.md carries the result and what it changes; launch rows 2.9, 3.2 and 6.6 are amended in place with the date. OPEN, MINE: a TeX source for each unit whose route is the preprint server and whose source is Markdown; a tree for the notes; the payload each remaining mechanism takes, in the order of section 4 of that document. THE AUTHOR'S: every final act, since each is an account, an identity, an endorsement or a post; and whether a name and an email may be written into another project's contributor file.
 
 ---
 
