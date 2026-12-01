@@ -28,27 +28,13 @@ A library that computes with exact whole numbers and fractions instead of floati
 
 Some entries name the author's own working records — a liability ledger, a footing ledger, and the small programs that generate these pages from them. **Those are not published.** They are named so that each entry stays traceable on the author's side, and nothing here depends on your being able to open them: every claim made about *this* repository can be checked against *this* repository, with the commands in its `README.md`.
 
-On 2026-12-01 this repository has **7 open**, **20 fixed** and **1 withdrawn** entries.
+On 2026-12-01 this repository has **6 open**, **22 fixed** and **1 withdrawn** entries.
 
 A **withdrawn** entry is one the author filed and then took back, because the defect it alleged was not a defect. They are kept, with their grounds, for the same reason the fixed ones are: a reader deciding whether to trust this record is owed the times it was wrong *about itself*, not only the times the mathematics was wrong.
 
 ---
 
-## Still open (7)
-
-### `L20` — a claim was typed differently in two places
-
-*Severity: medium. Standing: open.*
-
-**Where.** AXIOMS pure_relations UT09 and probes P28; RH shipping_pack/FOOTING_LEDGER.md row F1
-
-**What is wrong.** The Honda height-h exact valuation equality is carried in AXIOMS as a passing check (UT09, P28) across p in {2,3,5,7}, h <= 5, while the RH footing ledger types the general-m induction as OPEN. Two repositories disagreeing about the same claim is exactly what a referee looks for.
-
-**How it is known.** AXIOMS --verify output UT09/P28 run 2026-11-29; FOOTING_LEDGER row F1
-
-**The fix.** Type it identically in both: proved at m=0 and m=1; machine-verified exact across the stated range; general-m induction open. One wording, both repositories. FOOTING_LEDGER row F1 already carries that wording; AXIOMS needs the same sentence at UT09 and in atlas/THEOREM_ATLAS.md. TARGET WORDING SUPERSEDED 2026-11-29 (L53). The sentence this row prescribed for both repositories typed the general-m induction OPEN, and it came from the out-of-date footing ledger rather than from the live tree. The author's own CORRECTION banner retires it at commit 61980d6: the general height-h equality is closed by the mod/log dissolution -- mod to support via the Honda functional equation l_h(X) = X + (1/p) l_h(X^(p^h)) with p^(hj) = 1 mod q, and log to a cancelled digit-sum via STAR, v_p(u_(1+mq)) = -m + (s_p - 1)/(p - 1), which cancels the loss EXACTLY rather than bounding it. Re-run for this sweep: scripts/honda_height_h_exact.py reports the valuation EQUALITY and the support exact across p in {2,3,5,7}, h <= 5, with FE and STAR both exact across 12 (p,h) pairs and the anchors m=0 and m=1 closed by hand. So the one wording to carry in both places is: proved at m=0 and m=1, the general case closed by the mod/log dissolution, machine-verified exact across the stated range. Row F1 of the rewritten FOOTING_LEDGER.md already carries that; AXIOMS UT09 and atlas/THEOREM_ATLAS.md still need it.
-
-**Where it stands now.** STILL OPEN -- and note the two repositories now disagree in the opposite direction from the one this row was filed for.
+## Still open (6)
 
 ### `L21` — a count that had drifted from its source
 
@@ -98,7 +84,9 @@ A **withdrawn** entry is one the author filed and then took back, because the de
 
 **The fix.** DONE: 13_MECHANISMS.tsv holds one row per receiving mechanism, with whether its rule was read; bin/route_units.py resolves every venue cell to those rows, checks each payload among the tracked files of the tree that ships, keeps what it cannot match, and counts the trees and forks the routes require; 14_ROUTES.md carries the result and what it changes; launch rows 2.9, 3.2 and 6.6 are amended in place with the date. OPEN, MINE: a TeX source for each unit whose route is the preprint server and whose source is Markdown; a tree for the notes; the payload each remaining mechanism takes, in the order of section 4 of that document. THE AUTHOR'S: every final act, since each is an account, an identity, an endorsement or a post; and whether a name and an email may be written into another project's contributor file. SAID BY THE AUTHOR ON 2026-12-01: the trees are not ideal for the roles the routes describe, and I had described those roles without trying to make the trees fit them. STARTED THAT DAY, WITH THE TREE THAT HAS THE MOST ROUTES: the kernels venue cells themselves say stb-style, which is one repository in which each header is its own landing, so the tree is not split; each header is owed a page for the reader its routes send, with the smallest program that uses it and what its code does at its edges, read from the code. The first is built for the exact dot product, the header three of its routes point at: the header was read whole, its example was compiled under the tree's own flags and run, and its page states five things the front door did not, among them that a row longer than 1536 columns is shortened without an error. make examples builds and runs it, in CI as well. These files are kept under payload/kernels/ in this directory at the paths they ship at, because the research tree is read here and not written. NOT
 
-**Where it stands now.** DONE: the other four headers; a manifest and a root of its own for the linter; a paper file for the second software journal route; TeX for fourteen preprint routes, which cannot be built or compiled on this machine, where neither the converter nor the TeX engine is installed. 2026-12-01, LATER THE SAME DAY: the author's instruction was to manage what is owed so that it is actioned and not stated, to fix what is found broken and not leave it, and to keep to the prize, which is true and valuable things pushed. 15_OWED.tsv and bin/owed.py are that: each piece of owed work is a row with the command that says whether it is done, and nothing is marked done by hand. The second header page is built the same way as the first. The front page's speed for the winding header is now what the verifier printed that day, with the earlier figure kept and labelled; the RFC loses this directory's unit code from its title and says that its package is proposed and not built.
+**What was done.** DONE: the other four headers; a manifest and a root of its own for the linter; a paper file for the second software journal route; TeX for fourteen preprint routes, which cannot be built or compiled on this machine, where neither the converter nor the TeX engine is installed. 2026-12-01, LATER THE SAME DAY: the author's instruction was to manage what is owed so that it is actioned and not stated, to fix what is found broken and not leave it, and to keep to the prize, which is true and valuable things pushed. 15_OWED.tsv and bin/owed.py are that: each piece of owed work is a row with the command that says whether it is done, and nothing is marked done by hand. The second header page is built the same way as the first. The front page's speed for the winding header is now what the verifier printed that day, with the earlier figure kept and labelled; the RFC loses this directory's unit code from its title and says that its package is proposed and not built.
+
+**Where it stands now.** CORRECTED 2026-12-01: the sentence above that no TeX engine is installed on this machine was false when checked that day. tectonic 0.17.0 is installed and compiles amsart sources; it compiled both RH notes here. What is not installed is a Markdown converter. So a TeX source written directly can be built and checked here, and only a route whose source is Markdown still waits on a converter or on being written in TeX (O10 restated). The notes still have no tree of their own (O41).
 
 ### `L85` — a working practice, not a defect in the mathematics
 
@@ -126,7 +114,7 @@ A **withdrawn** entry is one the author filed and then took back, because the de
 
 ---
 
-## Fixed, kept on the record (20)
+## Fixed, kept on the record (22)
 
 Recorded rather than quietly corrected, so that you can see what was wrong and judge the correction for yourself. The author's full entry for each is longer than the summary here.
 
@@ -135,6 +123,7 @@ Recorded rather than quietly corrected, so that you can see what was wrong and j
 | `L03` | who the author is, stated inconsistently | BLOCKER | One body of work carried three different author strings across its five repositories -- two variants of the author's name and one earlier form -- spread over the citation metadata, the paper front matter and the git configuration. The consequences are… |
 | `L14` | work was not under version control | MEDIUM | The repository had zero commits -- everything staged. No history, no provenance, nothing to tag for a Zenodo DOI. |
 | `L16` | a front page pointed at material held back | HIGH | A Tier-I instrument page advertised "Upcoming Companion Papers (Collatz, RH, and The Cosmic Pattern)" -- handing a reader of the exact-arithmetic library a forward reference to the two highest-risk claims in the programme, on the library's own front page. |
+| `L20` | a claim was typed differently in two places | MEDIUM | The Honda height-h exact valuation equality is carried in AXIOMS as a passing check (UT09, P28) across p in {2,3,5,7}, h <= 5, while the RH footing ledger types the general-m induction as OPEN. Two repositories disagreeing about the same claim is exactly… |
 | `L26` | a working practice, not a defect in the mathematics | MEDIUM | The "24-to-5 portfolio" is referenced by name in every shipping pack and had never been written down in one place, so no one could see the whole portfolio, its footings or its ship order at once. The LLMs pack's eight candidates in particular were… |
 | `L29` | something that should have been disclosed was not | BLOCKER | Found after the first audit pass rather than in it, and it was the real authorship liability, which the first pass framed wrongly as a choice of name. NO repository carried an AI-use disclosure. No model was listed as an author anywhere (all five CITATION.cff and every paper front… |
 | `L30` | a working practice, not a defect in the mathematics | MEDIUM | Each shipping pack opened with a significance table -- what each corpus contributes to and gains from the others. That is promotion: it asserts relevance without proving a relation. One of the packs says so about itself ('the methodology wants a PROVED… |
@@ -152,6 +141,7 @@ Recorded rather than quietly corrected, so that you can see what was wrong and j
 | `L73` | a working practice, not a defect in the mathematics | HIGH | FOUND BY RUNNING THE WHOLE SUITE BEFORE A COMMIT, and then by following each red result to its cause instead of to its nearest fix. ONE LAW, BROKEN FOUR WAYS: a repair made to a derived thing lasts until the thing is derived again. (1) The kernels export… |
 | `L81` | a working practice, not a defect in the mathematics | HIGH | EVERY EXPORT READ THE WORKING FILES OF ITS SOURCE, SO WHAT SHIPPED CORRESPONDED TO NO COMMIT. An edit another session had not finished, or had not committed, travelled into a tree that ships; and a check that takes a quarter of an hour could be overtaken… |
 | `L87` | a working practice, not a defect in the mathematics | HIGH | TOLD TO UPDATE THE LENS REPOSITORY AND RE-UPLOAD IT, THE FIRST PUSH WAS A DIFFERENT, GENERIC TOOL WITH NONE OF THE LENS'S CONTENT. It was built after reading 3 of the lens's 23 files and none of the on-disk notes the instruction named. The author: the lens… |
+| `L88` | a claim stronger than the evidence | HIGH | THE FIRST SCAN REPORTED 26 OF 126 SEQUENCES IN THREE UNSETTLED CLASSES AND I PRESENTED THAT AS A RESULT. The author: these map what needs to be improved. They were defects of the search: a ten-term run is shared by hundreds of unrelated small-valued… |
 
 ---
 
