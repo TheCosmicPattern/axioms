@@ -38,7 +38,7 @@ It goes into [`ERRATA.md`](ERRATA.md) together with the evidence for it, whether
 Two things will save you time:
 
 - **[`ERRATA.md`](ERRATA.md)** — several of the obvious objections are already filed there, by the author, with their grounds.
-- **The checks.** Every asserted claim here ships with an executable check; `README.md` gives the commands. Running them is the fastest way to tell a real defect from a misreading.
+- **The checks.** Every claim here that a check can decide ships with that check, and a figure measured elsewhere says so where it is stated; `README.md` gives the commands. Running them is the fastest way to tell a real defect from a misreading.
 
 ---
 
