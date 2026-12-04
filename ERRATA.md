@@ -28,25 +28,13 @@ A library that computes with exact whole numbers and fractions instead of floati
 
 Some entries name the author's own working records — a liability ledger, a footing ledger, and the small programs that generate these pages from them. **Those are not published.** They are named so that each entry stays traceable on the author's side, and nothing here depends on your being able to open them: every claim made about *this* repository can be checked against *this* repository, with the commands in its `README.md`.
 
-On 2026-12-02 this repository has **6 open**, **22 fixed** and **1 withdrawn** entries.
+On 2026-12-04 this repository has **5 open**, **23 fixed** and **1 withdrawn** entries.
 
 A **withdrawn** entry is one the author filed and then took back, because the defect it alleged was not a defect. They are kept, with their grounds, for the same reason the fixed ones are: a reader deciding whether to trust this record is owed the times it was wrong *about itself*, not only the times the mathematics was wrong.
 
 ---
 
-## Still open (6)
-
-### `L21` — a count that had drifted from its source
-
-*Severity: low. Standing: open.*
-
-**Where.** shipping_pack/AXIOMS_SHIPPING_PACK.md section 2
-
-**What is wrong.** Says "pure_relations/ (18 stdlib modules)" while the directory holds 19 entries and the README describes the same folder by its class count.
-
-**How it is known.** ls pure_relations = 19 entries; AXIOMS_SHIPPING_PACK.md l.24
-
-**The fix.** Emit the module count from self_audit_axioms.py Gate 1 and quote the emitted value; add it to release_lint.py alongside the terminology counts.
+## Still open (5)
 
 ### `L70` — accountability
 
@@ -114,7 +102,7 @@ A **withdrawn** entry is one the author filed and then took back, because the de
 
 ---
 
-## Fixed, kept on the record (22)
+## Fixed, kept on the record (23)
 
 Recorded rather than quietly corrected, so that you can see what was wrong and judge the correction for yourself. The author's full entry for each is longer than the summary here.
 
@@ -124,6 +112,7 @@ Recorded rather than quietly corrected, so that you can see what was wrong and j
 | `L14` | work was not under version control | MEDIUM | The repository had zero commits -- everything staged. No history, no provenance, nothing to tag for a Zenodo DOI. |
 | `L16` | a front page pointed at material held back | HIGH | A Tier-I instrument page advertised "Upcoming Companion Papers (Collatz, RH, and The Cosmic Pattern)" -- handing a reader of the exact-arithmetic library a forward reference to the two highest-risk claims in the programme, on the library's own front page. |
 | `L20` | a claim was typed differently in two places | MEDIUM | The Honda height-h exact valuation equality is carried in AXIOMS as a passing check (UT09, P28) across p in {2,3,5,7}, h <= 5, while the RH footing ledger types the general-m induction as OPEN. Two repositories disagreeing about the same claim is exactly… |
+| `L21` | a count that had drifted from its source | LOW | Says "pure_relations/ (18 stdlib modules)" while the directory holds 19 entries and the README describes the same folder by its class count. |
 | `L26` | a working practice, not a defect in the mathematics | MEDIUM | The "24-to-5 portfolio" is referenced by name in every shipping pack and had never been written down in one place, so no one could see the whole portfolio, its footings or its ship order at once. The LLMs pack's eight candidates in particular were… |
 | `L29` | something that should have been disclosed was not | BLOCKER | Found after the first audit pass rather than in it, and it was the real authorship liability, which the first pass framed wrongly as a choice of name. NO repository carried an AI-use disclosure. No model was listed as an author anywhere (all five CITATION.cff and every paper front… |
 | `L30` | a working practice, not a defect in the mathematics | MEDIUM | Each shipping pack opened with a significance table -- what each corpus contributes to and gains from the others. That is promotion: it asserts relevance without proving a relation. One of the packs says so about itself ('the methodology wants a PROVED… |
