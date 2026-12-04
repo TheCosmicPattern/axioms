@@ -164,6 +164,9 @@ def gate_1_ast_and_inventory() -> tuple[bool, dict[str, int], list[str]]:
     cli_src = (ROOT / "pure_relations" / "cli.py").read_text(encoding="utf-8")
     cli_count = len(re.findall(r'mode\.add_argument\(\s*"(--[a-z0-9-]+)"', cli_src))
 
+    mod_count = len(pkg_files)
+    if mod_count != 18:
+        errors.append(f"pure_relations/*.py module count={mod_count}, expected 18")
     if class_count != 68:
         errors.append(f"pure_relations/*.py AST class count={class_count}, expected 68")
     if pub_count != 76:
@@ -185,7 +188,10 @@ def gate_1_ast_and_inventory() -> tuple[bool, dict[str, int], list[str]]:
     except Exception as exc:
         errors.append(f"Engine @staticmethod instance-call check failed: {exc}")
 
-    return len(errors) == 0, {"classes": class_count, "pub_names": pub_count, "cli_flags": cli_count}, errors
+    return len(errors) == 0, {
+        "modules": mod_count, "classes": class_count,
+        "pub_names": pub_count, "cli_flags": cli_count,
+    }, errors
 
 
 DOCKET_STUB_PATTERN = re.compile(
@@ -436,6 +442,7 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
     checks: dict[str, tuple[str, ...]] = {
         "INDEX.md": (
             "15", "23", "36", "165", "200",
+            f"`{counts['modules']}` source files",
             str(counts["classes"]), str(counts["pub_names"]), str(counts["cli_flags"]),
             f"{verify_passed}/{verify_passed}", f"{probe_passed}/{probe_passed}",
             "(1, 1, 1, 1, 1, 1, 1, 2)", "0x68E160", "20,408", "[15, 4, 8]", "5,338,123",
@@ -452,6 +459,15 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
             "UniversalTransitionBridgeEngine",
             "MisunderstandingDiagnosticEngine",
             "atlas/MISUNDERSTANDINGS.md",
+        ),
+        "shipping_pack/AXIOMS_SHIPPING_PACK.md": (
+            f"`{counts['modules']}` stdlib modules",
+            f"`{counts['classes']}` classes",
+            f"`{counts['pub_names']}` `PUBLIC_API` exports",
+            f"`{counts['cli_flags']}` CLI flags",
+            "165", "200",
+            f"{verify_passed}/{verify_passed}", f"{probe_passed}/{probe_passed}",
+            "`9/9`",
         ),
     }
     for fname, tokens in checks.items():
@@ -657,7 +673,7 @@ def main() -> int:
     ok9, err9 = gate_9_cleanroom_isolation(v_passed)
 
     gates = [
-        ("Gate 1: AST & Package Inventory", ok1, f"classes={counts['classes']}, pub={counts['pub_names']}, cli={counts['cli_flags']}", err1),
+        ("Gate 1: AST & Package Inventory", ok1, f"modules={counts['modules']}, classes={counts['classes']}, pub={counts['pub_names']}, cli={counts['cli_flags']}", err1),
         ("Gate 2: Prose, TSV & Code Hygiene", ok2, f"docs_checked={len(OUTWARD_DOCS) + 2}", err2),
         ("Gate 3: K_6 Reciprocity & Links", ok3, "15 faces x 8 links (120 directed = 60 pairs)", err3),
         ("Gate 4: Headers, Reasons & Twins", ok4, f"15 Faces + {len(RELATION_FILES)} Relations + 36 Theorems + 16 Diagnostics", err4),

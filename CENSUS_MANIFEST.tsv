@@ -68,4 +68,4 @@ L8_AXIOMS_Current_Release	3fb8a608e4382051	55756	1795922133	0	0	0		terminology/O
 L8_AXIOMS_Current_Release	1ae50bc4d66ee743	28358	1796074324	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	11f0f61f28dae261	74684	1795922135	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
 L8_AXIOMS_Current_Release	d9ad0f49c89d9a1d	25966	1795922308	0	0	0		verification/probes.py
-L8_AXIOMS_Current_Release	af99f7a983dd9acd	31516	1795940661	1	7	0		verification/self_audit_axioms.py
+L8_AXIOMS_Current_Release	b6b5d8b987a75859	32181	1796415388	1	7	0		verification/self_audit_axioms.py
