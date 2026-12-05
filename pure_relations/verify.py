@@ -804,9 +804,9 @@ def run_verification() -> bool:
     )
 
     # R02: Incidence-descent false-join residual J_g & descended higher-power rhythm S^k when S fails
-    # 6-cycle 0->1->2->3->4->5->0 with lossy view g = (0, 0, 1, 2, 1, 2): g(0)=g(1)=0 -> S(0)=1(g=0), S(1)=2(g=1) so S fails to descend!
-    # Wait: S^6 = id descends cleanly! Better: 6-cycle with g = (0, 1, 0, 2, 0, 3) -> g(0)=g(2)=g(4)=0, S sends 0->1(1), 2->3(2), 4->5(3) (S fails!),
-    # while S^2 sends {0,2,4}->{2,4,0}(all g=0) and 1->3(2), 3->5(3), 5->1(1) — S^2 descends deterministically!
+    # 6-cycle 0->1->2->3->4->5->0 with lossy view g = (0, 1, 0, 2, 0, 3):
+    # g(0)=g(2)=g(4)=0, S sends 0->1(1), 2->3(2), 4->5(3) so S fails to descend,
+    # while S^2 sends {0,2,4}->{2,4,0} (all g=0) and 1->3(2), 3->5(3), 5->1(1) so S^2 descends cleanly.
     w_dp = Whole.from_epimorphisms(range(6), {"g": lambda x: 0 if x % 2 == 0 else (x // 2 + 1), "id": lambda x: x})
     idp_lossy = w_dp.incidence_descent_and_power(lambda x: (x + 1) % 6, "g", max_power=6)
     idp_exact = w_dp.incidence_descent_and_power(lambda x: (x + 1) % 6, "id", max_power=6)
@@ -3710,7 +3710,6 @@ def run_verification() -> bool:
     _bf_dot12 = TraceAlgebraAndCombinatorialCodeEngine.winding_grouped_bf16_dot(_Ws12, _Xs12)
     _bf_rev12 = TraceAlgebraAndCombinatorialCodeEngine.winding_grouped_bf16_dot(list(reversed(_Ws12)), list(reversed(_Xs12)))
     _lg12 = list(range(0x31, 0x4A))
-    _syn7 = lambda x: sum((((x >> i) & 1) * (i + 1)) for i in range(7)) if False else (lambda v: (lambda s: s)(0))
     def _syn7_fn(x: int) -> int:
         s = 0
         for i in range(7):
@@ -4026,7 +4025,6 @@ def run_verification() -> bool:
             y = y ^ (((y << 1) & msk) | (y >> (n - 1)))
         return y
     _G8_27 = (0x0F, 0x33, 0x55, 0x96)
-    _cw8_27 = [sum((((msk >> i) & 1) and _G8_27[i]) or 0 for i in range(4)) for msk in range(1)]  # build via XOR below
     _cw8_27 = []
     for _msk in range(16):
         _w = 0
@@ -4384,7 +4382,6 @@ def run_verification() -> bool:
 
     # P07: Emergent geometry tower m = floor(log2(len+1)) & m=4 fold-visibility remap gap
     _m_of = lambda l: (l + 1).bit_length() - 1
-    _syn15 = lambda w: sum(0 for _ in ()) or (lambda x: (lambda s: s)(0))
     def _h15(w: int) -> int:
         s = 0
         for j in range(1, 16):
@@ -4424,7 +4421,7 @@ def run_verification() -> bool:
                 _m9 *= Fraction(_p9, _p9 - 1)
         _masses9.add(_m9)
     # 3x+1 carry matrix 2P - D_r on 3-step run bits (1, 0, 1) -> D_r = diag(3, 1, 3), 2P cyclic shift:
-    # det(2P - D_r) = (-1)^{3-1} * (2^3 - 3^2) = 8 - 9 = -1 (wait: det(2P - D) = 2^3 - 3*1*3 = -1 -> (-1)^{m-1}*(2^m - 3^k)!)
+    # det(2P - D_r) = (-1)^{3-1} * (2^3 - 3^2) = 8 - 9 = -1.
     _M9 = [
         [Fraction(-3), Fraction(2), Fraction(0)],
         [Fraction(0), Fraction(-1), Fraction(2)],
@@ -5896,28 +5893,9 @@ def run_verification() -> bool:
     )
 
     # T05: Face XIV Structural Causal do(X) vs Observational P(Y|X) Simpson's Paradox separation
-    # Z in {0, 1}: X=1 more likely for Z=1 (severe/low survival), yet X=1 helps within BOTH Z=0 & Z=1!
-    _t05_simp = {
-        (0, 0, 1): 81, (0, 0, 0): 270 - 81,
-        (0, 1, 1): 234, (0, 1, 0): 87,
-        (1, 0, 1): 192, (1, 0, 0): 263 - 192,
-        (1, 1, 1): 55, (1, 1, 0): 80 - 55,
-    }
-    # Normalize weights cleanly: wait above table is standard kidney-stone Simpson counts scaled arbitrarily; let's check P(Y=1|do(X=0)) vs P(Y=1|do(X=1))!
-    # Simpler exact integer SCM: Z=0 (prob 1/2), Z=1 (prob 1/2):
-    _t05_scm = {
-        (0, 0, 1): 4, (0, 0, 0): 1,
-        (0, 1, 1): 9, (0, 1, 0): 1,
-        (1, 0, 1): 3, (1, 0, 0): 7,
-        (1, 1, 1): 1, (1, 1, 0): 1,
-    }
-    _t05_do0 = InformationAndCausationEngine.structural_causal_do_intervention(_t05_scm, 0, 1)
-    _t05_do1 = InformationAndCausationEngine.structural_causal_do_intervention(_t05_scm, 1, 1)
-    # Wait: let's build an exact reversal where P(Y=1|X=1) < P(Y=1|X=0) observationally while P(Y=1|do(X=1)) > P(Y=1|do(X=0))!
-    # Z=0 (weight 20): X=0 has (1/2) survival (4 of 8), X=1 has (3/4) survival (9 of 12) => wait for Simpson reversal:
-    # Z=0 (total 20: P(Z=0)=1/2): X=0 n=16 y=8 (1/2), X=1 n=4 y=3 (3/4)
-    # Z=1 (total 20: P(Z=1)=1/2): X=0 n=4 y=0 (0), X=1 n=16 y=4 (1/4)
-    # Obs: X=0: 8/20 = 2/5 > X=1: 7/20!  Do: do(X=0): (1/2)*(1/2)+(1/2)*0 = 1/4 < do(X=1): (1/2)*(3/4)+(1/2)*(1/4) = 1/2!
+    # Z=0 (total 20, P(Z=0)=1/2): X=0 n=16 y=8 (1/2), X=1 n=4 y=3 (3/4)
+    # Z=1 (total 20, P(Z=1)=1/2): X=0 n=4 y=0 (0), X=1 n=16 y=4 (1/4)
+    # Obs: X=0: 8/20 = 2/5 > X=1: 7/20; Do: do(X=0) = 1/4 < do(X=1) = 1/2.
     _t05_rev = {
         (0, 0, 1): 8, (0, 0, 0): 8,
         (0, 1, 1): 3, (0, 1, 0): 1,
@@ -6641,7 +6619,7 @@ def run_verification() -> bool:
         "Unit-group J_closed-J_open-1==r[lam] (2..30), n=8 composite twin, Whole fiber scope & paired contrast (+4,-4)",
     )
 
-    # --- Universal Axiom-to-Axiom Transition Connections (UT01-UT10) ---
+    # --- Universal Axiom-to-Axiom Transition Connections (UT01-UT11) ---
     _ut01 = UniversalTransitionBridgeEngine.relative_offset_and_t_blind_trade_audit()
     check(
         "UT01_RelativeOffsetAndTBlindTrades",

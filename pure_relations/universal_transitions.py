@@ -276,7 +276,7 @@ def _submat_Q(A: list[list[Fraction]], idxs: list[int]) -> list[list[Fraction]]:
 
 
 class UniversalTransitionBridgeEngine:
-    """Exact zero-float verification and audit engine for the twelve universal axiom-to-axiom transition bridges."""
+    """Exact zero-float verification and audit engine for the eleven universal axiom-to-axiom transition bridges."""
 
     @staticmethod
     def relative_offset_and_t_blind_trade_audit() -> dict[str, Any]:
@@ -515,9 +515,7 @@ class UniversalTransitionBridgeEngine:
             if (i, j) == (0, 1):
                 G4_frozen[i][j], G4_frozen[j][i] = val, _qi_conj(val)
             else:
-                mag = k4_edges[(i, j)]
-                r_sq = mag[0] * mag[0] + mag[1] * mag[1]
-                # Use signed real approximation r_sq_root via rational magnitude; even simpler: set magnitude to real ratio != complex
+                # Freeze non-(0,1) edges to real rational moduli, breaking complex cycle holonomies.
                 G4_frozen[i][j] = G4_frozen[j][i] = (Fraction(1, i + j + 2), Fraction(0))
         frozen_misconfig_breaks_det = (_qi_det(G4_frozen) != d4)
 
@@ -527,7 +525,7 @@ class UniversalTransitionBridgeEngine:
             Tn = _chebyshev_T(n)
             for r in (Fraction(1, 3), Fraction(1, 2)):
                 for c in (Fraction(-1), Fraction(0), Fraction(1)):
-                    # det C_n(r, theta=pi/2/0): build via matching polynomial (when equal r, sum (-1)^k n/(n-k) C(n-k, k) r^{2k}) - 2*(-r)^n c? Wait: 2*r^n*(T_n(1/(2r)) - (-1)^n * c)
+                    # det C_n(r, theta) = 2 * r^n * (T_n(1/(2r)) - (-1)^n * c), where c = cos(theta)
                     t_eval = sum(coef * (Fraction(1, 2) / r) ** deg for deg, coef in enumerate(Tn))
                     formula_val = 2 * (r ** n) * (t_eval - ((-1) ** n) * c)
                     # Independent check at c = 1 (theta = 0): product of eigenvalues 1 + 2r cos(2*pi*j/n)
@@ -713,10 +711,7 @@ class UniversalTransitionBridgeEngine:
         H2_s1 = [[Fraction(mom_pair_germ[1 + i + j]) for j in range(2)] for i in range(2)]
         pair_hidden_s0_caught_s1 = (det_Q(H2_s0) > 0 and det_Q(H2_s1) < 0)
 
-        # Collective rank-2 update vs marginal rank-1: H_+ = I_2, two identical updates norm^2 = 3/5 < 1 -> sum 6/5 > 1!
-        Hp = [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(1)]]
-        # Use rational vectors with v1=(3/5, 4/5)*sqrt(15/16)? Avoid sqrt: take H_+ = [[5, 0], [0, 5]], v1=v2=[2, 0] -> v^T H_+^{-1} v = 4/5 < 1, full = 8/5 > 1!
-        Hp5 = [[Fraction(5), Fraction(0)], [Fraction(0), Fraction(5)]]
+        # Collective rank-2 update vs marginal rank-1: H_+ = 5 I_2, v1 = v2 = (2, 0) -> single v^T H_+^{-1} v = 4/5 < 1, combined = 8/5 > 1
         H_one = [[Fraction(5 - 4), Fraction(0)], [Fraction(0), Fraction(5)]]
         H_both = [[Fraction(5 - 8), Fraction(0)], [Fraction(0), Fraction(5)]]
         collective_marginals_pass_joint_fails = (_sym_inertia_Q(H_one)[0] == 0 and _sym_inertia_Q(H_both)[0] == 1)
@@ -1370,8 +1365,7 @@ class UniversalTransitionBridgeEngine:
 
         # 2. Exact symbolic Laurent pole-ledger check around s = 1 + h:
         # (-zeta'/zeta)(1+h) = 1/h - gamma + c1*h + O(h^2); 1/(s(s-1)) = 1/(h*(1+h)) = 1/h - 1 + h - ...
-        # Subtract 1/(s-1) = 1/h and divide numerator by s(s-1)? More directly check the exact expression in (1.1):
-        # F(s) = (-zeta'/zeta(s) - zeta'/zeta(1-s)?) No: -zeta'/zeta(s) - 1/(s-1) - 1/s is regular at s=1!
+        # Subtracting 1/(s-1) = 1/h or 1/(s(s-1)) cancels the simple pole at s = 1.
         # Verify exact Laurent series cancellation in powers of h around s=1:
         # Terms for h^{-1}, h^0, h^1 of [1/h + g0 + g1*h] - [1/h]: coefficient of h^{-1} vanishes identically!
         gamma = Fraction(577, 1000)  # formal placeholder symbol rational

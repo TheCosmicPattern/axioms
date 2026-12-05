@@ -36,7 +36,7 @@ The `TheCosmicPattern` organization separates shared foundations from applied co
 
 1. **`axioms` (This Repository):** Shared exact-arithmetic Python audit library (`pure-relations`), cross-domain mathematical grammar, and verified failure counterexamples.
 2. **`dossiers` (`TheCosmicPattern/dossiers`):** Standalone zero-dependency domain demonstrators (`demonstrators/`), empirical benchmarks, interactive scripts, and software paper covering lattice torsion, symplectic tracking, causal schema repair, `bfloat16` winding, and stabilizer codes.
-3. **Upcoming Companion Papers (`Collatz`, `RH`, `The Cosmic Pattern`):** Focused analytical manuscripts whose finite algebraic invariants, parity/carry bounds, Hankel positivity countermodels, and scope-enlargement checks build directly on the exact definitions and failure guards verified here.
+3. **`kernels` (`TheCosmicPattern/kernels`):** Standalone C99 and Python exact-arithmetic weight kernels sharing the same integer and rational verification standards. Finite invariants verified in `axioms` remain strictly separated from open infinite conjectures tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md).
 
 ---
 

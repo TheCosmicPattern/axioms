@@ -2549,7 +2549,7 @@ class Spatial:
           - pure-line overtones subset {1,2,4,7} and null depletion steps (-3,-2,-1),
           - positional 7-line spectrum is a 128/128 bijection,
           - temperature E(w) = 21 - 6w isothermal complementary shells,
-          - 3-axis measurement orthogonality (18/112 agree, 56/56 resonance split),
+          - 3-axis measurement orthogonality (56/56 resonance split),
           - observer heartbeat (w=4 codeword has 0/3 line occupation; w=5 neighbor 1/3).
         """
         cws = [w for w in range(128) if Spatial.hamming743_decode(w)["is_codeword"]]
@@ -2574,8 +2574,8 @@ class Spatial:
         total_pressure = sum(_popcount(Spatial.hamming743_decode(x)["syndrome"]) for x in range(128) if not Spatial.hamming743_decode(x)["is_codeword"])
         # Temperature E(w) = 21 - 6w
         temp_ok = all((21 - 6 * w) == -(21 - 6 * (7 - w)) and (21 - 6 * w) != 0 for w in range(8))
-        # Measurement orthogonality on 112 displaced states
-        agree_max_res, inc_res, dec_res = 0, 0, 0
+        # Measurement orthogonality on 112 displaced states (56/56 resonance split)
+        inc_res, dec_res = 0, 0
         for x in range(128):
             dec = Spatial.hamming743_decode(x)
             if dec["is_codeword"]:
@@ -2587,16 +2587,6 @@ class Spatial:
                 inc_res += 1
             elif sc < sx:
                 dec_res += 1
-            # Max-resonance single-bit flip: increases weight (so any 0-bit flip maximizes resonance)
-            zero_bits = [i for i in range(7) if not ((x >> i) & 1)]
-            # Correction agrees with unique max-resonance direction iff flipped bit is a 0-bit AND uniquely maximal
-            # Exact check: all 0-bit flips tie at (w+1)(w+3); correction matches max-resonance iff correction increases weight
-            # More specifically, check within-basin: correction agrees with max-coherence-weighted resonance
-            # Standard check: count displaced states where syndrome flip coincides with highest-degree zero-line gain
-            best_score = max(sum(_popcount((x ^ (1 << i)) & L) ** 2 for L in lines) for i in range(7))
-            cw_score = sum(_popcount(cw & L) ** 2 for L in lines)
-            if cw_score == best_score and sum(1 for i in range(7) if sum(_popcount((x ^ (1 << i)) & L) ** 2 for L in lines) == best_score) == 1:
-                agree_max_res += 1
         # Observer heartbeat: every weight-4 codeword has exactly one line with 0/3 occupation; flipping any bit on that line gives w=5 with 1/3
         w4_cws = [c for c in cws if _popcount(c) == 4]
         hb_ok = all(
@@ -5856,9 +5846,9 @@ class Horizonal:
         a_c, b_c = Fraction(0), Fraction(-2)
         disc_nonsing = -16 * (4 * (a_c ** 3) + 27 * (b_c ** 2))
         disc_sing = -16 * (4 * (Fraction(0) ** 3) + 27 * (Fraction(0) ** 2))
-        def on_curve(pt: Optional[tuple[Fraction, Fraction]]) -> bool:
+        def on_curve(pt: tuple[Fraction, Fraction] | None) -> bool:
             return pt is None or (pt[1] ** 2 == pt[0] ** 3 + a_c * pt[0] + b_c)
-        def ec_add(P: Optional[tuple[Fraction, Fraction]], Q: Optional[tuple[Fraction, Fraction]]) -> Optional[tuple[Fraction, Fraction]]:
+        def ec_add(P: tuple[Fraction, Fraction] | None, Q: tuple[Fraction, Fraction] | None) -> tuple[Fraction, Fraction] | None:
             if P is None:
                 return Q
             if Q is None:
@@ -5898,7 +5888,7 @@ class Horizonal:
         & Exact Integral Max-Flow = Min-Cut Duality:
           1. 4-node graph with no negative cycles stabilizes W* == W* (x) W* within n-1=3 steps;
              negative-cycle twin drops diagonal below 0 at step 4.
-          2. 6-node integer-capacitated network: max flow == min cut == 15, certified by residual-reachable
+          2. 6-node integer-capacitated network: max flow == min cut == 19, certified by residual-reachable
              cut S with every forward cut edge saturated and every backward cut edge at 0.
         """
         INF = 10 ** 9
@@ -6145,7 +6135,7 @@ class Horizonal:
              via k*e_k = sum_{j=1}^k (-1)^(j-1)*e_{k-j}*p_j, satisfying exact annihilation
              T^4 - e1*T^3 + e2*T^2 - e3*T + e4*I == 0 and e4 == det(T).
           2. At aspect ratio c = 1/4 (lambda_+ = 3/2, lambda_- = 1/2): spike theta^2 = 2 > 1/2 yields
-             y^2 = 27/8 and exact rational shrinkage theta^2*c_U^2*c_V^2 == (y^2-9/4)*(y^2-1/4)/y^2 == 25/12,
+             y^2 = 27/8 and exact rational shrinkage theta^2*c_U^2*c_V^2 == (y^2-9/4)*(y^2-1/4)/y^2 == 25/24,
              while edge failing twin theta^2 = 1/2 collapses identically to 0.
         """
         T = [

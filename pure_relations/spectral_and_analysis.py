@@ -819,7 +819,7 @@ class ConstructiveLoewnerAndJacobiEngine:
         z_n = sum(1 for k in range(1, n_check + 1) if pa[k - 1] * pa[k] < 0)
         g_n = sum(1 for k in range(1, n_check + 1) if pa[k - 1] * pa[k] > 0)
         t_n = deg_max - n_check
-        # Wait if n_check == 2M and a > max(xs), p_{2M}(a) > 0 too so z_n + g_n == 2M; if p_{2M}(a) == 0, note it
+        # When n_check == 2M and a > max(xs), p_{2M}(a) > 0 gives z_n + g_n == 2M; for n_check < 2M, t_n accounts for the tail.
         k_total = z_n + g_n + t_n
         return {
             "M": M,

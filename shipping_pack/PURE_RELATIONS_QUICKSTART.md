@@ -71,8 +71,8 @@ pure-relations --audit-misunderstandings default
 
 ## Connecting to the Wider `TheCosmicPattern` Ecosystem
 
-`pure_relations` stays **100% standalone** (Python standard library only, verified in isolated temporary directories). This repository serves as the shared verification and foundational core alongside sibling and upcoming `TheCosmicPattern` releases:
+`pure_relations` stays **100% standalone** (Python standard library only, verified in isolated temporary directories). This repository serves as the shared verification and foundational core alongside sibling `TheCosmicPattern` releases:
 
 - **Domain Demonstrators & Benchmarks (`TheCosmicPattern/dossiers`):** Standalone zero-import Python demonstrators (`demonstrators/`) and quantitative benchmarks covering stabilizer codes, symplectic integrators, `bfloat16` lossless compression, sensor tomography, and relational schema repair.
 - **Hardware, Coding & Physical Realizations:** Finite-field, `bfloat16` winding, discrete Green's kernels, and carry invariants formalized in [`../relations/silicon_bit_routing_and_carriers.md`](../relations/silicon_bit_routing_and_carriers.md) §5 connect exact algebra directly to integer/bitwise hardware paths without floating-point rounding.
-- **Deep Theory & Counterexamples (This Repository):** Explore the `16` standalone counterexamples in [`F1_16_LIES.md`](F1_16_LIES.md), the `15` Core Axiom Faces ([`../axioms/`](../axioms/)), [`../atlas/THEOREM_ATLAS.md`](../atlas/THEOREM_ATLAS.md), and [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) alongside upcoming companion papers (`Collatz`, `RH`, and `The Cosmic Pattern`).
+- **Deep Theory & Counterexamples (This Repository):** Explore the `16` standalone counterexamples in [`F1_16_LIES.md`](F1_16_LIES.md), the `15` Core Axiom Faces ([`../axioms/`](../axioms/)), [`../atlas/THEOREM_ATLAS.md`](../atlas/THEOREM_ATLAS.md), and [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) alongside the `kernels` sibling repository (`TheCosmicPattern/kernels`) for C99 and Python exact-arithmetic weight kernels.

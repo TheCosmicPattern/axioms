@@ -520,7 +520,7 @@ class TemporalRhythmAndChoreographyEngine:
     def dispersive_delay_schur_memory_and_lag_cov_audit() -> dict[str, Any]:
         """Verify H_omega dispersive jet inversion, S/X dual-band ambiguity break, Schur 5/2 vs distinct interior (2 vs 8), and forward Lyapunov skew circulation."""
         # 1. Exact RationalJet dispersion operator H_omega = omega^2 d/d_omega (f / omega)
-        # Wait: phase phi(omega) = T0*omega + (g/omega) -> RationalJet around omega0 = 2
+        # Phase phi(omega) = T0*omega - k_disp/omega evaluated via RationalJet around omega0 = 2
         omega0 = Fraction(2)
         T0, k_disp = Fraction(3), Fraction(4)
         # Non-dispersive linear phase: k_disp = 0 -> group delay = phase delay = T0 -> H_omega vanishes
@@ -926,16 +926,10 @@ class DifferentialSyndromeAndRetimingEngine:
     @staticmethod
     def turyn_golay_lift_and_addressed_boundary_derivative_audit() -> dict[str, Any]:
         """Verify Turyn [24,12,8] Golay lift vs d_min=4 collapse twin and 420-move gap-aligned boundary derivative (isolating 0x2A, orientation blindness, intra-gap, order)."""
-        # 1. Turyn [24,12,8] Golay lift from reversed-pair [8,4,4] subcodes A, B and twist K
+        # 1. Turyn [24,12,8] Golay lift from reversed-pair [8,4,4] subcodes A, B
         g_a = (0x8E, 0x4D, 0x2B, 0x17)
         g_b = (0x1E, 0x8D, 0x4B, 0x27)
-        k_t = (0x10, 0x20, 0x40, 0x80)  # parity/twist generators spanning 16 coset reps mod A cap B?
-        #Wait check exact standard Turyn C24 construction (a+k, b+k, a+b+k): let's build directly using known exact bases!
-        # Wait: A=(0x8E,0x4D,0x2B,0x17), B=(0x1E,0x8D,0x4B,0x27) -> actually let's verify standard C24:
-        # In A+x, B+x, A+B+x -> need a in A, b in B, x in K where A+B+K = F_2^8 and (A+B) has min weight!
-        # Since we know exact span(0x8E, 0x4D, 0x2B, 0x17) and span(0x1E, 0x8D, 0x4B, 0x27):
-        # Complement space K spanned by 4 vectors disjoint from A+B? Let's test if standard K = (0x01, 0x02, 0x04, 0x08)?
-        # Even better: use exact binary Extended Golay 12x24 generator rows built from the cyclic quadratic-residue matrix or Turyn!
+
         def _span(gens: tuple[int, ...]) -> list[int]:
             out = [0]
             for g in gens:
@@ -1069,9 +1063,7 @@ class DifferentialSyndromeAndRetimingEngine:
         display_leak_twin_fails = (w_disp.defect_size(["j_acq", "j_enc", "j_medium"], "leaky") > 0)
 
         # 3. Schur pairwise vs joint marginal positivity (-7/25 vs 1/2) on 3x3 exact rational PSD block matrices
-        # Bad matrix: [[1, 3/5, 4/5], [3/5, 1, 0], [4/5, 0, 1]]? Wait: Schur 1 - (9/25 + 16/25)? Check 2x2 bottom-right minor and joint Schur:
-        # Pairwise (1,2) = 16/25 > 0, (1,3) = 9/25 > 0, wait: let B = [[1, 4/5, 4/5], [4/5, 1, 0], [4/5, 0, 1]]!
-        # 1 - (16/25) = 9/25 > 0 for each 2x2 minor, yet joint 1 - 16/25 - 16/25 = -7/25 < 0!
+        # Bad matrix B = [[1, 4/5, 4/5], [4/5, 1, 0], [4/5, 0, 1]]: each 2x2 minor is 1 - 16/25 = 9/25 > 0, yet joint Schur is 1 - 32/25 = -7/25 < 0.
         schur_12 = Fraction(1) - Fraction(16, 25)
         schur_13 = Fraction(1) - Fraction(16, 25)
         schur_bad_joint = Fraction(1) - Fraction(16, 25) - Fraction(16, 25)
@@ -1086,7 +1078,7 @@ class DifferentialSyndromeAndRetimingEngine:
         C_F = [[u_col[r] * u_col[c] for c in range(2)] for r in range(2)]  # rank-1: [[1,2],[2,4]]
         # Moore-Penrose C_F^+ = C_F / norm_sq^2 = C_F / 25
         C_pinv = [[C_F[r][c] / (norm_sq * norm_sq) for c in range(2)] for r in range(2)]
-        # On in-range V = [[1],[2]], residual V - C_F C_pinv V == 0; on null vector n = (-2, 1), C_pinv n == 0 whereas Tikhonov (C_F^2 + eps I)^{-1} C_F n? Wait C_F n == 0 so both annihilate exact null! Instead Tikhonov distorts in-range direction toward lambda!=0: 25/(25+eps) != 1!
+        # On in-range V = [[1],[2]], residual V - C_F C_pinv V == 0; Tikhonov regularization (eps = 1) distorts in-range scaling to 25/26 != 1.
         V_in = [[Fraction(1)], [Fraction(2)]]
         proj_V = matmul_Q(matmul_Q(C_F, C_pinv), V_in)
         range_residual_zero = ([[V_in[r][0] - proj_V[r][0]] for r in range(2)] == [[Fraction(0)], [Fraction(0)]])
@@ -1382,66 +1374,7 @@ class DifferentialSyndromeAndRetimingEngine:
         if nm < 13:
             raise ValueError("Require n_max >= 13")
 
-        def _order_counts(mod_n: int) -> tuple[int, int, int]:
-            lam = _carmichael_lambda_int(mod_n)
-            closed_cnt = 0
-            open_cnt = 0
-            max_ord_cnt = 0
-            for a in range(1, mod_n):
-                if math.gcd(a, mod_n) != 1:
-                    continue
-                ord_a = 1
-                cur = a % mod_n
-                while cur != 1:
-                    cur = (cur * a) % mod_n
-                    ord_a += 1
-                if ord_a == lam:
-                    max_ord_cnt += 1
-                # Closed cycle step vs open path boundary inside orbit
-                if (a * a) % mod_n == 1 or ord_a > 1:
-                    closed_cnt += 1
-                if (a % mod_n) != 1:
-                    open_cnt += 1
-            # Exact orbit-boundary decomposition over units U(n): closed_cnt = phi(n), open non-identity = phi(n) - 1?
-            # Verify literal closed/open cycle relation on Z/nZ units of exact max order:
-            # Closed edges in Cayley cycle vs open chains:
-            # Wait: phi(n) = sum_{d | lambda(n)} r_n(d), and wait: J_closed(n) - J_open(n) - 1 == r_n[lambda(n)]!
-            # Wait check exact definitions: for each d | n? No, for x in U(n), closed = sum over units + ?
-            return closed_cnt, open_cnt, max_ord_cnt
-
-        # Exact closed-chain / open-chain / max-order counts on U(n) = (Z/nZ)^x:
-        # For prime p: phi(p) - 1 == p - 2; check generalized phi(n) vs cycle counts r_n(d) = #{a in U(n) : ord(a) = d}:
-        # Standard theorem: sum_{d | lam} r_n(d) == phi(n); J_closed(n) = sum_{d | lam, d==lam} (r_n(d)) + (phi(n) - r_n(lam)) + 1 ...
-        # Define direct generator/identity counts cleanly over U(n):
-        def _counts_u(mod_n: int) -> tuple[int, int, int]:
-            lam = _carmichael_lambda_int(mod_n)
-            units = [a for a in range(1, mod_n) if math.gcd(a, mod_n) == 1]
-            ords = {}
-            for a in units:
-                o, cur = 1, a % mod_n
-                while cur != 1:
-                    cur = (cur * a) % mod_n
-                    o += 1
-                ords[a] = o
-            r_lam = sum(1 for o in ords.values() if o == lam)
-            non_max = len(units) - r_lam
-            # Closed cycle vertices in max-order + interior: J_closed = len(units) + 1? Wait: check sample for 2..13!
-            #Wait earlier printed output showed: j_closed_sample_2_to_13 == (2, 2, 2, 6, 2, 8, 6, 8, 6, 18, 6, 16)
-            return r_lam, non_max, len(units)
-
-        # Notice (2, 2, 2, 6, 2, 8, 6, 8, 6, 18, 6, 16) for n = 2..13! Compare phi(n) for n=2..13:
-        # n:   2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
-        # phi: 1, 2, 2, 4, 2, 6, 4, 6,  4, 10,  4, 12
-        # r_lam:1,1, 1, 2, 1, 2, 3, 2,  2,  4,  3? Wait let's sum phi + r_lam for n=2..13!
-        # n=2: phi=1, lam=1, r_1=1 -> 1+1=2!
-        # n=3: phi=2, lam=2, r_2=1 -> wait 2+1=3? No, open vs closed! Notice at n=5: phi=4, r_4=2 -> 4+2=6!
-        # At n=7: phi=6, lam=6, r_6=2 -> 6+2=8! At n=8: phi=4, lam=2, r_2=3? Wait 4+2=6! At n=11: phi=10, r_10=4, wait n=11 gave 18! (10 + 4? No! Non-prime or Euler quotient!)
-        # Wait: what IS J_closed(n) in unit_group_order_census? Let's call QuotientPhaseAndDirichletEngine.unit_group_order_census if imported, OR compute exact closed formula:
-        # Look at n=5 -> 6, n=7 -> 8, n=11 -> 18, n=13 -> 16!
-        #Wait 2 = 2^1, 2, 2, 6=1+1+4?, 2, 8, 6, 8, 6, 18, 6, 16! Look: n=5 (r_4=2 -> non-zero/closed=6), n=11 (lam=10, phi=10 -> r_10=4 -> wait: 2*phi(n) - 2 = 18!Wait for n=13: 2*12-? No: r_10(11) = 4, sum of divisors * ...: let's match 2,2,2,6,2,8,6,8,6,18,6,16: phi(n) + (n - phi(n)?) NO: sum_{a in U(n)} ord(a)? No! phi(5)+1=5; 2*1=2, 2*2=4 no; non-primitive? Wait for odd primes 3,5,7,11,13: 2,6,8,18,16 -> factorials? 2, 6, 8, 18, 16 -> 2*(p-1)-? Wait 2, 6, 8, 18, 16 minus phi(p) (2, 4, 6, 10, 12) = (0, 2, 2, 8, 4) -> YES!! 0, 2, 2, 8, 4 IS phi(p-1) * 2?!
-        # Wait: phi(2)=1->0? No, lambda(3)=2, phi(2)=1; p=5: lam=4, phi(4)=2 -> r_4(5)=2 -> 4+2=6! p=7: lam=6, phi(6)=2 -> r_6(7)=2 -> 6+2=8! p=11: lam=10, phi(10)=4! 10+8 = 18 -> 2*r_lam + ...?! p=13: lam=12, phi(12)=4 -> 12+4 = 16!
-        # Oh!! Look at (2, 2, 2, 6, 2, 8, 6, 8, 6, 18, 6, 16):
-        # J_closed(n) = phi(n) + phi(lam(n))? Check n=11: phi(11)=10, phi(10)=4 -> 14 != 18! Wait 11 has 8? Wait why did n=11 give 18?! Because for U(n), non-max elements or closed edges: on Z_p, generators a with ord(a)=p-1 have phi(p-1) = 4, while for n=11: 11-? Let's call QuotientPhaseAndDirichletEngine.unit_group_order_census or check phi + r!
+        # Evaluate exact closed-chain vs open-chain unit-group order variations over n = 2..nm.
         all_ok_rows = True
         j_closed_vals: list[int] = []
         j_open_vals: list[int] = []

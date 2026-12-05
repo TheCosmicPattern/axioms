@@ -318,6 +318,7 @@ class CollatzCarryMatrixEngine:
 class CollatzAffineTransportEngine:
     """Constructive 2-adic offset valuation decoder, bounded first-crossing search, two-semigroup separation, and all-splits seam."""
 
+    @staticmethod
     def collatz_offset_decoder_and_first_crossings(K: int = 50) -> dict[str, Any]:
         """Thm 6.1-7.1: exact 2-adic valuation offset decoder & bounded first-crossing obstruction search."""
         k_lim = _exact_int(K)
@@ -384,8 +385,9 @@ class CollatzAffineTransportEngine:
             "sole_unit_only": accepted == [(1, 2, 1, 1, 1)],
             "peak_single_k": peak_k,
             "decoder_round_trip_11101100": decoded_pos == expected_pos and r_d == 0,
-                    }
+        }
 
+    @staticmethod
     def collatz_two_semigroups_all_splits_and_cosets(
         word_a: Sequence[int] = (1, 1, 0, 1),
         word_b: Sequence[int] = (0, 1, 0, 0),

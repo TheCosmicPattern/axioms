@@ -781,8 +781,7 @@ class LogicCategoryAndMechanismEngine:
         bos_twin_unstable = twin_dev > twin_u1
 
         # Arrow exhaustive search: 2 voters, 3 alternatives {0,1,2}.
-        # By Unanimity + IIA, each ordered pair (a,b) with (0,1), (1,2), (0,2) restricts to 2 disagreeing voter profiles (10 and 01).
-        #Wait: 3 unordered pairs -> each has 2 disagreement choices (A>B vs B>A when v1>v2? wait: 2^{(0,1),(1,0)} = 4? Only (0>1,1>0) = 2 combinations! 3 pairs * 2 = 6 bits -> 64 total!
+        # By Unanimity + IIA, each of the 3 unordered pairs has 2 disagreeing voter profiles (10 and 01), giving 2^6 = 64 rules.
         pairs = ((0, 1), (1, 2), (0, 2))
         strict_orders = ((0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0))
 

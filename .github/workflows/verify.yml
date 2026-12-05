@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python-version: ["3.9", "3.11", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,3 +43,20 @@ jobs:
           cp -r pure_relations "$tmp/"
           (cd "$tmp" && python3 -B -W error -m pure_relations --verify)
           rm -rf "$tmp"
+
+  verify-py39:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pure-relations without external dependencies and smoke-test CLI
+        run: |
+          python3 -m pip install --no-deps -e .
+          pure-relations --explain-misunderstandings whole > /dev/null
+          pure-relations --audit-misunderstandings default > /dev/null
+      - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
+        run: |
+          python3 -B -W error -m pure_relations --verify
+          python3 -B -W error verification/probes.py
+          python3 -B -W error verification/self_audit_axioms.py
+          python3 -B -W error shipping_pack/verify_shipping_pack.py

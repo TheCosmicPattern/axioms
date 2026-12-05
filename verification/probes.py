@@ -1,4 +1,4 @@
-"""Regression & edge-case probes for `pure_relations` (`30` independent checks). Run: `python3 -B verification/probes.py`"""
+"""Regression & edge-case probes for `pure_relations` (`31` independent checks). Run: `python3 -B verification/probes.py`"""
 from __future__ import annotations
 
 import itertools

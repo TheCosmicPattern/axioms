@@ -175,6 +175,9 @@ def gate_1_ast_and_inventory() -> tuple[bool, dict[str, int], list[str]]:
         errors.append(f"pure_relations CLI flag count={cli_count}, expected 48")
 
     try:
+        col_inst = pr.CollatzAffineTransportEngine()
+        _ = col_inst.collatz_offset_decoder_and_first_crossings(5)
+        _ = col_inst.collatz_two_semigroups_all_splits_and_cosets()
         r_inst = pr.ResidualTransportAndObstructionEngine()
         _ = r_inst.residual_transport_semijoin_and_retraction_wall()
         _ = r_inst.hr2_sat_lie_jet_and_zsygmondy_audit()
@@ -478,6 +481,7 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
     stale_guards = (
         ("atlas/MISUNDERSTANDINGS.md", (r"\b163\b", r"\b196\b", r"\b443\b", r"\bTR196\b")),
         ("atlas/OPEN_FRONTIERS.md", (r"\b163\b", r"\b196\b", r"\b443\b", r"\bTR196\b")),
+        ("atlas/THEOREM_ATLAS.md", (r"`163` types", r"`196` connected bridges", r"\b443\b", r"\bTR196\b")),
         ("shipping_pack/AXIOMS_SHIPPING_PACK.md", (r"\b163\b", r"\b196\b", r"\b443\b", r"LOE-[CF]", r"HN pedants")),
     )
     for rel, stale_pats in stale_guards:
