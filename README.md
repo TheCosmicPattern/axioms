@@ -161,3 +161,9 @@ python3 -B -m pure_relations --audit-physical-constants default
 ## License & Prior-Art Notice
 
 Licensed under the **Apache License, Version 2.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for explicit defensive public prior-art disclosure under 35 U.S.C. § 102(a)(1) and EPC Article 54(2).
+
+---
+
+## Living Open-Source Engineering
+
+*"The universe is open source now."* This is an iterative software and analytical-engineering project, not a frozen academic paper — continuously refined following the minimal packing relations until no findings remain. Anyone is welcome to use, fork, or adapt this work; please **reference back** and **feed findings, counterexamples, or improvements back in** (see [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md)).

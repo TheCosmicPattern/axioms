@@ -4,6 +4,8 @@
 
 **This is the channel.** It exists because opening a pull request is a high bar for a mathematical objection, and the objection is worth far more than its formatting.
 
+*"The universe is open source now."* This is a living, iterative software and analytical-engineering effort rather than traditional static academia — continuously refined following the minimal packing relations until no findings remain. You are welcome to take and build on this work; please reference back and feed findings, counterexamples, or improvements back in.
+
 A library that computes with exact whole numbers and fractions instead of floating point. Everything it proves is finite and exact. It settles no famous conjecture and does not try to.
 
 ---
