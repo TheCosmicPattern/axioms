@@ -164,6 +164,6 @@ Licensed under the **Apache License, Version 2.0** ([`LICENSE`](LICENSE)). See [
 
 ---
 
-## Open-Source & Iterative
+## Ongoing & Open
 
-*"The universe is open source now."* This repository is maintained like living open-source software — iterated continuously in the open as new tests, proofs, and refinements turn up, rather than waiting for a final static paper. You are welcome to use, fork, or build on anything here; if you do, linking back and feeding findings, counterexamples, or improvements back in helps make the shared work better for everyone (see [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md)).
+*"The universe is open source now."* These axioms, compendia, and `pure-relations` checks are maintained with an ongoing analytical-engineering mindset—refining the cross-face translations as new domains or paradoxes test the grammar. If you find an ambiguity in a face map or add a new domain test, link back and feed it in (see [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md)).
