@@ -110,11 +110,15 @@ No single axiom file acts as a fixed root. At the six structural roles (**`V0`**
 
 ## Part of the `TheCosmicPattern` Ecosystem
 
-This repository provides the shared exact-arithmetic engine and foundational cross-domain grammar alongside sister and upcoming repositories under `https://github.com/TheCosmicPattern`:
+This repository provides the shared exact-arithmetic engine and foundational cross-domain grammar for the other public repositories under [`TheCosmicPattern`](https://github.com/TheCosmicPattern):
 
 - **`axioms` (This Repository):** Core `pure-relations` Python audit library, `15` Core Axiom Faces, `23` domain compendia, `165`/`200` typed terminology bridge graph, and `16` live counterexamples.
 - **`dossiers` (`TheCosmicPattern/dossiers`):** Standalone zero-import domain demonstrators (`demonstrators/`), reference benchmarks, interactive scripts, and software manuscript covering stabilizer codes, symplectic geometry, lossless `bfloat16` compression, discrete Green's kernels, and relational schema repair.
-- **`kernels` (`TheCosmicPattern/kernels`):** Zero-dependency C99 headers and standard-library Python applying the same exact-arithmetic discipline to neural network weights — lossless `bfloat16` row winding, drift-free integer dot products, zero-overhead `GF(16)` error correction inside unused exponent slots, and certified-exact output-vocabulary prescreening — each measured against a named baseline on publicly distributed checkpoints.
+- **`kernels` (`TheCosmicPattern/kernels`):** Zero-dependency C99 headers and standard-library Python applying the same exact-arithmetic discipline to neural network weights — lossless `bfloat16` row winding, drift-free integer dot products, a single-error-correcting, double-error-detecting code carried in the two lowest mantissa bits of each weight (no bytes added; the weights change), and certified-exact output-vocabulary prescreening — each measured against a named baseline on publicly distributed checkpoints.
+- **`exact-residuals` (`TheCosmicPattern/exact-residuals`):** the same section/residual split as a zero-dependency Python CLI, library, GitHub Action and Lean 4 kernel, on everyday data, solvers and model weights.
+- **`Rubicon` (`TheCosmicPattern/Rubicon`):** the `[7,4,3]` / `[8,4,4]` core; its check C4 carries its first version's chart onto the positional chart that `hamming743_decode` uses here.
+- **`prismatic-lens` (`TheCosmicPattern/prismatic-lens`):** a repeating expansion split into one integer channel per cyclotomic factor, with sequences checked against the OEIS.
+- **`collatz` (`TheCosmicPattern/collatz`):** the `3x+1` paper written in retained remainders, which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md) here; **`notes`** (`TheCosmicPattern/notes`): short letters with their verifiers; **`mathlint`** (`TheCosmicPattern/mathlint`): a linter that keeps the raw distinctions a Unicode normalizer drops.
 
 Everything this library proves is finite and exact. What it does **not** do is settle an infinite conjecture: the genuinely open problems it touches — Collatz, the Riemann Hypothesis, Yang–Mills, Navier–Stokes, P vs NP — are listed as open, with the refuted models that were tried against them, in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md). Read that file before reading a finite theorem here as progress on one of them.
 

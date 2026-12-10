@@ -2,7 +2,7 @@ lineage	sha16	size	mtime	axiom_hits	rule_hits	rel10_count	rel10_dims	path
 L8_AXIOMS_Current_Release	587569d5051f33d1	26616	1795941595	7	3	0		INDEX.md
 L8_AXIOMS_Current_Release	86026867941fb636	10065	1795763748	0	0	0		LICENSE
 L8_AXIOMS_Current_Release	69d7b60d2426cee4	1520	1796070610	0	0	0		NOTICE
-L8_AXIOMS_Current_Release	df537766723bb0b7	14472	1795979230	4	0	0		README.md
+L8_AXIOMS_Current_Release	801674c98531a5ea	15506	1795979230	4	0	0		README.md
 L8_AXIOMS_Current_Release	83109dfa0ffe6f77	9255	1795918782	0	3	0		atlas/DISCIPLINE.md
 L8_AXIOMS_Current_Release	1733af0edc789833	34520	1795940572	5	4	0		atlas/MISUNDERSTANDINGS.md
 L8_AXIOMS_Current_Release	82ff0d8e1167047e	23431	1795940553	2	1	0		atlas/OPEN_FRONTIERS.md
@@ -56,7 +56,7 @@ L8_AXIOMS_Current_Release	025b234097c9d0fe	12852	1795918067	0	3	0		relations/log
 L8_AXIOMS_Current_Release	8873a8b734568d93	13241	1795917967	2	2	0		relations/measure_probability_and_martingales.md
 L8_AXIOMS_Current_Release	b9cd5684a9290285	13370	1795917663	0	1	0		relations/physical_constants_and_dimensional_incidence.md
 L8_AXIOMS_Current_Release	eebdba32d03ed5f4	15912	1795918155	0	1	0		relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md
-L8_AXIOMS_Current_Release	083b6a4dd0b563d8	20077	1796887055	0	3	0		relations/residual_transport_and_compactification_walls.md
+L8_AXIOMS_Current_Release	a8aa652624e9d0a9	21327	1796924279	0	3	0		relations/residual_transport_and_compactification_walls.md
 L8_AXIOMS_Current_Release	eb1821ba6339bc79	15531	1795917652	1	2	0		relations/scene_presentation_and_standards.md
 L8_AXIOMS_Current_Release	22cd191569fb6290	24652	1795917579	0	2	0		relations/silicon_bit_routing_and_carriers.md
 L8_AXIOMS_Current_Release	d77263be209e8d99	20793	1795917833	0	1	0		relations/spectral_boundary_and_physical_responses.md

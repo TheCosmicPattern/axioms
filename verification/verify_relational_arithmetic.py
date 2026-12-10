@@ -309,6 +309,13 @@ def main():
     kz = make_autocorr(fz)
     Wz = weil_w0(1.0, [0.25], kz)
     k1_z = simpson(lambda u: abs(kz(u)), -2.0 * EPS, 2.0 * EPS, 2400)
+    # Step 3 of the proof of Theorem E(d)(3): (1/2)(psi(w/2 + a) - psi(a)) = int_0^oo e^(-2au)(1 - e^(-wu))/(1 - e^(-2u)) du;
+    # at a = 1/4, w = 1 both sides are pi/2.
+    def _gauss(a_, w_):
+        return simpson(lambda u: 0.5 * w_ if u == 0.0 else math.exp(-2 * a_ * u) * (1.0 - math.exp(-w_ * u)) / (1.0 - math.exp(-2 * u)), 0.0, 80.0, 40000)
+    assert abs(_gauss(0.25, 1.0) - math.pi / 2) < 1e-9 and abs(0.5 * (digamma(0.75) - digamma(0.25)) - math.pi / 2) < 1e-9
+    assert abs(_gauss(0.75, 3.0) - 0.5 * (digamma(2.25) - digamma(0.75))) < 1e-9
+
     Ez_grid = {}
     mx_z = 0.0
     for L_int in range(65, 1031, 5):
