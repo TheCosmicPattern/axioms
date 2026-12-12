@@ -4,18 +4,18 @@
 
 **Every result in this repository carries a word in its own statement line saying what kind of warrant it has.** You should never have to work out whether something is proved here, proved elsewhere and cited, merely measured, or reduced to a question that is still open. This page is the index of those words.
 
-A library that computes with exact whole numbers and fractions instead of floating point. Everything it proves is finite and exact. It settles no famous conjecture and does not try to.
+A library that computes with exact whole numbers and fractions instead of floating point. Everything proved here is finite and exact; its rank-free horizon bit-domain $E$ and minimal-packing / discrete-incidence laws (`atlas/OPEN_FRONTIERS.md §II`, `axioms/discrete_incidence.md`) supply the shared $n=0$ mirror-dissolution spine used in sibling repositories (`collatz`, `relational-distinction`), while open classical infinite conjectures are not claimed here.
 
 ---
 
 | | |
 | :--- | :--- |
 | **Where you are** | `OPEN_STATEMENTS.md` in the **Axioms** repository |
-| **What this repository claims** | An exact-arithmetic relation library; everything it proves is finite and exact, and it settles no infinite conjecture. |
-| **Start here instead** | [`README.md`](README.md) — the library and how to run its checks |
+| **What this repository claims** | An exact-arithmetic relation library; everything it proves is finite and exact, and it claims no infinite conjecture. |
+| **Start here instead** | [`README.md`](README.md) — quickstart and verification commands · [`INDEX.md`](INDEX.md) — full map of 15 faces & 23 compendia |
+| **Concrete counterexamples** | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) — 16 runnable 5-line paradoxes |
 | **What is known to be wrong** | [`ERRATA.md`](ERRATA.md) |
 | **How to report something** | [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md) |
-| **How to check any of it yourself** | `README.md`, the **Verify** section |
 
 ---
 
@@ -34,10 +34,10 @@ A footing is often a phrase built around one of those words rather than the bare
 
 ## The pieces in this repository (2)
 
-| piece | tier | footing | status | its check, and what it reports |
-| :--- | :--- | :--- | :--- | :--- |
-| `A1-PURE-RELATIONS` | I | **unconditional** | `READY` | `--verify 445/445, probes 31/31, self_audit 9/9` |
-| `A2-16-LIES` | I | **unconditional** | `READY` | `verify_shipping_pack.py (snippets run under -B and -B -O)` |
+| piece | what it is & where to open it | tier | footing | status | its check, and what it reports |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `A1-PURE-RELATIONS` | Zero-float exact-arithmetic Python library ([`pure_relations/`](pure_relations/), [`README.md`](README.md)) | I | **unconditional** | `READY` | `--verify 449/449, probes 32/32, self_audit 9/9` |
+| `A2-16-LIES` | 16 standalone vanilla-Python counterexamples ([`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md)) | I | **unconditional** | `READY` | `verify_shipping_pack.py (snippets run under -B and -B -O)` |
 
 The names in the first column are the author's filing labels; they carry no meaning beyond letting two documents refer to the same piece. The last column names the check and, where it was recorded, what a passing run prints: a figure such as `12/12` means *run that file and expect it to report that many of that many*, and a check whose run prints more than one such line lists each. `README.md` gives the exact command line, the interpreter it needs, and how long it takes.
 

@@ -8,12 +8,22 @@
 
 ---
 
+## Start Here by Goal
+
+| If you want to… | Go straight to |
+| :--- | :--- |
+| **See 16 concrete 5-line paradoxes** (floating-point, join, parity, interval, causal) | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
+| **Use 5 exact zero-float Python utilities** (`pip install .`) | [`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md) |
+| **Inspect what is proved vs. open** | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) |
+
+---
+
 ## `axioms/` — Fifteen Core Axiom Faces (Minimal $K_6$ Packing Alignment, Open Past `15`)
 
-No single face acts as a permanent mathematical parent, and the $K_6$ alignment is a **minimal packing of pairwise contacts** — not a closed container forced onto reality. Each connection underneath stays **nonsymmetrically open** with its own direction, density, and boundary behavior, and surviving residuals keep the system extensible past `15`. At the six structural roles (**`V0`** Relational Carrier, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), each of the `15` faces shares `4` triangles and links directly to `8` neighbors (`15 x 8 = 120` directed links / `60` undirected pairs), opens with its concrete **Scene & Situation** and **Misunderstanding Addressed** callout, and translates into the others via sectioned quotient–section–cocycle equivalence (split-exact strictly when section $s$ is a homomorphism).
+No single face acts as a permanent mathematical parent, and the $K_6$ alignment is a **minimal packing of pairwise contacts** — not a closed container forced onto reality. Each connection underneath stays **nonsymmetrically open** with its own direction, density, and boundary behavior, and surviving residuals keep the system extensible past `15`. At the six structural roles (**`V0`** Situated Occurrences (implicit local domain), **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), each of the `15` faces shares `4` triangles and links directly to `8` neighbors (`15 x 8 = 120` directed links / `60` undirected pairs), opens with its concrete **Scene & Situation** and **Misunderstanding Addressed** callout, and translates into the others via sectioned quotient–section–cocycle equivalence (split-exact strictly when section $s$ is a homomorphism).
 
 ### Core Quartet (`I–IV`)
-1. **[Face I — Multi-Epimorphic Relational Whole](axioms/relational_whole.md)** `(V0, V1)`: Container-free carrier $K$, co-present observables $\Omega$, typed absences (`VOID`, `NIL = ()`, `AtLeast`, `AtMost`), distinction defects $D(S; g)$, anti-incidence $N(\Omega)$, sectioned short exact views, transported incidence offsets, shifted involution defects, and dispersed multi-way effects.
+1. **[Face I — Multi-Epimorphic Relational Whole](axioms/relational_whole.md)** `(V0, V1)`: Implicit local domain $K$, co-present observables $\Omega$, typed absences (`VOID`, `NIL = ()`, `AtLeast`, `AtMost`), distinction defects $D(S; g)$, anti-incidence $N(\Omega)$, sectioned short exact views, transported incidence offsets, shifted involution defects, and dispersed multi-way effects.
 2. **[Face II — Discrete Packing, Base-Free Parity & Horizon-Bit Interworking](axioms/discrete_incidence.md)** `(V0, V2)`: Unordered seat balance, tight radius-1 packing $q^r = (q - 1)n + 1$, rank-free check diagnostics $H_\infty$, odd-arity division-free closure, $K_8$ Smith factors `(1, 1, 1, 1, 1, 1, 1, 2)`, and co-equal horizon-bit modes.
 3. **[Face III — Partial-Offset Continuum, Overlapping Placements & Exact Cascades](axioms/partial_offset_continuum.md)** `(V0, V3)`: Exact $\mathbb{Z}/\mathbb{Q}$ shifted thresholds $\Phi_m$, exact finite increments without linearization, covariant frame transport, local placement atlases, and discrete–continuum boundary kernels.
 4. **[Face IV — Residual Closure, Path Independence & Eighteen Structural Laws](axioms/residual_closure.md)** `(V0, V4)`: Sequential defect-product inverses $I - L Q^{[k]} = E_k \cdots E_1$, rest-annihilation spectral selectors, non-commuting excursion memory, chain homology ($\partial^2 = 0$), and eighteen structural safeguard laws.
