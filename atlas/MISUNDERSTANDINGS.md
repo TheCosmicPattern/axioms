@@ -16,7 +16,7 @@ Real mathematical and physical connections are **nonsymmetrically open**: they b
 
 | Pole | Structural Role | What Lives Here | Faces Touching This Pole |
 |---|---|---|---|
-| **`V0`** | **Relational Carrier & Equivalence** | Situated occurrences $K$, co-present views $\Omega$, kernel equivalences $E(S)$, label-free core | Faces `I, II, III, IV, XI` |
+| **`V0`** | **Situated Occurrences & Equivalence** | Implicit local domain $K$, co-present views $\Omega$, kernel equivalences $E(S)$, label-free core | Faces `I, II, III, IV, XI` |
 | **`V1`** | **Shared Observations, Sections & Evidence** | Section maps $s(y)$ (`SECTION_MAP`), quotient carries $\kappa_s$, independent support/refutation channels, extension $H^2$ | Faces `I, V, VI, VIII, XII` |
 | **`V2`** | **Discrete Packing, Parity & Finite Encoding** | Tight codes $[7,4,3]/[8,4,4]$, rank-free $H_\infty$, toric orbits, signed orientations, finite intervals | Faces `II, V, VII, IX, XIII` |
 | **`V3`** | **Continuum Transport, Rates & Physical Flows** | Exact $\Delta_F$, covariant frame transport, heat/Schur cascades, section folds, prefix/causal bounds | Faces `III, VI, VII, X, XIV` |
@@ -24,7 +24,7 @@ Real mathematical and physical connections are **nonsymmetrically open**: they b
 | **`V5`** | **Global Completion, Holonomy & Functors** | Integral torsion, unimodular SNF, $H^2$ / Sturm / LLL discovery, certified intervals, naturality | Faces `XI, XII, XIII, XIV, XV` |
 
 ```text
-          V0 (Relational Carrier)
+          V0 (Situated Occurrences)
          / |  \       \         \
        I/  |II \III    \IV       \XI
        /   |    \       \         \
