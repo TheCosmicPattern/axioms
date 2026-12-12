@@ -25,7 +25,7 @@ Every claim in the repository is paired with both its constructive reason (`Reas
 - **`axioms/` (`15` Core Axiom Faces):** Fifteen mutually inter-translatable foundations arranged cleanly across pairwise contacts ($K_6$) without forcing one coordinate system as a permanent root.
 - **`relations/` (`23` Domain Compendia):** Self-contained technical modules spanning functional dependencies, `[7,4,3]` / `[8,4,4]` / `[24,12,8]` error-correcting codes, ASCII/Unicode bit seams, dimensional analysis, Schur memory kernels, Laguerre–Hankel spectral bounds, and scope-calibrated modularity.
 - **`terminology/` (`165` Typed Objects, `200` Reversible Transitions):** Disambiguates overloaded mathematical terms (`T, t`, `J`, zero vs. `False` vs. `VOID`) and tracks `28` forbidden type collapses across domains.
-- **`atlas/` (`16` Diagnostics, `36` Cross-Domain Theorems, Open Frontiers):** Explicitly separates proved finite theorems and certified intervals from genuinely open infinite problems (`Collatz`, `RH`, `Yang–Mills`, `Navier–Stokes`, `P vs NP`).
+- **`atlas/` (`16` Diagnostics, `36` Cross-Domain Theorems, Open Frontiers):** Explicitly separates proved finite theorems and certified intervals from infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) (including `RH`, `Yang–Mills`, `Navier–Stokes`, `P vs NP`, and the standard-verifier certificate tracked for `collatz` alongside its nonsymmetric closure at $n = 0$).
 - **`verification/` (`449/449` Engine Checks, `32/32` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
 
 ---
@@ -35,8 +35,8 @@ Every claim in the repository is paired with both its constructive reason (`Reas
 The `TheCosmicPattern` organization separates shared foundations from applied code and long-form papers:
 
 1. **`axioms` (This Repository):** Shared exact-arithmetic Python audit library (`pure-relations`), cross-domain mathematical grammar, and verified failure counterexamples.
-2. **`dossiers` (`TheCosmicPattern/dossiers`):** Standalone zero-dependency domain demonstrators (`demonstrators/`), empirical benchmarks, interactive scripts, and software paper covering lattice torsion, symplectic tracking, causal schema repair, `bfloat16` winding, and stabilizer codes.
-3. **`kernels` (`TheCosmicPattern/kernels`):** Standalone C99 and Python exact-arithmetic weight kernels sharing the same integer and rational verification standards. Finite invariants verified in `axioms` remain strictly separated from open infinite conjectures tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md).
+2. **`relational-distinction` (`TheCosmicPattern/relational-distinction`) & `collatz` (`TheCosmicPattern/collatz`):** Complete mathematical monograph (`133`-theorem Lean 4 kernel) and the carrier-free pure-order / three-primitive Collatz program (`Gate 6C` / `Gate 7H`).
+3. **`dossiers` (`TheCosmicPattern/dossiers`), `exact-residuals` (`TheCosmicPattern/exact-residuals`), `notes` (`TheCosmicPattern/notes`), & `kernels` (`TheCosmicPattern/kernels`):** Standalone zero-dependency domain demonstrators, applied Python/Lean workbench, engineering letters, and C99 exact-arithmetic weight kernels sharing the same integer and rational verification standards. Finite invariants verified in `axioms` remain strictly separated from the infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md).
 
 ---
 
