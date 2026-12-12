@@ -4,7 +4,7 @@
 
 > **Purpose**: Given incomplete partial solvers, non-commuting operators, hidden feedback loops, or lossy transitions, this face **composes partial routes into exact global inverses**, derives **spectral selectors (including nilpotent blocks) purely by annihilating competing blocks**, certifies **when hidden states yield unique outputs**, and flags **eighteen exact algebraic failure mechanisms** before they corrupt downstream reasoning.
 >
-> **Misunderstanding Addressed**: Connecting relational carriers (`V0`) to residual closure and duality (`V4`), this edge refutes obstruction and feedback illusions (`M05`, `M12`, `M13`): that non-splitting cohomology invalidates Gram positivity (Pauli $XZ = -ZX$ keeps $I_4 \succ 0$), that zero fundamental cycle curl prevents per-edge bias (`beta = (0, 10, 0, 0)` on $K_4$), that commuting diagonal blocks eliminate order excursions (`PBQAP - PAQBP != 0`), and that non-unique hidden state blocks unique output (`B ker(I - D) = 0`).
+> **Misunderstanding Addressed**: Connecting situated occurrences (`V0`, implicit local domain $K$) to residual closure and duality (`V4`), this edge refutes obstruction and feedback illusions (`M05`, `M12`, `M13`): that non-splitting cohomology invalidates Gram positivity (Pauli $XZ = -ZX$ keeps $I_4 \succ 0$), that zero fundamental cycle curl prevents per-edge bias (`beta = (0, 10, 0, 0)` on $K_4$), that commuting diagonal blocks eliminate order excursions (`PBQAP - PAQBP != 0`), and that non-unique hidden state blocks unique output (`B ker(I - D) = 0`).
 
 ---
 
