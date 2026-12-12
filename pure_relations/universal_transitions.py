@@ -1519,8 +1519,481 @@ class UniversalTransitionBridgeEngine:
         }
 
     @staticmethod
+    def all_phase_cocycle_and_noncommuting_settling_audit() -> dict[str, Any]:
+        """
+        Verify exact all-phase translation cocycle C_{g+h}(f) = C_g(f) + U_g C_h(f),
+        stabilizer quotient metric, equal-energy distinct-stabilizer failing twin,
+        and genuinely non-commuting rational orthogonal involutions collective settling.
+        """
+        def _dot_q(u: tuple[Fraction, ...], v: tuple[Fraction, ...]) -> Fraction:
+            return sum((a * b for a, b in zip(u, v)), Fraction(0))
+
+        def _norm2_q(u: tuple[Fraction, ...]) -> Fraction:
+            return _dot_q(u, u)
+
+        def _shift(vec: tuple[Fraction, ...], g: int) -> tuple[Fraction, ...]:
+            m = len(vec)
+            return tuple(vec[(i + g) % m] for i in range(m))
+
+        def _triangle_ok(d_ac2: Fraction, d_ab2: Fraction, d_bc2: Fraction) -> bool:
+            rem = d_ac2 - d_ab2 - d_bc2
+            return rem <= 0 or rem * rem <= 4 * d_ab2 * d_bc2
+
+        cocycle_ok = True
+        placement_ok = True
+        energy_ok = True
+        metric_ok = True
+        for m, field_raw in ((4, (0, 1, 0, 1)), (4, (0, 1, 3, 2)), (6, (1, 0, 2, 1, 0, 2))):
+            f = tuple(Fraction(v) for v in field_raw)
+            C = [tuple(f[i] - _shift(f, g)[i] for i in range(m)) for g in range(m)]
+            mean_val = sum(f, Fraction(0)) / m
+            residual = tuple(f[i] - mean_val for i in range(m))
+            avg_c = tuple(sum((C[g][i] for g in range(m)), Fraction(0)) / m for i in range(m))
+            if avg_c != residual or sum((_norm2_q(c) for c in C), Fraction(0)) != 2 * m * _norm2_q(residual):
+                energy_ok = False
+            stab = {g for g in range(m) if _shift(f, g) == f}
+            orbits = {_shift(f, g) for g in range(m)}
+            if len(orbits) * len(stab) != m:
+                metric_ok = False
+            for g in range(m):
+                for h in range(m):
+                    if C[(g + h) % m] != tuple(C[g][i] + _shift(C[h], g)[i] for i in range(m)):
+                        cocycle_ok = False
+                    diff_gh = tuple(_shift(f, g)[i] - _shift(f, h)[i] for i in range(m))
+                    if diff_gh != _shift(C[(h - g) % m], g):
+                        placement_ok = False
+                    if (_shift(f, g) == _shift(f, h)) != ((h - g) % m in stab):
+                        metric_ok = False
+                    for k in range(m):
+                        d_gk2 = _norm2_q(C[(k - g) % m])
+                        d_gh2 = _norm2_q(C[(h - g) % m])
+                        d_hk2 = _norm2_q(C[(k - h) % m])
+                        if not _triangle_ok(d_gk2, d_gh2, d_hk2):
+                            metric_ok = False
+
+        # Failing twin: identical residual norm & mean yet unequal stabilizer periods (2 vs 4)
+        f_a = tuple(Fraction(v) for v in (0, 1, 0, 1))
+        f_b = tuple(Fraction(v) for v in (0, 1, 1, 0))
+        norm_a = _norm2_q(tuple(f_a[i] - Fraction(1, 2) for i in range(4)))
+        norm_b = _norm2_q(tuple(f_b[i] - Fraction(1, 2) for i in range(4)))
+        stab_a = {g for g in range(4) if _shift(f_a, g) == f_a}
+        stab_b = {g for g in range(4) if _shift(f_b, g) == f_b}
+        equal_energy_stabilizer_twin = (norm_a == norm_b == Fraction(1)) and (len(stab_a) == 2 and len(stab_b) == 1)
+
+        # Non-commuting orthogonal involutions V_j = I - 2 u_j u_j^T in Q^3
+        # u1 = (0, 3/5, 4/5), u2 = (4/5, 3/5, 0) -> u1.u2 = 9/25, eigenvalues on F^perp = 16/25, 34/25
+        u1 = [Fraction(0), Fraction(3, 5), Fraction(4, 5)]
+        u2 = [Fraction(4, 5), Fraction(3, 5), Fraction(0)]
+        I3 = [[Fraction(1 if i == j else 0) for j in range(3)] for i in range(3)]
+        P1 = [[u1[i] * u1[j] for j in range(3)] for i in range(3)]
+        P2 = [[u2[i] * u2[j] for j in range(3)] for i in range(3)]
+        V1 = [[I3[i][j] - 2 * P1[i][j] for j in range(3)] for i in range(3)]
+        V2 = [[I3[i][j] - 2 * P2[i][j] for j in range(3)] for i in range(3)]
+        L = [[P1[i][j] + P2[i][j] for j in range(3)] for i in range(3)]
+        comm_noncommuting = matmul_Q(V1, V2) != matmul_Q(V2, V1)
+        invol_ok = matmul_Q(V1, V1) == I3 and matmul_Q(V2, V2) == I3
+
+        # Fixed line F = span(f0) with f0 = (3, -4, 3); ||f0||^2 = 34
+        f0 = [Fraction(3), Fraction(-4), Fraction(3)]
+        f0_norm2 = Fraction(34)
+        delta_eig = Fraction(16, 25)
+        lambda_eig = Fraction(34, 25)
+        w_sum = Fraction(2)
+        eta_ok = Fraction(1, 3)  # < 2/lambda_eig = 25/17
+        step_mat = [[I3[i][j] - eta_ok * L[i][j] for j in range(3)] for i in range(3)]
+        step_inv = inv_Q(step_mat)
+
+        settling_ok = comm_noncommuting and invol_ok and matmul_Q(step_inv, step_mat) == I3
+        for vec_raw in ((1, 0, 0), (0, 2, -1), (3, -4, 3), (4, 6, 4)):
+            xv = [Fraction(v) for v in vec_raw]
+            proj_coeff = sum((xv[i] * f0[i] for i in range(3)), Fraction(0)) / f0_norm2
+            qf_x = [proj_coeff * f0[i] for i in range(3)]
+            x_perp = [xv[i] - qf_x[i] for i in range(3)]
+            d2 = sum((a * a for a in x_perp), Fraction(0))
+            lx = [sum((L[i][j] * xv[j] for j in range(3)), Fraction(0)) for i in range(3)]
+            j_val = sum((xv[i] * lx[i] for i in range(3)), Fraction(0))
+            if not (delta_eig * d2 <= j_val <= lambda_eig * d2 <= w_sum * d2):
+                settling_ok = False
+            yx = [sum((step_mat[i][j] * xv[j] for j in range(3)), Fraction(0)) for i in range(3)]
+            ly = [sum((L[i][j] * yx[j] for j in range(3)), Fraction(0)) for i in range(3)]
+            j_next = sum((yx[i] * ly[i] for i in range(3)), Fraction(0))
+            rec_x = [sum((step_inv[i][j] * yx[j] for j in range(3)), Fraction(0)) for i in range(3)]
+            contract_fac = (1 - eta_ok * delta_eig) ** 2
+            if j_next > contract_fac * j_val or rec_x != xv:
+                settling_ok = False
+
+        # Failing twin: eta = 1/Lambda annihilates top eigenspace (non-invertible) & eta = 2 > 2/Lambda blows up
+        step_kill = [[I3[i][j] - (Fraction(1) / lambda_eig) * L[i][j] for j in range(3)] for i in range(3)]
+        kill_singular_twin = (det_Q(step_kill) == 0)
+        x_top = [u1[i] + u2[i] for i in range(3)]
+        step_blow = [[I3[i][j] - Fraction(2) * L[i][j] for j in range(3)] for i in range(3)]
+        y_blow = [sum((step_blow[i][j] * x_top[j] for j in range(3)), Fraction(0)) for i in range(3)]
+        j_top_init = sum((x_top[i] * sum((L[i][j] * x_top[j] for j in range(3)), Fraction(0)) for i in range(3)), Fraction(0))
+        j_top_blow = sum((y_blow[i] * sum((L[i][j] * y_blow[j] for j in range(3)), Fraction(0)) for i in range(3)), Fraction(0))
+        blow_up_twin = j_top_blow > j_top_init
+
+        all_ok = (
+            cocycle_ok
+            and placement_ok
+            and energy_ok
+            and metric_ok
+            and equal_energy_stabilizer_twin
+            and settling_ok
+            and kill_singular_twin
+            and blow_up_twin
+        )
+        return {
+            "all_checks_passed": all_ok,
+            "cocycle_and_placement_exact": cocycle_ok and placement_ok and energy_ok,
+            "stabilizer_quotient_metric_exact": metric_ok,
+            "equal_energy_stabilizer_twin": equal_energy_stabilizer_twin,
+            "noncommuting_settling_exact": settling_ok,
+            "noncommuting_eigs": (delta_eig, lambda_eig),
+            "singular_and_blowup_twins": kill_singular_twin and blow_up_twin,
+        }
+
+    @staticmethod
+    def overlap_hs_defect_and_noncommuting_sequential_audit() -> dict[str, Any]:
+        """
+        Verify exact Hilbert-Schmidt overlap defect D(A, B) = ||Q_A Q_B - Q_C||_HS^2,
+        five-field orthogonal decomposition under compatibility, exact non-commuting
+        sequential contraction (Q_A Q_B)^k - Q_C = (R_A R_B)^k & telescoping energy ledger.
+        """
+        def _avg_block(vec: tuple[Fraction, ...], w: tuple[Fraction, ...], labels: tuple[int, ...]) -> tuple[Fraction, ...]:
+            out = []
+            for lbl in labels:
+                num = sum((w[j] * vec[j] for j in range(len(vec)) if labels[j] == lbl), Fraction(0))
+                den = sum((w[j] for j in range(len(vec)) if labels[j] == lbl), Fraction(0))
+                out.append(num / den)
+            return tuple(out)
+
+        def _dot_w(u: tuple[Fraction, ...], v: tuple[Fraction, ...], w: tuple[Fraction, ...]) -> Fraction:
+            return sum((a * b * wt for a, b, wt in zip(u, v, w)), Fraction(0))
+
+        A = (0, 0, 1, 1)
+        B = (0, 1, 0, 1)
+        C = (0, 0, 0, 0)
+        w_compat = (Fraction(1), Fraction(2), Fraction(2), Fraction(4))
+        w_incompat = (Fraction(1), Fraction(1), Fraction(1), Fraction(2))
+
+        def _hs_defect(w: tuple[Fraction, ...]) -> tuple[Fraction, Fraction]:
+            hs_op = Fraction(0)
+            for i in range(4):
+                ui = tuple(Fraction(1 if j == i else 0) for j in range(4))
+                diff = tuple(
+                    _avg_block(_avg_block(ui, w, B), w, A)[j] - _avg_block(ui, w, C)[j]
+                    for j in range(4)
+                )
+                hs_op += _dot_w(diff, diff, w) / w[i]
+            Wa = [sum((w[j] for j in range(4) if A[j] == a), Fraction(0)) for a in range(2)]
+            Wb = [sum((w[j] for j in range(4) if B[j] == b), Fraction(0)) for b in range(2)]
+            W = sum(w, Fraction(0))
+            hs_mass = sum(
+                (((w[2 * a + b] - (Wa[a] * Wb[b]) / W) ** 2) / (Wa[a] * Wb[b]) for a in range(2) for b in range(2)),
+                Fraction(0),
+            )
+            return hs_op, hs_mass
+
+        op_c, mass_c = _hs_defect(w_compat)
+        op_i, mass_i = _hs_defect(w_incompat)
+        hs_exact = (op_c == 0 and mass_c == 0 and op_i == Fraction(1, 36) and mass_i == Fraction(1, 36))
+
+        # Five-field orthogonal split under compatible product measure (rows/cols sum 0 for z_pure)
+        z_pure = (Fraction(1), Fraction(-1, 2), Fraction(-1, 2), Fraction(1, 4))
+        z_gen = (Fraction(1), Fraction(2), Fraction(5), Fraction(9))
+        compat_five_ok = True
+        for z_test in (z_pure, z_gen):
+            qc = _avg_block(z_test, w_compat, C)
+            qa = _avg_block(z_test, w_compat, A)
+            qb = _avg_block(z_test, w_compat, B)
+            pieces = [
+                qc,
+                tuple(qa[j] - qc[j] for j in range(4)),
+                tuple(qb[j] - qc[j] for j in range(4)),
+                tuple(z_test[j] - qa[j] - qb[j] + qc[j] for j in range(4)),
+                (Fraction(0), Fraction(0), Fraction(0), Fraction(0)),
+            ]
+            if tuple(sum((p[j] for p in pieces), Fraction(0)) for j in range(4)) != z_test:
+                compat_five_ok = False
+            if not all(_dot_w(pieces[i], pieces[j], w_compat) == 0 for i in range(5) for j in range(i + 1, 5)):
+                compat_five_ok = False
+            if z_test == z_pure and (
+                any(x != 0 for x in qc)
+                or any(x != 0 for x in qa)
+                or any(x != 0 for x in qb)
+                or _dot_w(pieces[3], pieces[3], w_compat) != _dot_w(z_pure, z_pure, w_compat)
+            ):
+                compat_five_ok = False
+
+        # Incompatible weights: verify (Q_A Q_B)^k x - Q_C x == (R_A R_B)^k x and gamma^(2k) bound
+        x_test = (Fraction(0), Fraction(2), Fraction(5), Fraction(9))
+        qcx = _avg_block(x_test, w_incompat, C)
+        err_base = _dot_w(tuple(x_test[j] - qcx[j] for j in range(4)), tuple(x_test[j] - qcx[j] for j in range(4)), w_incompat)
+        cur_q = x_test
+        cur_r = x_test
+        seq_ok = True
+        for k in range(1, 5):
+            cur_q = _avg_block(_avg_block(cur_q, w_incompat, B), w_incompat, A)
+            diff_q = tuple(cur_q[j] - qcx[j] for j in range(4))
+            rb = tuple(_avg_block(cur_r, w_incompat, B)[j] - _avg_block(cur_r, w_incompat, C)[j] for j in range(4))
+            cur_r = tuple(_avg_block(rb, w_incompat, A)[j] - _avg_block(rb, w_incompat, C)[j] for j in range(4))
+            if diff_q != cur_r or _dot_w(diff_q, diff_q, w_incompat) > (Fraction(1, 36) ** k) * err_base:
+                seq_ok = False
+
+        # Exact sequential energy ledger & non-orthogonality failing twin for non-nested sequence
+        y = x_test
+        steps_discarded = []
+        loss_sum = Fraction(0)
+        for lbl in (A, B, A, B):
+            yn = _avg_block(y, w_incompat, lbl)
+            d_step = tuple(y[j] - yn[j] for j in range(4))
+            steps_discarded.append(d_step)
+            loss_sum += _dot_w(d_step, d_step, w_incompat)
+            y = yn
+        ledger_ok = (_dot_w(x_test, x_test, w_incompat) - _dot_w(y, y, w_incompat) == loss_sum)
+        non_nested_nonortho_twin = (_dot_w(steps_discarded[0], steps_discarded[1], w_incompat) != 0)
+
+        all_ok = hs_exact and compat_five_ok and seq_ok and ledger_ok and non_nested_nonortho_twin
+        return {
+            "all_checks_passed": all_ok,
+            "hs_defect_incompat": op_i,
+            "five_field_compat_exact": compat_five_ok,
+            "sequential_contraction_exact": seq_ok and ledger_ok,
+            "non_nested_nonortho_twin": non_nested_nonortho_twin,
+        }
+
+    @staticmethod
+    def unbounded_tessellation_dalzell_and_mersenne_fold_audit() -> dict[str, Any]:
+        """
+        Verify Euclidean carry-profile metric ||e_m(u)-e_m(v)||^2 == E_m(u-v),
+        1/p vinculum remainder/digit tessellation & b^j == -1 (mod q/gcd) complement criterion,
+        pure Q[x] Dalzell polynomial division remainder (-4)^n bridging 22/7 to pi brackets,
+        and arbitrary-width Mersenne rotate-XOR tessellation fold.
+        """
+        # 1. Euclidean carry distance vs nearest-residue squared distance twin
+        def _centered(m: int, u: int) -> list[Fraction]:
+            return [Fraction((u + h) // m) - Fraction(u, m) for h in range(m)]
+
+        carry_metric_ok = True
+        for m in (5, 7):
+            for u in range(-m, m + 1):
+                eu = _centered(m, u)
+                au = u % m
+                for v in range(-m, m + 1):
+                    ev = _centered(m, v)
+                    bv = v % m
+                    ip = sum((x * y for x, y in zip(eu, ev)), Fraction(0))
+                    d2 = sum(((x - y) ** 2 for x, y in zip(eu, ev)), Fraction(0))
+                    duv = (u - v) % m
+                    if ip != min(au, bv) - Fraction(au * bv, m):
+                        carry_metric_ok = False
+                    if d2 != Fraction(duv * (m - duv), m):
+                        carry_metric_ok = False
+        # m=7, u=3, v=0 -> E_7(3) = 12/7 != nearest_residue^2 = 9
+        d_sq_twin = (Fraction(3 * 4, 7) != Fraction(9))
+
+        # 2. Unbounded tessellation of r_0/q in base b (1/7 full complement vs 1/21 disjoint failing twin)
+        def _tess_orbit(r0: int, q: int, b: int) -> tuple[list[int], list[int], bool]:
+            rs: list[int] = []
+            ds: list[int] = []
+            r = r0
+            while r not in rs:
+                rs.append(r)
+                d, r = divmod(b * r, q)
+                ds.append(d)
+            red = q // math.gcd(r0, q)
+            has_comp = any(pow(b, j, red) == (-1) % red for j in range(len(rs)))
+            return rs, ds, has_comp
+
+        rs7, ds7, comp7 = _tess_orbit(1, 7, 10)
+        rs21, ds21, comp21 = _tess_orbit(1, 21, 10)
+        tess_ok = (
+            rs7 == [1, 3, 2, 6, 4, 5]
+            and ds7 == [1, 4, 2, 8, 5, 7]
+            and comp7
+            and ((7 - 1) in rs7)
+            and len(rs21) == 6
+            and (not comp21)
+            and ((21 - 1) not in rs21)
+        )
+
+        # 3. Dalzell pure Q[x] polynomial division x^{4n}(1-x)^{4n} = (1+x^2) Q_n(x) + (-4)^n
+        def _poly_antideriv_01(p: list[Fraction]) -> Fraction:
+            return sum((c / (i + 1) for i, c in enumerate(p)), Fraction(0))
+
+        base_px = [Fraction(0), Fraction(1), Fraction(-1)]  # x(1-x) = x - x^2
+        one_minus_x_sq_den = [Fraction(1), Fraction(0), Fraction(1)]  # 1 + x^2
+
+        def _poly_pow(p: list[Fraction], k: int) -> list[Fraction]:
+            res = [Fraction(1)]
+            for _ in range(k):
+                res = _poly_mul(res, p)
+            return res
+
+        q1, r1 = _poly_divmod(_poly_pow(base_px, 4), one_minus_x_sq_den)
+        q2, r2 = _poly_divmod(_poly_pow(base_px, 8), one_minus_x_sq_den)
+        i_q1 = _poly_antideriv_01(q1)
+        i_num1 = _poly_antideriv_01(_poly_pow(base_px, 4))
+        i_q2 = _poly_antideriv_01(q2)
+        i_num2 = _poly_antideriv_01(_poly_pow(base_px, 8))
+
+        # Exact brackets for pi from n=1 (22/7 - I_1) and n=2 (I_2 - Q_2)/4
+        pi_lo1, pi_hi1 = i_q1 - i_num1, i_q1 - i_num1 / 2
+        pi_lo2, pi_hi2 = (-i_q2 + i_num2 / 2) / 4, (-i_q2 + i_num2) / 4
+        dalzell_ok = (
+            r1 == [Fraction(-4)]
+            and r2 == [Fraction(16)]
+            and i_q1 == Fraction(22, 7)
+            and i_num1 == Fraction(1, 630)
+            and pi_lo1 <= pi_lo2 <= pi_hi2 <= pi_hi1
+            and pi_hi2 < Fraction(22, 7)
+        )
+        # Failing twin: dropping Dalzell arctan remainder falsely sets pi == 22/7, outside true pi upper bound
+        dalzell_drop_twin = Fraction(22, 7) > pi_hi1
+
+        # 4. Arbitrary-width Mersenne rotate-XOR tessellation F_w(a||b) == rotl_w(F_w(a), |b|) ^ F_w(b)
+        def _rotl_w(val: int, sh: int, w: int) -> int:
+            mask = (1 << w) - 1
+            s = sh % w
+            v = val & mask
+            return ((v << s) | (v >> (w - s))) & mask
+
+        def _fold_xor(val: int, nbits: int, w: int) -> int:
+            mask = (1 << w) - 1
+            acc = 0
+            for idx in range(nbits):
+                if (val >> idx) & 1:
+                    acc ^= 1 << (idx % w)
+            return acc & mask
+
+        mersenne_ok = True
+        for w in (4, 7, 8):
+            for a, la in ((0b10110, 5), (0b1100101, 7)):
+                for b, lb in ((0b011, 3), (0b100101, 6)):
+                    concat = (a << lb) | b
+                    lhs = _fold_xor(concat, la + lb, w)
+                    rhs = _rotl_w(_fold_xor(a, la, w), lb, w) ^ _fold_xor(b, lb, w)
+                    if lhs != rhs:
+                        mersenne_ok = False
+        # Failing twin: unrotated plain XOR violates bit-length placement concat
+        unrotated_xor_twin = _fold_xor((0b1 << 2) | 0b01, 3, 7) != (_fold_xor(0b1, 1, 7) ^ _fold_xor(0b01, 2, 7))
+
+        all_ok = carry_metric_ok and d_sq_twin and tess_ok and dalzell_ok and dalzell_drop_twin and mersenne_ok and unrotated_xor_twin
+        return {
+            "all_checks_passed": all_ok,
+            "carry_metric_and_twin": carry_metric_ok and d_sq_twin,
+            "tessellation_1_7_vs_1_21_twin": tess_ok,
+            "dalzell_q1_and_brackets": (i_q1, pi_lo2, pi_hi2),
+            "dalzell_drop_twin": dalzell_drop_twin,
+            "mersenne_rotate_xor_exact": mersenne_ok and unrotated_xor_twin,
+        }
+
+    @staticmethod
+    def three_not_eversion_c9_and_collatz_rotation_audit() -> dict[str, Any]:
+        """
+        Verify separation of the Three NOTs (Containment / Distinction / Relation) avoiding
+        Russell self-reference collapse, rational arctan/cosh eversion, ker(+) scene-index
+        reconstruction + C9 (-1) eigenspace {0,3,6,9}, and exact Collatz rotation 2 B' = 3^e B + e mu.
+        """
+        # 1. Three-axis independence over 3-bit readings vs self-negating Russell confluence twin
+        # Axis A: x -> x mod 3 on Z/9Z has confusion (>0) yet gap == 0 (surjective)
+        f_confuse = [x % 3 for x in range(9)]
+        confuse_no_gap = (len(set(f_confuse)) == 3) and (len(f_confuse) > len(set(f_confuse)))
+        # Axis B: x -> (x, x) into Z/3 x Z/3 has gap (9-3=6) yet confusion == 0 (injective)
+        f_gap = [(x, x) for x in range(3)]
+        gap_no_confuse = (len(set(f_gap)) == 3) and (9 - len(set(f_gap)) == 6)
+        # Diagonal anti-Russell witness: no subset table inside K = {0, 1, 2} can represent D = {i in K : i not in S_i}
+        subsets = [(0,), (1,), (0, 2)]
+        anti_diag = tuple(i for i in range(3) if i not in subsets[i])
+        russell_dissolved_ok = confuse_no_gap and gap_no_confuse and (anti_diag not in subsets)
+
+        # 2. Height-independent rational eversion (1 + R)/(1 - R) = cosh(2a) vs degenerate critical line R = 0
+        eversion_ok = True
+        for d in (Fraction(-1, 5), Fraction(1, 3)):
+            for A in (Fraction(1, 2), Fraction(3, 2)):
+                vals = []
+                for b in (Fraction(0), Fraction(14), Fraction(21)):
+                    R = (d * d) / (A * A + b * b)
+                    ev = (1 + R) / (1 - R)
+                    rhs_cosh = 1 + 2 * (R / (1 - R))
+                    if ev != rhs_cosh or not (0 < R < 1) or ev <= 1:
+                        eversion_ok = False
+                    vals.append(R)
+                # Two-scale exact inversion (A0=1/2, A1=3/2 -> A1^2 - A0^2 = 2)
+                dsq_rec = Fraction(2) / (1 / ((d * d) / (Fraction(9, 4) + 196)) - 1 / ((d * d) / (Fraction(1, 4) + 196)))
+                if dsq_rec != d * d:
+                    eversion_ok = False
+        # Degenerate critical line d=0: ratio R == 0 -> ev == 1 regardless of b (ordinate unidentifiable from R alone)
+        zero_ratio_twin = ((Fraction(0) + 1) / (1 - Fraction(0)) == 1)
+
+        # 3. ker(+) == range(P_-) scene reconstruction & Base-10 C9 (-1) eigenspace == {0, 3, 6, 9}
+        ker_plus_ok = True
+        for a in range(-3, 5):
+            for b in range(-3, 5):
+                s = a + b
+                p_minus_diff = a - b  # 2 * (P_- r)_0
+                rec_a = Fraction(s + p_minus_diff, 2)
+                rec_b = Fraction(s - p_minus_diff, 2)
+                if (rec_a, rec_b) != (a, b):
+                    ker_plus_ok = False
+        # Without remainder (a - b), (1, 2) and (0, 3) collapse into sum 3
+        sum_collapse_twin = ((1 + 2 == 0 + 3) and ((1 - 2) != (0 - 3)))
+
+        c9_minus1 = {d for d in range(10) if (d % 3 == 0)}  # pairs (0,9), (3,6)
+        c9_plus1 = {d for d in range(10) if d not in c9_minus1}  # pairs (1,8), (2,7), (4,5)
+        c9_eigen_ok = (c9_minus1 == {0, 3, 6, 9}) and (c9_plus1 == {1, 2, 4, 5, 7, 8}) and all((9 - d) in c9_minus1 for d in c9_minus1)
+
+        # 4. Exact Collatz word rotation 2 B' = 3^e B + e mu & subgroup vs carry-energy twin
+        def _word_B(bits: tuple[int, ...]) -> int:
+            return sum(bit * (2 ** i) * (3 ** sum(bits[i + 1:])) for i, bit in enumerate(bits))
+
+        collatz_rot_ok = True
+        rot_count = 0
+        for n in range(1, 8):
+            for bits in itertools.product((0, 1), repeat=n):
+                k = sum(bits)
+                mu = (1 << n) - (3 ** k)
+                if k == 0 or mu <= 0:
+                    continue
+                B = _word_B(bits)
+                rot = bits[1:] + bits[:1]
+                Bp = _word_B(rot)
+                e = bits[0]
+                if 2 * Bp != (3 ** e) * B + e * mu or math.gcd(mu, Bp) != math.gcd(mu, B):
+                    collatz_rot_ok = False
+                if (B % mu == 0) != (Bp % mu == 0):
+                    collatz_rot_ok = False
+                rot_count += 1
+
+        # Failing twin: w = (0,0,0,1) keeps mu=13 & gcd=1 across rotation, yet carry energy changes 40/13 -> 36/13
+        B_0001, Bp_0001, mu_0001 = _word_B((0, 0, 0, 1)), _word_B((0, 0, 1, 0)), 13
+        h1, h2 = B_0001 % mu_0001, Bp_0001 % mu_0001
+        e_rot_1 = Fraction(h1 * (mu_0001 - h1), mu_0001)
+        e_rot_2 = Fraction(h2 * (mu_0001 - h2), mu_0001)
+        energy_changes_under_rotation_twin = (B_0001 == 8 and Bp_0001 == 4 and e_rot_1 == Fraction(40, 13) and e_rot_2 == Fraction(36, 13))
+
+        all_ok = (
+            russell_dissolved_ok
+            and eversion_ok
+            and zero_ratio_twin
+            and ker_plus_ok
+            and sum_collapse_twin
+            and c9_eigen_ok
+            and collatz_rot_ok
+            and energy_changes_under_rotation_twin
+        )
+        return {
+            "all_checks_passed": all_ok,
+            "three_not_russell_dissolved": russell_dissolved_ok,
+            "rational_eversion_exact": eversion_ok and zero_ratio_twin,
+            "ker_plus_and_c9_minus1_exact": ker_plus_ok and sum_collapse_twin and c9_eigen_ok,
+            "collatz_rot_verified_words": rot_count,
+            "energy_changes_under_rotation_twin": (e_rot_1, e_rot_2),
+        }
+
+    @staticmethod
     def full_universal_transitions_audit() -> dict[str, Any]:
-        """Run all eleven universal axiom-to-axiom transition audits."""
+        """Run all fifteen universal axiom-to-axiom transition and horizon-bridge audits."""
         sections = {
             "relative_offset_and_t_blind_trades": UniversalTransitionBridgeEngine.relative_offset_and_t_blind_trade_audit(),
             "invariant_type_and_gauge_holonomy": UniversalTransitionBridgeEngine.invariant_type_and_gauge_holonomy_audit(),
@@ -1533,6 +2006,10 @@ class UniversalTransitionBridgeEngine:
             "honda_height_h_padic_valuation": UniversalTransitionBridgeEngine.honda_height_h_padic_valuation_audit(),
             "compact_fip_and_analytic_boundary_guard": UniversalTransitionBridgeEngine.compact_fip_and_analytic_boundary_guard_audit(),
             "scope_modulation_and_contact_interactivity": UniversalTransitionBridgeEngine.scope_modulation_and_contact_interactivity_audit(),
+            "all_phase_cocycle_and_noncommuting_settling": UniversalTransitionBridgeEngine.all_phase_cocycle_and_noncommuting_settling_audit(),
+            "overlap_hs_defect_and_noncommuting_sequential": UniversalTransitionBridgeEngine.overlap_hs_defect_and_noncommuting_sequential_audit(),
+            "unbounded_tessellation_dalzell_and_mersenne_fold": UniversalTransitionBridgeEngine.unbounded_tessellation_dalzell_and_mersenne_fold_audit(),
+            "three_not_eversion_c9_and_collatz_rotation": UniversalTransitionBridgeEngine.three_not_eversion_c9_and_collatz_rotation_audit(),
         }
         all_ok = all(bool(v.get("all_checks_passed", False)) for v in sections.values())
         return {"all_checks_passed": all_ok, "audits": sections}

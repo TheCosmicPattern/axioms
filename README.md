@@ -99,12 +99,12 @@ No single axiom file acts as a fixed root. At the six structural roles (**`V0`**
 | Directory | Contents | Verified Scale | Entry File |
 |---|---|---|---|
 | **`shipping_pack/`** | Vanilla Python counterexamples, 5-utility quickstart, ecosystem overview & automated snippet verifier | `16` cards, `5` developer recipes | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
-| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags, `445/445` checks | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
+| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags, `449/449` checks | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
 | **`axioms/`** | **`15`** mutually transitive Core Axiom Faces covering relational equivalence, packing, continuum cascades, closure, cohomology & causal intervals | `15/15` faces (`120` symmetric links) | [`axioms/relational_whole.md`](axioms/relational_whole.md) |
 | **`relations/`** | **`23`** self-contained technical compendia grounded in Scene & Situation, exact `Z/Q` laws, `Reason:`, `Space Bridged:`, and `Failing Twin:` | `23` compendia | [`INDEX.md`](INDEX.md) |
 | **`terminology/`** | Cross-domain disambiguation tables preventing overloaded symbol and boundary errors | `165` object types, `200` transitions, `28` forbidden collapses | [`terminology/GLOSSARY.md`](terminology/GLOSSARY.md) |
 | **`atlas/`** | Diagnostic walkthroughs (`M01–M16`), **`36`** cross-domain theorems, open infinite problems, refuted models & proof rules | `16` diagnostics, `36` theorems | [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
-| **`verification/`** | Independent adversarial probes & 9-gate release, AST purity, link, and clean-room verifier | `31/31` probes, `9/9` release gates | [`verification/self_audit_axioms.py`](verification/self_audit_axioms.py) |
+| **`verification/`** | Independent adversarial probes & 9-gate release, AST purity, link, and clean-room verifier | `32/32` probes, `9/9` release gates | [`verification/self_audit_axioms.py`](verification/self_audit_axioms.py) |
 
 ---
 
@@ -120,7 +120,7 @@ This repository provides the shared exact-arithmetic engine and foundational cro
 - **`prismatic-lens` (`TheCosmicPattern/prismatic-lens`):** a repeating expansion split into one integer channel per cyclotomic factor, with sequences checked against the OEIS.
 - **`collatz` (`TheCosmicPattern/collatz`):** the `3x+1` paper written in retained remainders, which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md) here; **`notes`** (`TheCosmicPattern/notes`): short letters with their verifiers; **`mathlint`** (`TheCosmicPattern/mathlint`): a linter that keeps the raw distinctions a Unicode normalizer drops.
 
-Everything this library proves is finite and exact. What it does **not** do is settle an infinite conjecture: the genuinely open problems it touches — Collatz, the Riemann Hypothesis, Yang–Mills, Navier–Stokes, P vs NP — are listed as open, with the refuted models that were tried against them, in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md). Read that file before reading a finite theorem here as progress on one of them.
+Everything this library proves is finite and exact. The infinite statements it touches are placed in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md), with the refuted models that were tried against them: Collatz and the Riemann Hypothesis by their nonsymmetric closures (the positivity cut $n = 0$ in the `collatz` paper; the multi-way comparison of the three reflections of a zero in the Relational Distinction monograph, §8.1 and Theorem 8A), and Yang–Mills, Navier–Stokes and P vs NP as open. Read that file before reading a finite theorem here as one of those closures.
 
 ---
 

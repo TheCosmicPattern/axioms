@@ -26,7 +26,7 @@ Every claim in the repository is paired with both its constructive reason (`Reas
 - **`relations/` (`23` Domain Compendia):** Self-contained technical modules spanning functional dependencies, `[7,4,3]` / `[8,4,4]` / `[24,12,8]` error-correcting codes, ASCII/Unicode bit seams, dimensional analysis, Schur memory kernels, Laguerre–Hankel spectral bounds, and scope-calibrated modularity.
 - **`terminology/` (`165` Typed Objects, `200` Reversible Transitions):** Disambiguates overloaded mathematical terms (`T, t`, `J`, zero vs. `False` vs. `VOID`) and tracks `28` forbidden type collapses across domains.
 - **`atlas/` (`16` Diagnostics, `36` Cross-Domain Theorems, Open Frontiers):** Explicitly separates proved finite theorems and certified intervals from genuinely open infinite problems (`Collatz`, `RH`, `Yang–Mills`, `Navier–Stokes`, `P vs NP`).
-- **`verification/` (`445/445` Engine Checks, `31/31` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
+- **`verification/` (`449/449` Engine Checks, `32/32` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
 
 ---
 

@@ -1,11 +1,11 @@
 lineage	sha16	size	mtime	axiom_hits	rule_hits	rel10_count	rel10_dims	path
-L8_AXIOMS_Current_Release	587569d5051f33d1	26616	1795941595	7	3	0		INDEX.md
+L8_AXIOMS_Current_Release	655f268bd3d4e3ca	26975	1797015261	7	3	0		INDEX.md
 L8_AXIOMS_Current_Release	86026867941fb636	10065	1795763748	0	0	0		LICENSE
 L8_AXIOMS_Current_Release	69d7b60d2426cee4	1520	1796070610	0	0	0		NOTICE
-L8_AXIOMS_Current_Release	801674c98531a5ea	15506	1795979230	4	0	0		README.md
-L8_AXIOMS_Current_Release	83109dfa0ffe6f77	9255	1795918782	0	3	0		atlas/DISCIPLINE.md
-L8_AXIOMS_Current_Release	1733af0edc789833	34520	1795940572	5	4	0		atlas/MISUNDERSTANDINGS.md
-L8_AXIOMS_Current_Release	82ff0d8e1167047e	23431	1795940553	2	1	0		atlas/OPEN_FRONTIERS.md
+L8_AXIOMS_Current_Release	b82002fbdeb6b0a4	15650	1797015262	4	1	0		README.md
+L8_AXIOMS_Current_Release	063e70ae419b9138	9275	1797015169	0	3	0		atlas/DISCIPLINE.md
+L8_AXIOMS_Current_Release	65f56fc3aa1d4ea0	34559	1797015181	5	4	0		atlas/MISUNDERSTANDINGS.md
+L8_AXIOMS_Current_Release	9c6b71bc50392cba	25124	1795940553	2	2	0		atlas/OPEN_FRONTIERS.md
 L8_AXIOMS_Current_Release	07efbc9c76ff3dc5	82898	1796487895	4	40	0		atlas/THEOREM_ATLAS.md
 L8_AXIOMS_Current_Release	ce277022dc577cfc	10243	1795897309	4	1	0		axioms/certified_archimedean_completion.md
 L8_AXIOMS_Current_Release	7fbd0406d06cd559	12398	1795921628	5	3	0		axioms/chiral_orientation_and_horizon.md
@@ -33,13 +33,13 @@ L8_AXIOMS_Current_Release	0477efd85f01c0e4	37220	1796487962	0	0	0		pure_relation
 L8_AXIOMS_Current_Release	5a4af557bd23a224	87133	1795897183	0	0	0		pure_relations/dynamics_and_holonomy.py
 L8_AXIOMS_Current_Release	3bc6db703fae8d4f	81087	1795897184	0	0	0		pure_relations/incidence_and_codes.py
 L8_AXIOMS_Current_Release	c73fd76ba70d0870	373276	1796488023	0	14	0		pure_relations/kernel.py
-L8_AXIOMS_Current_Release	8c7f8797591be57c	44308	1795918704	3	1	0		pure_relations/misunderstandings.py
+L8_AXIOMS_Current_Release	939b603438069ef8	44410	1797015213	3	1	0		pure_relations/misunderstandings.py
 L8_AXIOMS_Current_Release	169d478b4d06a5ab	15701	1795769141	0	0	0		pure_relations/physical_constants.py
 L8_AXIOMS_Current_Release	4dcf49cee5590ace	65008	1796487962	0	0	0		pure_relations/spectral_and_analysis.py
 L8_AXIOMS_Current_Release	2728bc6ae974c8b5	23914	1795777207	0	0	0		pure_relations/terminology.py
 L8_AXIOMS_Current_Release	21d86f5adc49f826	71935	1796487944	0	0	0		pure_relations/timing_rhythm_and_differentials.py
-L8_AXIOMS_Current_Release	8d4bb5e8a35e94c3	74774	1796487948	0	2	0		pure_relations/universal_transitions.py
-L8_AXIOMS_Current_Release	a460fd621cc4638c	421877	1796488123	5	2	0		pure_relations/verify.py
+L8_AXIOMS_Current_Release	3f7a99d781fc4bb3	99659	1797015124	0	2	0		pure_relations/universal_transitions.py
+L8_AXIOMS_Current_Release	d1498ca770842201	424254	1797015082	5	2	0		pure_relations/verify.py
 L8_AXIOMS_Current_Release	a1ede2e50e341c65	26931	1795917491	0	8	0		relations/arithmetic_cyclotomy_and_transducers.md
 L8_AXIOMS_Current_Release	b13a0024aa7268fa	12799	1795917566	0	2	0		relations/ascii_sesscii_and_boundary_delimiters.md
 L8_AXIOMS_Current_Release	f76d282e6bfb9f8a	26390	1795917555	0	2	0		relations/codes_trace_algebra_and_combinatorics.md
@@ -62,10 +62,10 @@ L8_AXIOMS_Current_Release	22cd191569fb6290	24652	1795917579	0	2	0		relations/sil
 L8_AXIOMS_Current_Release	d77263be209e8d99	20793	1795917833	0	1	0		relations/spectral_boundary_and_physical_responses.md
 L8_AXIOMS_Current_Release	194b51a37917881d	18520	1795918147	0	1	0		relations/time_timing_rhythm_and_coupled_choreography.md
 L8_AXIOMS_Current_Release	61eb4b2c5bc95138	11871	1795918027	0	7	0		relations/topology_cup_products_and_discrete_curvature.md
-L8_AXIOMS_Current_Release	b947ad2841f991d0	32612	1795922138	3	5	0		relations/universal_transition_connections_and_relative_offsets.md
+L8_AXIOMS_Current_Release	f95473bc1a98b722	37830	1797015258	3	5	0		relations/universal_transition_connections_and_relative_offsets.md
 L8_AXIOMS_Current_Release	2410cae9471de91f	31537	1795922164	0	1	0		terminology/GLOSSARY.md
 L8_AXIOMS_Current_Release	3fb8a608e4382051	55756	1795922133	0	0	0		terminology/OBJECT_TYPES.tsv
-L8_AXIOMS_Current_Release	1ae50bc4d66ee743	28358	1796074324	0	1	0		terminology/SYMBOL_CONVENTIONS.md
+L8_AXIOMS_Current_Release	8cd3605c91a1c0d9	28979	1797015214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	11f0f61f28dae261	74684	1795922135	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
-L8_AXIOMS_Current_Release	2edc6a81ff1ce8b7	25966	1796487881	0	0	0		verification/probes.py
+L8_AXIOMS_Current_Release	8a6a287e0139be7e	27223	1797015083	0	0	0		verification/probes.py
 L8_AXIOMS_Current_Release	43bc623db47f2b1b	32477	1796487883	1	7	0		verification/self_audit_axioms.py

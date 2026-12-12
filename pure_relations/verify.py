@@ -6692,6 +6692,50 @@ def run_verification() -> bool:
         and _ut11["projective_tower_and_k_to_kp_leader_exit"] == (13, 4096),
         "Scope IS/NOT co-generation, stride h=5->4/6 unblinding (1->128), Walsh 8-band dither & K->K' leader exit (13,4096)",
     )
+    _ut12 = UniversalTransitionBridgeEngine.all_phase_cocycle_and_noncommuting_settling_audit()
+    check(
+        "UT12_AllPhaseCocycle_NonCommSettling",
+        _ut12["all_checks_passed"]
+        and _ut12["cocycle_and_placement_exact"]
+        and _ut12["stabilizer_quotient_metric_exact"]
+        and _ut12["equal_energy_stabilizer_twin"]
+        and _ut12["noncommuting_settling_exact"]
+        and _ut12["noncommuting_eigs"] == (Fraction(16, 25), Fraction(34, 25))
+        and _ut12["singular_and_blowup_twins"],
+        "All-phase cocycle, G/K metric, equal-norm/distinct-stabilizer twin & non-commuting settling (16/25, 34/25) + blow-up twins",
+    )
+    _ut13 = UniversalTransitionBridgeEngine.overlap_hs_defect_and_noncommuting_sequential_audit()
+    check(
+        "UT13_OverlapHSDefect_SeqContraction",
+        _ut13["all_checks_passed"]
+        and _ut13["hs_defect_incompat"] == Fraction(1, 36)
+        and _ut13["five_field_compat_exact"]
+        and _ut13["sequential_contraction_exact"]
+        and _ut13["non_nested_nonortho_twin"],
+        "Overlap HS defect D(A,B)=1/36, compatible 5-field split, non-commuting contraction (R_A R_B)^k & non-orthogonal increment twin",
+    )
+    _ut14 = UniversalTransitionBridgeEngine.unbounded_tessellation_dalzell_and_mersenne_fold_audit()
+    check(
+        "UT14_Tessellation_Dalzell_Mersenne",
+        _ut14["all_checks_passed"]
+        and _ut14["carry_metric_and_twin"]
+        and _ut14["tessellation_1_7_vs_1_21_twin"]
+        and _ut14["dalzell_q1_and_brackets"][0] == Fraction(22, 7)
+        and _ut14["dalzell_drop_twin"]
+        and _ut14["mersenne_rotate_xor_exact"],
+        "Carry metric E_m(u-v), 1/7 vs 1/21 disjoint-orbit twin, Dalzell rem (-4)^n -> 22/7 vs pi & Mersenne rotl-XOR fold",
+    )
+    _ut15 = UniversalTransitionBridgeEngine.three_not_eversion_c9_and_collatz_rotation_audit()
+    check(
+        "UT15_ThreeNOT_Eversion_C9_CollatzRot",
+        _ut15["all_checks_passed"]
+        and _ut15["three_not_russell_dissolved"]
+        and _ut15["rational_eversion_exact"]
+        and _ut15["ker_plus_and_c9_minus1_exact"]
+        and _ut15["collatz_rot_verified_words"] > 0
+        and _ut15["energy_changes_under_rotation_twin"] == (Fraction(40, 13), Fraction(36, 13)),
+        "Three-NOT Russell separation, rational eversion (1+R)/(1-R), ker(+), C9(-1)={0,3,6,9} & Collatz 2B'=3^e B+e*mu",
+    )
     _w_sc_small = Whole.from_dicts([
         {"x": -2, "y": 2, "sum": 0},
         {"x": 1, "y": 1, "sum": 2},

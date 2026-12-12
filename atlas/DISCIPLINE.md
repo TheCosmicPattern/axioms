@@ -18,7 +18,7 @@
    - Admit a conservation or closure claim only through (a) an exact algebraic identity or factorization, or (b) an explicit pairing or involution — never an imposed modulus-wrap zero-sum.
    - Classify every active lead as `SUPPORTED-FORM`, `STRENGTHENED-FORM` (adapted by involution or plane relocation while preserving both forms), or `ACTIVE-RESIDUAL`.
    - Classify every formal obstruction by what it actually blocks under admissible re-sectioning:
-     - `REPAIRABLE`: exact coboundary removed by shifting the section;
+     - `REPAIRABLE`: exact coboundary removed by shifting the section map (`SECTION_MAP`);
      - `DISPLACEABLE`: nonzero $H^2$ extension class still compatible with positive-definite Gram forms whenever homomorphic splitting is not mandated (witnessed by Pauli $XZ = -ZX$ with Hilbert–Schmidt Gram $I_4 \succ 0$);
      - `INCOMPATIBLE`: strictly positive negative Sylvester inertia $n_-(H) > 0$, invariant under all invertible congruences $P^T H P$.
    - Separate descriptor complements (excluded values) from capability kernels (morphism blindness), and reopen every two-coordinate opposition $(X, Y)$ by deriving its native third disruption coordinate $D$ (difference, coboundary, commutator, associator, or transport defect).

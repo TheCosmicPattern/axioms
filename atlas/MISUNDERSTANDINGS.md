@@ -17,10 +17,10 @@ Real mathematical and physical connections are **nonsymmetrically open**: they b
 | Pole | Structural Role | What Lives Here | Faces Touching This Pole |
 |---|---|---|---|
 | **`V0`** | **Relational Carrier & Equivalence** | Situated occurrences $K$, co-present views $\Omega$, kernel equivalences $E(S)$, label-free core | Faces `I, II, III, IV, XI` |
-| **`V1`** | **Shared Observations, Sections & Evidence** | Section maps $s(y)$, quotient carries $\kappa_s$, independent support/refutation channels, extension $H^2$ | Faces `I, V, VI, VIII, XII` |
+| **`V1`** | **Shared Observations, Sections & Evidence** | Section maps $s(y)$ (`SECTION_MAP`), quotient carries $\kappa_s$, independent support/refutation channels, extension $H^2$ | Faces `I, V, VI, VIII, XII` |
 | **`V2`** | **Discrete Packing, Parity & Finite Encoding** | Tight codes $[7,4,3]/[8,4,4]$, rank-free $H_\infty$, toric orbits, signed orientations, finite intervals | Faces `II, V, VII, IX, XIII` |
 | **`V3`** | **Continuum Transport, Rates & Physical Flows** | Exact $\Delta_F$, covariant frame transport, heat/Schur cascades, section folds, prefix/causal bounds | Faces `III, VI, VII, X, XIV` |
-| **`V4`** | **Residual Closure, Duality & Obstructions** | Defect products $I - LQ^{[k]}$, exclusion pressure, terminal horizons, anti-diagonal/category guards | Faces `IV, VIII, IX, X, XV` |
+| **`V4`** | **Residual Closure, Duality & Obstructions** | Typed defect products $I - LQ^{[k]}$ (`TYPED_DEFECT`), exclusion pressure, terminal horizons, anti-diagonal/category guards | Faces `IV, VIII, IX, X, XV` |
 | **`V5`** | **Global Completion, Holonomy & Functors** | Integral torsion, unimodular SNF, $H^2$ / Sturm / LLL discovery, certified intervals, naturality | Faces `XI, XII, XIII, XIV, XV` |
 
 ```text
@@ -37,7 +37,7 @@ Repository Architecture Overview:
   Root Boundary      -> README.md, INDEX.md, CENSUS_MANIFEST.tsv, LICENSE, NOTICE
   Theory & Reference -> axioms/ (15 Faces), terminology/ (165 types, 200 bridges), relations/ (23 Compendia), atlas/
   Executable Library -> pure_relations/ (18 stdlib files, 68 classes, 48 CLI modes, 0 floats)
-  Checks & Suites    -> 445 unit checks, 31 adversarial probes, 9 release gates, M01..M16 diagnostics
+  Checks & Suites    -> 449 unit checks, 32 adversarial probes, 9 release gates, M01..M16 diagnostics
 ```
 
 ### 2. Four Concrete Commuting-Triangle Walkthroughs (`3` Faces Closing Each Other)

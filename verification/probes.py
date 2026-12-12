@@ -472,6 +472,26 @@ def main() -> int:
         "16/16 whole+part misunderstandings live-verified + clean human report & ValueError/TypeError guards",
     )
 
+    # P32: Relational Distinction v6 + 2026-12-11 horizon-return bridges (all exact Z/Q, 0 floats)
+    _ut_full = P.UniversalTransitionBridgeEngine.full_universal_transitions_audit()
+    _ut_phase = _ut_full["audits"]["all_phase_cocycle_and_noncommuting_settling"]
+    _ut_hs = _ut_full["audits"]["overlap_hs_defect_and_noncommuting_sequential"]
+    _ut_tess = _ut_full["audits"]["unbounded_tessellation_dalzell_and_mersenne_fold"]
+    _ut_not = _ut_full["audits"]["three_not_eversion_c9_and_collatz_rotation"]
+    check(
+        "P32_RelationalDistinctionAndHorizonBridges",
+        _ut_full["all_checks_passed"]
+        and len(_ut_full["audits"]) == 15
+        and _ut_phase["noncommuting_settling_exact"]
+        and _ut_phase["noncommuting_eigs"] == (Fraction(16, 25), Fraction(34, 25))
+        and _ut_hs["hs_defect_incompat"] == Fraction(1, 36)
+        and _ut_tess["dalzell_q1_and_brackets"][0] == Fraction(22, 7)
+        and _ut_tess["mersenne_rotate_xor_exact"]
+        and _ut_not["three_not_russell_dissolved"]
+        and _ut_not["energy_changes_under_rotation_twin"] == (Fraction(40, 13), Fraction(36, 13)),
+        "15/15 universal bridges: non-commuting settling, D(A,B)=1/36, Dalzell (-4)^n, Mersenne rotl-XOR, 3-NOT & Collatz rot",
+    )
+
     passed = sum(1 for _, ok, _ in results if ok)
     for name, ok, detail in results:
         print(f"[{'PASS' if ok else 'FAIL'}] {name:<44} | {detail}")
