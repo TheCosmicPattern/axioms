@@ -119,7 +119,9 @@ This repository provides the shared exact-arithmetic engine and foundational cro
 - **`exact-residuals` (`TheCosmicPattern/exact-residuals`):** The same section/residual split as a zero-dependency Python CLI, library, GitHub Action and Lean 4 kernel, on everyday data, solvers and model weights.
 - **`Rubicon` (`TheCosmicPattern/Rubicon`):** The `[7,4,3]` / `[8,4,4]` core; its check `C4` carries its first version's chart onto the positional chart that `hamming743_decode` uses here.
 - **`prismatic-lens` (`TheCosmicPattern/prismatic-lens`):** A repeating expansion split into one integer channel per cyclotomic factor, with sequences checked against the OEIS.
-- **`collatz` (`TheCosmicPattern/collatz`):** The `3x+1` paper written in retained remainders, which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md) here; **`notes`** (`TheCosmicPattern/notes`): short letters with their verifiers; **`mathlint`** (`TheCosmicPattern/mathlint`): a linter that keeps the raw distinctions a Unicode normalizer drops.
+- **`collatz` (`TheCosmicPattern/collatz`):** The `3x+1` paper written in retained remainders, which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md) here.
+- **`notes` (`TheCosmicPattern/notes`):** Short applied engineering letters with their exact verifiers.
+- **`mathlint` (`TheCosmicPattern/mathlint`):** A linter that keeps the raw distinctions a Unicode normalizer drops.
 
 Everything this library proves is finite and exact. The infinite statements it touches are placed in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md), with the refuted models that were tried against them: Collatz and the Riemann Hypothesis by their nonsymmetric scene closures (the $2$-adic complement-carry cut at $n = 0$ and unrestricted pure-order halving uniqueness in `collatz` and `relational-distinction` §§6–6A; the multi-way comparison of the three reflections of a zero under $\mathcal{S}_V(u) = \lVert P_- u\rVert^2$ in `relational-distinction` §8.1 and `Theorem 8A`, alongside their classical single-carrier / machine-certificate scope limits), and Yang–Mills, Navier–Stokes and P vs NP as open. Read that file before reading a finite theorem here as one of those closures.
 
@@ -166,9 +168,3 @@ python3 -B -m pure_relations --audit-physical-constants default
 ## License & Prior-Art Notice
 
 Licensed under the **Apache License, Version 2.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for explicit defensive public prior-art disclosure under 35 U.S.C. § 102(a)(1) and EPC Article 54(2).
-
----
-
-## Ongoing & Open
-
-*"The universe is open source now."* These axioms, compendia, and `pure-relations` checks are maintained with an ongoing analytical-engineering mindset—refining the cross-face translations as new domains or paradoxes test the grammar. If you find an ambiguity in a face map or add a new domain test, link back and feed it in (see [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md)).
