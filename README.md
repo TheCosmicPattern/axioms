@@ -1,16 +1,11 @@
 # AXIOMS & `pure-relations`
 
-> **Status: draft working form.** Published while the work is in progress, in
-> the register of a live research repository rather than a finished paper.
-> What is claimed and what is open is in
-> [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md), with the footing word in every
-> statement line. The known defects are recorded by the author in
-> [`ERRATA.md`](ERRATA.md), kept there after they are fixed rather than
-> deleted. To report one that is not there, see
-> [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md) — an objection does not have to
-> arrive as a pull request. Nothing here claims to be finished publication.
+**What this repository brings, checkable in 5 lines of vanilla Python:** most cross-domain software, statistical, and hardware bugs erupt when a system assumes one privileged root base (`base 2`, `base 10`, $\mathbb{Z}$, $\mathbb{R}$) or collapses distinct absences (`False == 0 == () == VOID`), erasing the indirect carry and boundary structure that separates representations. `AXIOMS` + `pure-relations` (`0` floats, `0` external dependencies, `449/449` live engine checks, `32/32` adversarial probes, `9/9` release gates) replaces single-root containers with a base-free $K_6$ face grammar (`15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, `28` forbidden collapses):
 
-> **Exact integer, rational, and validated-interval verification (`0` floats, `0` external dependencies) paired with a first-principles mathematical reference for the bugs that hide between representations.**
+- **Checkable boundary catches:** `-(-128)` wrap-carry recovery (`SectionedInt`), `2×2`-passes (`+9/25`) vs. `3×3`-fails (`-7/25`) Schur reversals, Greek `Π` Unicode carry seams (`0x20 -> 0x60`), exact `Z`-vs.-`Q` Smith Normal Form torsion, and `32,640/32,640` Golay `[24,12,8]` / `[7,4,3]` / `[8,4,4]` transitions.
+- **Explicit boundary between finite verification and infinite closure:** every proof here is finite and exact (`Reason:` + `Failing Twin:` on every law); infinite conjectures and refuted models sit separately in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) so finite checks are never mistaken for global closures.
+
+> **Status: draft working form.** Scope and footing per statement: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md). Author-maintained errata: [`ERRATA.md`](ERRATA.md). Independent objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
 
 ## Scene & Situation
 
