@@ -2,7 +2,7 @@
 
 > **Context Header** · Stratum: `GS Core Axiom Face` · $K_6$ Edge `(V1, V2)` · Navigation: [Overview](../README.md) · [Master Index](../INDEX.md) · [Glossary](../terminology/GLOSSARY.md) · [Transitions](../terminology/TERMINOLOGY_TRANSITIONS.tsv) · [Theorem Atlas](../atlas/THEOREM_ATLAS.md)
 
-> **Purpose**: Bridging Face I (co-present views) and Face II (discrete packing), this face proves how a source relation **emits its own binary address basis without arbitrary thresholding**, derives the **exact $10 \times 10$ self-returning support/null circulant decks ($X X^T - 4J = Y Y^T$)**, separates **indispensable null coloops from dispensable redundancies** inside 10-bit self-checking packets, and enforces **explicit cross-carrier morphisms** across unequal carriers of equal cardinality.
+> **Purpose**: Bridging Face I (mutually constraining views) and Face II (discrete packing), this face proves how a source relation **emits its own binary address basis without arbitrary thresholding**, derives the **exact $10 \times 10$ self-returning support/null circulant decks ($X X^T - 4J = Y Y^T$)**, separates **indispensable null coloops from dispensable redundancies** inside 10-bit self-checking packets, and enforces **explicit cross-carrier morphisms** across unequal carriers of equal cardinality.
 >
 > **Misunderstanding Addressed**: Linking shared observations (`V1`) to discrete packing (`V2`), this edge refutes the equal-cardinality and equal-weight illusions (`M01`, `M04`): that sets of identical size (`|C_4| = |V_4| = 4`) share isomorphic structure, and that redundant packet coordinates can be deleted without retaining source-emitted coloop provenance.
 
@@ -83,7 +83,7 @@
 
 Face V sits at the seam where raw observations emit their own discrete address basis rather than borrowing one from outside:
 
-- **$\to$ Core Retraction ([Face I](relational_whole.md) & [Face II](discrete_incidence.md)):** Dropping outer check/null extensions retracts `10 -> 7 -> 4` cleanly onto `Face I` kernel fibers and `Face II` tight packing, showing that a self-returning circulant deck (`X X^T - 4J = Y Y^T`) is what turns co-present observations into a verifiable code without arbitrary thresholding.
+- **$\to$ Core Retraction ([Face I](relational_whole.md) & [Face II](discrete_incidence.md)):** Dropping outer check/null extensions retracts `10 -> 7 -> 4` cleanly onto `Face I` kernel fibers and `Face II` tight packing, showing that a self-returning circulant deck (`X X^T - 4J = Y Y^T`) is what turns mutually constraining observations into a verifiable code without arbitrary thresholding.
 - **$\to$ Symmetric $K_6$ Triangle Incidence (`15` Faces, `4` Triangles / `8` Neighbors per Edge):** As edge `(V1, V2)` of $K_6$, Face V closes four opposite triangles:
   - **`V0` triangle:** [Face I](relational_whole.md) `(V0, V1)` $\leftrightarrow$ [Face II](discrete_incidence.md) `(V0, V2)` — source-emitted quotient jumps prevent equal-cardinality coincidence from replacing structural morphisms;
   - **`V3` triangle:** [Face VI](sectioned_quotient_folds.md) `(V1, V3)` $\leftrightarrow$ [Face VII](toric_phase_interworking.md) `(V2, V3)` — retaining integer winding $p + 10\mathbb{Z}$ across tenfold synchronizations bridges finite decks into coprime toric walks;

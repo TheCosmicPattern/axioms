@@ -2,7 +2,7 @@
 
 > **Context Header** · Stratum: `GS Core Axiom Face` · $K_6$ Edge `(V0, V1)` · Navigation: [Overview](../README.md) · [Master Index](../INDEX.md) · [Glossary](../terminology/GLOSSARY.md) · [Transitions](../terminology/TERMINOLOGY_TRANSITIONS.tsv) · [Theorem Atlas](../atlas/THEOREM_ATLAS.md)
 
-> **Purpose**: Given any collection of records, sensors, or tables observed through multiple co-present views, this face determines **whether one set of views fixes another** without fitting a model or choosing a metric, finds the **exact minimal non-circular views** required to resolve remaining ties, separates **true joint constraints from phantom marginals**, and reconstructs hidden roles directly from what the rest excludes.
+> **Purpose**: Given any collection of records, sensors, or tables read through multiple mutually constraining views, this face determines **whether one set of views fixes another** without fitting a model or choosing a metric, finds the **exact minimal non-circular views** required to resolve remaining ties, separates **true joint constraints from phantom marginals**, and reconstructs hidden roles directly from what the rest excludes.
 >
 > **Misunderstanding Addressed**: Joining relational structure (`V0`) to shared observations (`V1`), this edge refutes four foundational illusions (`M01`, `M02`, `M07`, `M08`): that one privileged base must sit at the root, that remainders and exclusions are noise to discard, that `0`, `False`, `()`, `VOID`, and `AtLeast` collapse into one zero, and that marginal agreement or derived columns provide independent global evidence (`2`-way marginals fabricate `4` phantom XOR tuples, and coarse subgroupings reverse a `4/9` majority).
 
@@ -13,7 +13,7 @@
 | Symbol | Shared Term | Exact Definition |
 |---|---|---|
 | $K$ | **Situated Occurrences (implicit local domain)** | Situated occurrences retaining exact count and identity (`occurrence != displayed value`) — matching `relational-distinction`'s implicit locality lens ($P_s + Q_s = I$), never an imposed external container box or coordinate carrier (`collatz/CARRIER_BIAS.md`). |
-| $\Omega = \{q_j : K \twoheadrightarrow I_j\}_{j \in J}$ | **Co-Present Views (selection / content)** | Arbitrary finite family ($|J| \ge 0$) of typed surjective observations onto attained images $I_j = q_j(K)$. |
+| $\Omega = \{q_j : K \twoheadrightarrow I_j\}_{j \in J}$ | **Mutually Constraining Views (selection / content)** | Arbitrary finite family ($|J| \ge 0$) of typed surjective observations onto attained images $I_j = q_j(K)$. |
 | `VOID` ($\_\_\_\_$) | **Out-of-Scope Absence** | Typed structural absence; unequal to `0`, `False`, `()`, or `None`, and kept outside every equating tie class (blocks of $E(S)$ where exact readings agree). |
 | `AtLeast(b)`, `AtMost(b)` | **One-Sided Precision Bound** | Exact $\mathbb{Z}/\mathbb{Q}$ inequality reading; never merges with exact scalars or other bounds inside an equating tie class, while still participating in spread and ordering. |
 | $G_{\mathrm{deriv}}$ | **Derivation Graph (derivation / mechanism)** | Directed dependency graph recording which views were computed from others. |
@@ -26,7 +26,7 @@
 | $(q, s, r)$ | **Sectioned Short Exact View** | $0 \to \ker(q; s) \to K \underset{s}{\overset{q}{\rightleftarrows}} I \to 0$ with image $y = q(x)$, set-theoretic section lift $\hat{x} = s(y)$, residual $u = r(x, \hat{x}) \in \ker(q; s)$, and reconstruction $\mathrm{recompose}(\hat{x}, u) = x$ (split-exact strictly when $s$ is a homomorphism). |
 | $\mu_f(T),\; \phi_i$ | **Dispersed Relative Effect** | Alternating-subset interaction $\mu_f(T) = \sum_{U \subseteq T}(-1)^{|T \setminus U|} f(U)$ and equal-split share $\phi_i = \sum_{T \ni i} \mu_f(T)/|T|$. |
 
-- **Axiom I.1 (Nonsymmetric Ordered Substrate, Situated Carrier & Co-Present Views):** Raw composite forms begin as nonsymmetric, non-associative, non-commutative, rank-free ordered planar trees (`Tree_A(Sigma)`) retaining every address, operation label, and intermediate state before any quotient is applied. A relational Whole $W = (K, \Omega)$ consists of a situated carrier $K$ and a finite family of co-present surjective views $\Omega$.
+- **Axiom I.1 (Nonsymmetric Ordered Substrate, Situated Carrier & Coupled Views):** Raw composite forms begin as nonsymmetric, non-associative, non-commutative, rank-free ordered planar trees (`Tree_A(Sigma)`) retaining every address, operation label, and intermediate state before any quotient is applied. A relational Whole $W = (K, \Omega)$ consists of a situated carrier $K$ and a finite family of mutually constraining surjective views $\Omega$.
 - **Axiom I.2 (Strict Value Typing & Reconciled Sentinel Taxonomy):** Equality is strictly typed (`False != 0`, `True != 1`, `() != (0,)`; exact $\mathbb{Z}/\mathbb{Q}$ scalars only). Every absence or precision cap carries typed provenance reconciled with [Face VIII](paired_evidence_and_exclusion.md)'s six-way taxonomy (`VOID` = typed out-of-domain absence distinct from scalar `0`, `NIL = ()` = empty tuple distinct from `(0,)`, `AtLeast(b)` / `AtMost(b)` = one-sided rational precision bounds, plus modal/temporal exclusions): `VOID` and one-sided bounds never join an interior equating tie class.
 - **Axiom I.3 (Basis-Local Scope, Contact Modulation & Expression vs. Attained Domain):** Inside a declared basis record $B$ (source relation, carrier, units/apparatus, admitted views, comparison direction), calculation dependency $R \le_B S$ is a basis-local preorder in $G_{\mathrm{deriv}}$; changing $B$ can change the preorder. Scope is active, not merely administrative: choosing a carrier, modulus, stride, or character dither calibrates which contact interactions come through into attained fibers versus cancelling into interior aliases or spilling into overflow across enlargements $K \hookrightarrow K'$. Whenever an algebraic expression has wider domain $X_{\mathrm{expr}}$ than source domain $X_B$, both $\mathrm{Ret}_{\mathrm{source}} = \mathrm{Ret}_{\mathrm{expr}} \cap X_B$ and $\mathrm{Overflow} = \mathrm{Ret}_{\mathrm{expr}} \setminus \mathrm{Ret}_{\mathrm{source}}$ stay strictly distinct.
 - **Axiom I.4 (Label-Free Relational Core):** Stripping occurrence names and value labels leaves the label-free core $\mathfrak{R} = [K; (E_j)_{j \in J}]$, preserving exact tuple multiplicity, the partition lattice, and every functional dependency $E(S) \subseteq E(T)$.
@@ -109,9 +109,9 @@
 
 ---
 
-## 4. Ten Co-Present Dimensions, Movable Human Questions & Canonical Witnesses
+## 4. Ten Coupled Dimensions, Movable Human Questions & Canonical Witnesses
 
-Every Whole $W = (K, \Omega)$ projects across ten co-present dimensions while ten coequal movable interrogatives (`agent`, `content`, `epoch`, `position`, `derivation`, `mechanism`, `selection`, and `orientation`, paired everywhere with `exterior exclusions` and `interior alias fibers` and open past `10` whenever residuals demand) cut across all dimensions:
+Every Whole $W = (K, \Omega)$ projects across ten coupled dimensions while ten coequal movable interrogatives (`agent`, `content`, `epoch`, `position`, `derivation`, `mechanism`, `selection`, and `orientation`, paired everywhere with `exterior exclusions` and `interior alias fibers` and open past `10` whenever residuals demand) cut across all dimensions:
 
 1. **Nominal** — Carrier typing, label-free core, scoped complements, basis exchange.
 2. **Ordinal** — Non-commuting evaluation (`FIRST -> NEXT`), sum/difference balance, commutators, associators, support partitions.
