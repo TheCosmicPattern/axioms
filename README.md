@@ -1,8 +1,10 @@
 # AXIOMS & `pure-relations`
 
-Most hard bugs in software, statistics, and hardware are not mistakes inside a textbook formula — they erupt at the **seams between representations** when a shortcut drops what was carried: `-(-128)` wraps back to `-128` in 8-bit arithmetic, every pairwise `2 × 2` check passes (`+9/25`) while the joint `3 × 3` system fails (`-7/25`), `False == 0 == None` merges unrelated keys and missing records, and `ch ^ 0x20` breaks at Greek `Π` where bit 5 carries into bit 6.
+**Every pair of predictors can pass a positivity check at `+9/25` while the three together fail at `−7/25`.** Keeping the joint relation exposes the failure that all pairwise checks miss. The same library retains the carry needed to recover `+128` after an 8-bit wrap and distinguishes a measured zero, `False`, an empty tuple, and out-of-domain absence. What one representation merges remains available to the next.
 
-`AXIOMS` + `pure-relations` (`Python 3.9+`, `0` floats, `0` external dependencies) replaces single-root containers (`base 2`, `base 10`, $\mathbb{Z}$, $\mathbb{R}$) with a base-free $K_6$ relational grammar (`15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences where `False != 0 != () != VOID`, `28` forbidden collapses) verified live across `449/449` checks, `32/32` adversarial probes, and `9/9` release gates.
+Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
+
+`AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `449` checks, `32` adversarial probes, and `9` release gates.
 
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
 
@@ -50,7 +52,7 @@ python3 -B -m pure_relations --audit-misunderstandings default   # exact Z/Q JSO
 
 Every law here opens with its concrete **Scene & Situation** and supplies **two executable witnesses**: why the invariant holds (`Reason:`) and the smallest perturbation that breaks it (`Failing Twin:`). Five boundary laws govern all cross-representation seams:
 
-1. **Presence & Structured Absence:** Zero (`0`), missing/empty (`()`), out-of-domain absence (`VOID`), one-sided resolution bounds (`AtLeast` / `AtMost`), and unattained possibilities carry distinct algebraic structure (`False != 0 != () != VOID`).
+1. **Presence & Structured Absence:** Zero (`0`), missing/empty (`()`), out-of-domain absence (`VOID`), one-sided resolution bounds (`AtLeast` / `AtMost`), and unattained possibilities carry distinct algebraic structure (distinct typed states, even where Python equality identifies `False` with `0`).
 2. **Local Agreement vs. Global Consistency:** Every $2\times 2$ minor, pairwise join filter, or closed-cycle curl check can look clean while the full multi-way tensor turns negative or the global join is empty.
 3. **Discrete Carries vs. Continuous Transfer:** Modular arithmetic without its winding quotient, $\mathbb{Q}$-division without integral Smith Normal Form over $\mathbb{Z}$, and Schur elimination without dynamic memory all drop real invariants.
 4. **Finite Verification vs. Infinite Closure:** Finite partial sums, Laguerre orders, or open slices never settle an infinite claim without an explicit remainder-vs.-threshold gap ($|S - \theta| > R$) or compactness on closed slices.
@@ -63,7 +65,7 @@ See **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** for all `16` 
 | **`M01`** | One numeral base (`2`, `10`, $\mathbb{Z}$, $\mathbb{R}$) sits at the root | Binary popcount collapses `128` odd numbers into `8` buckets while pure downward inversion order is `1-to-1` |
 | **`M02`** | Remainders, carries, and exclusions can be safely discarded | Retaining wrap carry resolves `-(-128) = +128` losslessly; excluded states satisfy conservation $U + E_{\mathrm{ex}} = M$ |
 | **`M03`** | Pairwise and local checks guarantee joint consistency | Every `2`-way Schur minor is `+9/25 > 0` while `3`-way joint Schur hits `-7/25 < 0`; singular boundary Hankel gives $\det H_2 = -9$ |
-| **`M04`** | Shared equality (`0`/`False`), equal sizes, or real slices equal intrinsic truth | `False != 0 != VOID`; relabeling shifts coordinate span `1 -> 50` with zero intrinsic change; $K_4$ loop holonomy needs complex $\mathbb{Q}[i]$ edges |
+| **`M04`** | Shared equality (`0`/`False`), equal sizes, or real slices equal intrinsic truth | Typed `False`, `0`, and `VOID` remain distinct; relabeling shifts coordinate span `1 -> 50` with zero intrinsic change; $K_4$ loop holonomy needs complex $\mathbb{Q}[i]$ edges |
 | **`M05`** | Non-commutativity breaks inner-product positivity, and symmetries center at midpoints | Pauli $XZ = -ZX$ blocks group splitting yet yields Gram matrix $I_4 \succ 0$; affine duals balance at `{0, q}`, not `q/2` |
 | **`M06`** | Truncated partial sums and finite ratios settle infinite limits | Partial sum `101/100` with tail `1/10` straddles `1` (`AMBIGUOUS`); family $x^k(x^2 + 1)$ evades arbitrary Laguerre depth while `H_2` catches every `k` |
 
