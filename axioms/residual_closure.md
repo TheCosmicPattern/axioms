@@ -179,6 +179,28 @@ Expected output: `18564 checks passed`. This is an independent appendix replay, 
 
 </details>
 
+#### Counting the false joins of a coarsened shared interface
+
+The exact set residual in Axiom IV.4 identifies false identifications. When local observations have several explanations, the following finite counting identity adds their multiplicity. It concerns actual occurrence equality at an interface, not merely agreement of a reported value.
+
+Let finitely many local explanation sets have an actual shared interface X. For each i, let a_i(x) be the number of its explanations with interface x. Let c:X→Y be a possibly many-to-one description of the interface. The number of exact joint explanations is
+
+$N=\sum_{x\in X}\prod_i a_i(x).$
+
+If we instead regard equality of c(x) as enough to match, the relaxed count is
+
+$\widetilde N=\sum_{y\in Y}\prod_i\left(\sum_{x:c(x)=y}a_i(x)\right).$
+
+Expanding the latter product, the terms for which all interfaces are the same are exactly N. The surplus is the sum of the remaining nonnegative terms over tuples with at least two distinct interfaces:
+
+$\widetilde N-N=\sum_{y\in Y}\ \sum_{\substack{c(x_i)=y\ \forall i\\\text{not all }x_i\text{ equal}}}\prod_i a_i(x_i)\ \ge 0.$
+
+For at least two local sets, equality holds iff for each active y (every factor has nonzero total), the supports of all the a_i in that fibre are a common singleton. Proof: if one support has two distinct points or two supports differ, choose a mixed tuple of positive multiplicity. Conversely common singletons admit only the diagonal. Inactive fibres contribute zero to both counts. This is an exact match-count statement about free combinations of local explanations subject only to interface equality. Further constraints, weights with cancellation or target-specific questions require their own analysis. A positive surplus need not change a particular target; it does invalidate certification of arbitrary explanations by the compressed join alone.
+
+For a concrete digit case in the [Dossiers presentation atlas](https://github.com/TheCosmicPattern/dossiers/blob/main/PRESENTATION/00_PRESENTATION_AND_10_PLUS_INTERROGATIVE_ATLAS.md#what-changes-when-the-marks-range-over-every-digit), over any radix m≥2, generalize D,E to n≥1 independent shared digits and denote their sum mod m by c. Each hidden tuple fixes A by A+sum=p modulo m and permits m pairs (B,C) with B+C+sum=q. The exact count is m^(n+1). Each sum has m^(n−1) tuples, giving relaxed count m^(2n). Thus the ratio is m^(n−1). At m=10,n=2 the counts are 1000 and 10000, surplus 9000; with n=1 no surplus. This supplies a usable quantitative distinction, not a universal recommendation to retain every coordinate.
+
+[Exact finite checks](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/tools/check_interface_join.py) include mixed-support, inactive-fibre and false-compatibility twins. Their finite enumeration tests the stated identity; the expansion argument proves it. This is an elementary counting consequence of coarsening, not a claim of novelty about natural joins. [Follow the research question](https://github.com/TheCosmicPattern/TheCosmicPattern/issues/1).
+
 **Return in analysis: changing carriers are participants.** A compact source relation does not become a smaller-arity relation merely because its reading is compact. Likewise an invertible reading need not preserve an evolution. If $x'=F_t(x)$, $y=T_t(x)$, and $G_t$ is the proposed evolution in the new scene, then the exact defect is
 
 $$y'-G_t(y)=\partial_t T_t(x)+D T_t(x)F_t(x)-G_t(T_t(x)).$$
