@@ -217,7 +217,9 @@ The common-shift residual is determined by the simultaneous differences; connect
 
 <a id="which-joint-relations-determine-a-target"></a>
 
-**Which joint relations determine a target?** Let $S$ be any nonempty admitted set of simultaneous assignments in $R^n$, $R=\mathbb Z/m\mathbb Z$. A linear target $t$ is fixed on S iff it annihilates
+**Which joint relations determine a target?** For an arbitrary admitted relation, a target is determined by a reading exactly when every pair of admitted assignments with the same reading has the same target. This requires no algebraic carrier. If the admitted domain is a group and both reading $a$ and target $t$ are homomorphisms, that condition is precisely $\ker a\subseteq\ker t$: compare two assignments by their group difference. Each attained reading has a fibre that is a coset of $\ker a$, and $t$ factors through $\operatorname{im}a$. Use that specialization only when the actual relations supply these operations.
+
+For a nonempty admitted set of simultaneous assignments $S\subseteq R^n$, $R=\mathbb Z/m\mathbb Z$, a linear target $t$ is fixed on S iff it annihilates
 
 $$K_S=\langle x-y:x,y\in S\rangle_R.$$
 
