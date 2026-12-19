@@ -2,50 +2,22 @@
 
 # Found a problem? — Axioms
 
-**This is the channel.** It exists because opening a pull request is a high bar for a mathematical objection, and the objection is worth far more than its formatting.
-
-*"The universe is open source now."* This repository is worked on with an ongoing software-engineering mindset — tested in the open, refined as new edge cases or sharper formulations turn up, and never treated as frozen. If you use or fork it, please link back and feed any counterexamples, benchmarks, or repairs back in.
-
-A library that computes with exact whole numbers and fractions instead of floating point. Everything it proves is finite and exact. It settles no famous conjecture and does not try to.
-
----
-
-| | |
-| :--- | :--- |
-| **Where you are** | `OUTSIDE_REPORTS.md` in the **Axioms** repository |
-| **What this repository claims** | An exact-arithmetic relation library; everything it proves is finite and exact, and it settles no infinite conjecture. |
-| **Start here instead** | [`README.md`](README.md) — the library and how to run its checks |
-| **What is proved and what is open** | [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) |
-| **What is known to be wrong** | [`ERRATA.md`](ERRATA.md) |
-| **How to check any of it yourself** | `README.md`, the **Verify** section |
-
----
+[Find an existing report](https://github.com/TheCosmicPattern/axioms/issues) · [Open an issue](https://github.com/TheCosmicPattern/axioms/issues/new) · [Check a run](https://github.com/TheCosmicPattern/axioms/actions/workflows/verify.yml) · [Join an investigation](https://github.com/users/TheCosmicPattern/projects/2/views/2)
 
 ## How to report
 
-1. **Open an issue.** Say what is wrong and where. A file and a line number is ideal; a paragraph in your own words is fine.
-2. **A counterexample needs no prose.** If you have inputs that break a stated claim, the inputs *are* the whole report.
-3. **You do not have to be sure.** A suspicion with a reason attached is useful. Say which it is and it will be filed accordingly rather than overstated.
-4. **The most valuable report attacks a footing.** Each piece in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) carries a word saying what kind of warrant it claims. If something labelled **unconditional** turns out to lean on something imported, that is the single most useful thing you can send.
-5. **Reporting that a check itself is wrong is a report.** The checks are the evidence here, so a broken check is a more serious defect than a broken claim.
+Link the passage or failing run and describe what you expected and what happened. An input that contradicts a claim is enough. A suspected gap is welcome too. You can use the issue without submitting code.
 
----
-
-## What will happen to it
-
-It goes into [`ERRATA.md`](ERRATA.md) together with the evidence for it, whether or not it gets fixed, and whether or not it is comfortable. Entries there are kept after they are fixed rather than deleted.
+In [the library](pure_relations/), do observations that work separately admit one common assignment? Include the allowed values, any missing observations and the assignments that actually survive. See the [finite examples](shipping_pack/F1_16_LIES.md) and [open questions](atlas/OPEN_FRONTIERS.md).
 
 ## Before you write
 
-Two things will save you time:
+Check [known corrections](ERRATA.md). If someone has reported the same case, add your evidence there. For a check that passes incorrectly, show the change it should have rejected.
 
-- **[`ERRATA.md`](ERRATA.md)** — several of the obvious objections are already filed there, by the author, with their grounds.
-- **The checks.** Every claim here that a check can decide ships with that check, and a figure measured elsewhere says so where it is stated; `README.md` gives the commands. Running them is the fastest way to tell a real defect from a misreading.
+## What will happen to it
 
----
+Keep reproduction steps, discussion and linked repairs in the issue. Record confirmed errors and their evidence in [the errata](ERRATA.md), including unresolved cases. Preserve attribution and the original failure after repair.
 
 ## The limit of the claim
 
-**This, and nothing beyond it:** an exact-arithmetic relation library; everything it proves is finite and exact, and it settles no infinite conjecture.
-
-If you find a stronger claim asserted anywhere in these files — in a title, an abstract, a commit message, a comment — that is itself a defect, and reporting it is as useful as reporting a broken proof. Entries of exactly that kind are already in [`ERRATA.md`](ERRATA.md), filed by the author. The reverse is also worth reporting: a claim typed **weaker** than its own proof supports wastes a reader's time in the other direction, and `ERRATA.md` carries withdrawn entries that were precisely that.
+Compare [the stated scope](OPEN_STATEMENTS.md) with the actual proof or experiment. Which hypothesis is missing, or which stronger conclusion already follows? Link the exact step. A passing check establishes only what it exercised.
