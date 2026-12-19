@@ -102,6 +102,24 @@
 
 ---
 
+### Source arity and retained return
+
+A small reading is not necessarily a small relation. Let the admissible scene be $R\subseteq\prod_{i=1}^n X_i$, with retained reading $h:R\to Y$ and proposed target $t:R\to Z$. The target is reconstructible from the reading exactly when $\mathrm{Eq}(h)\subseteq\mathrm{Eq}(t)$: every pair of realizations in the same reading fiber has the same target. Necessity follows by composition; sufficiency defines the decoder on $\mathrm{im}(h)$, independently of representative. This uses pairs to test the fibers, not to restrict the arity of the underlying relation.
+
+**Unbounded native arity.** For every $n\ge 2$ and nontrivial finite group $G$, let $h(x)=x_1\cdots x_n$ (in that order). The graph $R_h=\{(x_1,\ldots,x_n,y):y=h(x)\}$ has full projection onto every proper subset of its $n+1$ coordinates: if $y$ is missing, multiply; if $x_j$ is missing, uniquely recover $x_j=(x_1\cdots x_{j-1})^{-1}y(x_{j+1}\cdots x_n)^{-1}$. Any relation conjunction inspecting only proper native-coordinate subsets that accepts all of $R_h$ must therefore accept the entire product. Also, changing just one source coordinate while fixing the others changes $y$ by cancellation. Thus one group-valued reading retains an irreducible $n$-source dependence; every proper reading of the graph misses its forbidden tuples. Auxiliary partial products permit binary reconstruction, but the auxiliary coordinates carry the intervening relation and do not lower its native arity.
+
+For example, in the binary five-source product (XOR), every four-source view, even with the output bit retained, permits all patterns, but the full source plus output has exactly 32 admissible assignments out of 64. Each output bit has 16 antecedents. This is the finite binary closure model, not an assertion that a nonabelian lattice Bianchi identity is XOR.
+
+**Returned ambiguity.** In an affine scene $Ax=b$ over $\mathbb F_q$, write $x=x_0+Kz$ with columns of $K$ a basis of $\ker A$. For linear readings $Lx$ and targets $Tx$, the exact unresolved target dimension is
+$d=\operatorname{rank}\begin{bmatrix}LK\\TK\end{bmatrix}-\operatorname{rank}(LK)=\dim TK(\ker LK).$
+Every attained reading has exactly $q^d$ attainable targets. The first equality is rank-nullity on the restriction; the second count follows by affine translation. Retaining a new relation means recomputing the restricted kernel; the new reading participates in the next computation.
+
+More generally, for a nonempty finite relation $R$ over finite nonempty coordinate alphabets, call a partial assignment minimally forbidden if it has no extension in $R$ but each proper restriction does. The largest support size of these partials is exactly the least arity sufficient to witness exclusion **of every forbidden partial assignment directly** (take zero if there are none). Indeed each forbidden partial restricts to a minimally forbidden one, whereas every proper restriction of a minimally forbidden partial extends a member. The same projections reconstruct the full relation, but the least arity for full reconstruction can be smaller because their conjunction can imply exclusion through other coordinates. For example, with Boolean seats $z_1=x_1\land x_2$, $z_2=z_1\land x_3$, the relation is rebuilt by ternary constraints, but the partial $x_1=x_2=x_3=1,z_2=0$ has minimal forbidden support four. This separates direct exclusion arity from reconstruction arity.
+
+In an infinite product of nonempty finite discrete alphabets with the product topology, a discrete-valued reading is continuous exactly when it has finite source support: continuity gives constant-reading cylinder neighborhoods, compactness gives a finite subcover, and their union of coordinates gives a finite sufficient reading. Across a family, the sufficient support need not be uniformly bounded.
+
+**Return in analysis.** The [trajectory-return theorem](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md) applies this distinction to a signed differential reading: retain the equation's residual on every mode, including those outside the reference truncation, and return it to a stability inequality. A finite reference then certifies a cutoff-uniform solution bound when its explicit energy budget closes. A large, nonlinear three-dimensional family satisfies that certificate for all time; arbitrary-data finite-window coverage remains a separate analytic obligation.
+
 ## 5. Applied Operational Procedures (How to Use Face IV)
 
 1. **Compose Partial Solvers Into Right Inverse:** Form $E_j = I_Y - L Q_j$, $Q^{[k]}$, and $P = E_k \cdots E_1$; exit cleanly at $P = 0$, $P^m = 0$, or $(I - P)^{-1}$ (else annihilate $\ker(I - P^*)$ via a complementary solver).

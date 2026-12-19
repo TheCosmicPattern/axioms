@@ -2,6 +2,8 @@
 
 **Every pair of predictors can pass a positivity check at `+9/25` while the three together fail at `−7/25`.** Keeping the joint relation exposes the failure that all pairwise checks miss. The same library retains the carry needed to recover `+128` after an 8-bit wrap and distinguishes a measured zero, `False`, an empty tuple, and out-of-domain absence. What one representation merges remains available to the next.
 
+**One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation. The same distinction guides the cutoff-uniform trajectory certificate in Navier–Stokes.
+
 Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
 
 `AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `449` checks, `32` adversarial probes, and `9` release gates.
