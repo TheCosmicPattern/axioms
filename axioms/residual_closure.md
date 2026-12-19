@@ -10,7 +10,7 @@
 
 ## 1. Primitive Axioms
 
-- **Axiom IV.1 (Returned Defect Operator of a Partial Route):** Every partial route $Q_j : Y \to X$ for $L : X \to Y$ pairs inseparably with its exact returned defect operator $E_j = I_Y - L Q_j$.
+- **Axiom IV.1 (Returned Defect Operator of a Partial Route):** Every linear partial route $Q_j : Y \to X$ for a linear map $L : X \to Y$ pairs inseparably with its exact returned defect operator $E_j = I_Y - L Q_j$.
 - **Axiom IV.2 (Two Disjoint Opposition Planes):** Every incidence relation $I \subseteq X \times Y$ induces two distinct planes:
   - **Descriptor plane (exterior exclusion):** $\mathrm{Excl}(A) = \{y \in Y : \forall a \in A,\; I(a, y) = 0\}$;
   - **Capability plane (interior alias):** $\mathrm{Alias}(B) = \{x \in X : \forall b \in B,\; I(x, b) = 0\}$.
@@ -22,7 +22,7 @@
 ## 2. Universal Laws (Derived With Reasons)
 
 1. **Sequential Residual-Product Closure & Persistence-Under-Repair Trichotomy:**
-   - Ordered partial solver $Q^{[1]} = Q_1$, $Q^{[k]} = Q_1 + Q_2 E_1 + \dots + Q_k E_{k-1}\cdots E_1$ satisfies $I_Y - L Q^{[k]} = E_k \cdots E_1 =: P$, closing identically across immediate ($P = 0$), nilpotent ($P^m = 0 \implies \hat{Q} = Q^{[k]}(I + \dots + P^{m-1})$), and contractive ($I - P$ invertible $\implies \hat{Q} = Q^{[k]}(I - P)^{-1}$) stages; open-cover local inverses glue via partitions of unity $\sum_a \phi_a \hat{Q}_a$.
+   - Ordered partial solver $Q^{[1]} = Q_1$, $Q^{[k]} = Q_1 + Q_2 E_1 + \dots + Q_k E_{k-1}\cdots E_1$ satisfies $I_Y - L Q^{[k]} = E_k \cdots E_1 =: P$, closing identically across immediate ($P = 0$), nilpotent ($P^m = 0 \implies \hat{Q} = Q^{[k]}(I + \dots + P^{m-1})$), and contractive ($I - P$ invertible $\implies \hat{Q} = Q^{[k]}(I - P)^{-1}$) stages; open-cover local right inverses glue via partitions of unity $\sum_a \phi_a \hat{Q}_a$ when $L$ commutes with the scalar partition multipliers and local lifts extend on their supported patches (e.g. bundle maps). For differential $L$, the commutator terms must be paid.
    - Obstructions partition strictly by tested requirement into `REPAIRABLE` (coboundary $\delta h$ removed by section shift $s \mapsto s + h$), `DISPLACEABLE` (nonzero $H^2$ extension class still compatible with positive Gram matrices, e.g., Pauli $XZ = -ZX$ with Gram $I_4 \succ 0$), and `INCOMPATIBLE` (Sylvester-invariant negative inertia $n_-(H) > 0$ blocking PSD constraints; [Universal Transition Connections](../relations/universal_transition_connections_and_relative_offsets.md) §2). *(Reason: induction on $I - L(Q^{[k-1]} + Q_k P_{k-1}) = (I - L Q_k) P_{k-1}$ gives the product formula, while group homomorphic splitting and Gram positivity test inequivalent structures.)*
 
 2. **Rest-Annihilation Spectral Selectors, Discrete Spectral Inertia, Complementary Excursions & Hidden Feedback:**
@@ -34,7 +34,7 @@
    - On non-invertible directed graphs, spanning arborescences certify equality only on **attained root images** (undirected cycle-basis tests demand invertibility); invertible networks close iff all fundamental cycles close. Lifting involutions to symmetric sections requires fixed-point lifts ($p(E[2]) = Q[2]$). Incidence $E_B$ descends losslessly through $g$ iff $J_g = \varnothing$, while a step $S$ failing 1-step descent can descend deterministically at higher iterate $S^k$. *(Reason: $(g \times g)^{-1}(E_g) = E_B$ rules out cross-fiber collision.)*
 
 4. **Schedule-Free Monotonic Fixed-Point Closure:**
-   - Least closure $\operatorname{Cl}(S) = \bigcap\{Z : S \subseteq Z,\, M_i(Z) \subseteq Z\;\forall i\}$ across monotonic rules $\{M_i\}$ is independent of execution schedule; every fair evaluation order terminates identically. *(Reason: set intersection over all closed supersets is order-independent.)*
+   - Least closure $\operatorname{Cl}(S) = \bigcap\{Z : S \subseteq Z,\, M_i(Z) \subseteq Z\;\forall i\}$ across monotonic rules $\{M_i\}$ is independent of execution schedule; on a finite carrier, fair inflationary iteration $Z\mapsto Z\cup M_i(Z)$ over finitely many monotone rules stabilizes at this same least closure. Monotonicity keeps every iterate inside every closed superset, and fairness forces the stabilized set to be closed. Infinite carriers may not terminate: $M(Z)=\{n+1:n\in Z\}$ from $\{0\}$ gives successively larger finite initial segments.
 
 5. **Opposition Lock (`Excl / Alias`), `+2` Motion Commutator & Open $m$-Way Disruption:**
    - Galois operators obey $\mathrm{Excl} \circ \mathrm{Alias} \circ \mathrm{Excl} = \mathrm{Excl}$ and $\mathrm{Alias} \circ \mathrm{Excl} \circ \mathrm{Alias} = \mathrm{Alias}$; on $\mathbb{Z}/2^w\mathbb{Z}$, exterior flip $\mathrm{Comp}(x) = -1 - x$ and negation $\mathrm{Neg}(x) = -x$ satisfy $\mathrm{Neg}(\mathrm{Comp}(x)) - \mathrm{Comp}(\mathrm{Neg}(x)) \equiv +2 \pmod{2^w}$; every obstructed comparison spawns a 3rd disruption coordinate $D$ continuing openly ($m = 3, 4, 5, \dots$). *(Reason: $-(-1 - x) - (-1 + x) = +2$ identically.)*
@@ -200,6 +200,40 @@ For at least two local sets, equality holds iff for each active y (every factor 
 For a concrete digit case in the [Dossiers presentation atlas](https://github.com/TheCosmicPattern/dossiers/blob/main/PRESENTATION/00_PRESENTATION_AND_10_PLUS_INTERROGATIVE_ATLAS.md#what-changes-when-the-marks-range-over-every-digit), over any radix m≥2, generalize D,E to n≥1 independent shared digits and denote their sum mod m by c. Each hidden tuple fixes A by A+sum=p modulo m and permits m pairs (B,C) with B+C+sum=q. The exact count is m^(n+1). Each sum has m^(n−1) tuples, giving relaxed count m^(2n). Thus the ratio is m^(n−1). At m=10,n=2 the counts are 1000 and 10000, surplus 9000; with n=1 no surplus. This supplies a usable quantitative distinction, not a universal recommendation to retain every coordinate.
 
 [Exact finite checks](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/tools/check_interface_join.py) include mixed-support, inactive-fibre and false-compatibility twins. Their finite enumeration tests the stated identity; the expansion argument proves it. This is an elementary counting consequence of coarsening, not a claim of novelty about natural joins. [Follow the research question](https://github.com/TheCosmicPattern/TheCosmicPattern/issues/1).
+
+#### Retaining differences and anchors: the common-shift residual
+
+Let G be any finite undirected graph on a nonempty set of numbered seats (choose an orientation for each edge); its c connected components may be isolated seats. Each seat has a value in R=Z/mZ, m≥2. Retain the oriented differences x_v−x_u on every edge and one weighted sum A(x)=Σ_v w_v x_v. For a realizable edge report, pick one realization x*. Every other realization is x* plus a constant d_j on component j: subtract the reports, and propagate the zero differences along a path. Conversely each such shift preserves every edge. If S_j=Σ_(v in component j) w_v, the anchor imposes exactly
+
+    Σ_j S_j d_j = A(x) − A(x*),    d in (Z/mZ)^c.
+
+Put g=gcd(m,S_1,...,S_c). Bezout gives image gR of size m/g, so the anchor is attainable iff its right side is a multiple of g. Every attainable anchor leaves exactly m^(c−1)g assignments, by the homomorphism fibre count. No prior assumption of uniformity or injectivity is needed.
+
+For a proposed linear target T with total coefficients T_j on the components, the target is uniquely retained iff the module row (T_1,...,T_c) is a scalar multiple of (S_1,...,S_c) modulo m. Proof: uniqueness iff the target homomorphism vanishes on ker S. It then factors through S onto gR. A homomorphism gR→R sends g to an element killed by m/g, necessarily a multiple kg of g, and thus is multiplication by k on that subgroup. The converse is immediate.
+
+On a connected graph with unit weights, the remaining number is gcd(m,n), not necessarily one (n seats). On integers instead of modular residues the exact sum fixes the common shift when n>0. For two decimal seats the modular sum and modular difference leave exactly two assignments: (0,0) and (5,5) have the same pair of readings. Even an exact signed difference alone added to the modular sum need not remove this twin. In contrast exact integer sum plus exact integer difference determine the pair, subject to parity and range admissibility. A single independent seat report in the connected case always removes the whole common shift. The modular kernel is a torsion effect of the actual retained relations, not a new phenomenon of the decimal carrier.
+
+A graph topology supplies the components; their actual weights supply the image and torsion; the target supplies its own criterion. The count is a full fibre result, and the target test may certify a quantity even when that fibre is not a singleton. Return routes: [two-column incidence and signed difference](https://github.com/TheCosmicPattern/dossiers/blob/main/CONCEPTS/H_INCIDENCE_PAIR_RECONSTRUCTION_MIXED_DEFECT_AND_AMBIGUITY_BOUNDARY_DOSSIER.md), [graph transport under faults](https://github.com/TheCosmicPattern/notes/blob/main/notes/E3_SLAM_HOLONOMY_BRIEF.md), the integral homotopy/support scene in [BSD](https://github.com/TheCosmicPattern/bsd/blob/main/SCENE.md). The last is an explicit finite-module example of why ranks cannot settle integral torsion, not an identification of this graph model with Selmer complexes.
+
+#### Recompute rival explanations before closing their ambiguity
+
+Let X be a finite set of admissible sources and let each x have a nonempty set R(x) of possible reports. Join x and x' in the confusability graph exactly when their report sets intersect. A target t is absolutely recoverable on every report iff it is constant on every connected component: an edge forces equality, and equality on components permits the decoder on each report. Components give the finest universally recoverable partition, not the complete explanation set of one particular report.
+
+Now supply an independent exact side reading L(x). The new graph is the disjoint union of the induced graphs on the fibres of L. Crucially, **take components after restricting the edges**, not intersections of old components with the new fibres. The latter is correct iff each such intersection is connected. This is a genuine gain beyond the simple noiseless equality-fibre intersection.
+
+For a binary linear code C with arbitrary replacements of up to t visible coordinates and a fixed erased coordinate set E, define the visible projection p. Two codewords have a common report iff wt(p(x−x'))≤2t: split the disagreement into two parts of at most t. The graph is translation-invariant, so its components are cosets of
+
+    W_t = span_F2 { h in C : wt(p(h)) ≤ 2t }.
+
+Indeed each generator is an edge step, and any path is a sum of steps. With an exact linear side reading L, within each attained side fibre replace W_t by
+
+    W_(t,L) = span_F2 { h in C ∩ ker L : wt(p(h)) ≤ 2t }.
+
+The new quotient has dimension dim C−dim W_(t,L), including the supplied side information. In general W_(t,L) is strictly smaller than W_t ∩ ker L. For C=span(1100,0011), t=1 and L selecting the parity of the two generator coefficients, W_t=C but W_(t,L)=0: the two sources in each side fibre differ in all four positions. Each reading separately is ambiguous, yet the joint scene corrects one arbitrary error in all four coordinates. An extra bit did not simply split old components; it destroyed their connecting paths.
+
+For the binary Hamming code with parity-check columns all nonzero vectors in F_2^r, r≥2, no erasures and t≥2, W_t=C. The weight-three vectors with labels a,b,a+b generate the code: take any nonzero codeword support, choose distinct a,b in it and add that triple. The support decreases by either one or three; repeat until zero (no weight-one or weight-two codeword exists). Hence no nonconstant target is uniformly recoverable under two unconstrained visible errors without additional relations. This does not say every individual report is ambiguous about every target; it concerns a single decoder required to work on all reports. The same conclusion holds after fixed erasures because visible weight only decreases.
+
+The fault graph of [the SLAM brief](https://github.com/TheCosmicPattern/notes/blob/main/notes/E3_SLAM_HOLONOMY_BRIEF.md) uses group-valued poses, so the component criterion still applies but the binary span formula does not automatically transfer. The [optimal balanced parity](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#optimal-one-bit-rectangle-check-opt-in-balanced-format) is a different constructive use: maximize the number of actual low-weight rival differences cut by one extra linear bit. It optimizes triple rejection, not universal correction of two errors.
 
 **Return in analysis: changing carriers are participants.** A compact source relation does not become a smaller-arity relation merely because its reading is compact. Likewise an invertible reading need not preserve an evolution. If $x'=F_t(x)$, $y=T_t(x)$, and $G_t$ is the proposed evolution in the new scene, then the exact defect is
 
