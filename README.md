@@ -1,8 +1,10 @@
-# AXIOMS & `pure-relations`
+# Axioms / pure-relations — exact joint consistency
+
+A zero-dependency Python library and mathematical grammar for **what can occur together**, what is excluded, and what a reading retains. Model typed absence, reconstruct wrapped arithmetic, and test entire source relations rather than only individual or pairwise readings.
 
 **Every pair of predictors can pass a positivity check at `+9/25` while the three together fail at `−7/25`.** Keeping the joint relation exposes the failure that all pairwise checks miss. The same library retains the carry needed to recover `+128` after an 8-bit wrap and distinguishes a measured zero, `False`, an empty tuple, and out-of-domain absence. What one representation merges remains available to the next.
 
-**One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation. The same distinction guides the cutoff-uniform trajectory certificate in Navier–Stokes.
+**One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation.
 
 Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
 
@@ -111,3 +113,5 @@ Everything `pure-relations` proves is **finite and exact**. Infinite statements 
 Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern): supplies the base-free grammar and `pure-relations` engine beside [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`147` zero-`sorry` Lean 4 theorems, `S_V(r) = ‖P_- r‖²`), [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz) (which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md)), [`kernels`](https://github.com/TheCosmicPattern/kernels), and [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) (chart check `C4`).
 
 Licensed under **Apache-2.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for defensive public prior-art disclosure (35 U.S.C. § 102(a)(1) / EPC Art. 54(2)).
+
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#can-an-unchanged-address-make-a-difference) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
