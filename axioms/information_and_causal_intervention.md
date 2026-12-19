@@ -10,36 +10,57 @@
 
 ## 1. Primitive Axioms
 
-- **Axiom XIV.1 (Exact Alphabet Code-Length Budget):** Over alphabet radix $D \ge 2$, any prefix-free code length multiset $\{\ell_1, \dots, \ell_k\} \subset \mathbb{Z}_{\ge 0}$ allocates rational unit-tree mass $K_D(\ell) = \sum_{j=1}^k D^{-\ell_j} \in \mathbb{Q}_{\ge 0}$, leaving non-negative slack $1 - K_D(\ell) \ge 0$ iff unique prefix realization holds.
+- **Axiom XIV.1 (Exact Alphabet Code-Length Budget):** Over alphabet radix $D \ge 2$, any prefix-free code length multiset $\{\ell_1, \dots, \ell_k\} \subset \mathbb{Z}_{\ge 0}$ allocates rational unit-tree mass $K_D(\ell) = \sum_{j=1}^k D^{-\ell_j} \in \mathbb{Q}_{\ge 0}$, leaving non-negative slack $1 - K_D(\ell) \ge 0$ iff a prefix-free realization exists (not necessarily uniquely).
 - **Axiom XIV.2 (Dual Rational & Certified Information Measures):** Across any finite joint table $P(X, Y) \in \mathbb{Q}_{\ge 0}^{|X| \times |Y|}$ with positive total mass and marginals $P_X(x), P_Y(y)$:
   - Exact rational $\chi^2$-information: $I_{\chi^2}(X; Y) = \sum_{P_X(x), P_Y(y) > 0} \frac{(P(x, y) - P_X(x) P_Y(y))^2}{P_X(x) P_Y(y)} \in \mathbb{Q}_{\ge 0}$;
   - Certified bit-rate mutual information: $I(X; Y) = \sum_{P(x, y) > 0} P(x, y) \log_2\!\bigl(P(x, y) / (P_X(x) P_Y(y))\bigr)$ computed via `CertifiedCompletionEngine.log2_bracket` over rational intervals ([Face XIII](certified_archimedean_completion.md)).
-- **Axiom XIV.3 (Observational vs. Interventional Conditioning):** Across stratified joint distributions $(Z, X, Y)$ obeying backdoor positivity ($P(z, x) > 0$), passive conditional distribution $P(Y = y \mid X = x)$ and atomic surgical intervention distribution
+- **Axiom XIV.3 (Observational vs. Interventional Conditioning):** Across a normalized joint distribution $(Z, X, Y)$ with a valid backdoor adjustment set $Z$ (pre-treatment, blocking all backdoor paths) and positivity ($P(z,x)>0$ for target strata of positive $P(z)$), passive conditional distribution $P(Y = y \mid X = x)$ and atomic surgical intervention distribution
   $$P\bigl(Y = y \mid \mathrm{do}(X = x)\bigr) = \sum_z P(Z = z)\, P(Y = y \mid Z = z, X = x) \in \mathbb{Q}$$
-  remain distinct relational operators whose confounding gap $\Delta_{\mathrm{conf}} = P(Y = y \mid \mathrm{do}(X = x)) - P(Y = y \mid X = x)$ vanishes iff confounder $Z$ decouples $X$ and $Y$.
+  remain distinct relational operators whose confounding gap $\Delta_{\mathrm{conf}} = P(Y = y \mid \mathrm{do}(X = x)) - P(Y = y \mid X = x)$ vanishes exactly when the covariance of treatment propensity and stratum response below is zero; neither conditional independence nor absence of confounding follows from that equality alone.
 
 ---
 
 ## 2. Universal Laws (Derived With Reasons)
 
 1. **Prefix-Budget Conservation (`Kraft–McMillan`):**
-   - A uniquely decodable (or instantaneous prefix) code of word lengths $\ell_1, \dots, \ell_k$ over a $D$-symbol tree exists **if and only if** $\sum_{j=1}^k D^{-\ell_j} \le 1$, with strict equality marking a completely saturated frontier (`slack == 0`). *(Reason: each length-$\ell_j$ codeword claims disjoint subtree leaf share $D^{-\ell_j}$ at depth $\max \ell$, whose disjoint sum cannot exceed `1`.)*
+   - A uniquely decodable (or instantaneous prefix) code of word lengths $\ell_1, \dots, \ell_k$ over a $D$-symbol tree exists **if and only if** $\sum_{j=1}^k D^{-\ell_j} \le 1$, with equality marking a saturated prefix frontier (`slack == 0`). For prefix existence, assign words in increasing length: earlier chosen disjoint subtrees occupy exactly their Kraft mass, so the next requested subtree fits whenever the sum remains at most 1. For uniquely decodable codes the necessity also follows by counting all concatenations of $n$ codewords: their length range has at most $n\max\ell+1$ choices, each length contributes at most 1 to the total Kraft mass of distinct strings, hence $K_D^n\le n\max\ell+1$; take $n$th roots. This treats nonempty words (an empty word cannot be part of a uniquely decodable concatenation code).
 2. **Exact Non-Negativity & Data Processing Monotonicity (`DPI`):**
    - Along every Markov chain $X \to Y \to Z$ specified by row-stochastic transition matrix $K_{j, k} = P(Z = k \mid Y = j)$ ($\sum_k K_{j k} = 1$):
      $$0 \le I_{\chi^2}(X; Z) \le I_{\chi^2}(X; Y), \qquad I_{\mathrm{lo}}(X; Z) \le I_{\mathrm{hi}}(X; Y),$$
      with $I_{\chi^2}(X; Y) = 0$ identically **if and only if** $P(x, y) = P_X(x) P_Y(y)$ everywhere. *(Reason: convex $f$-divergences including Pearson $\chi^2$ and Kullback–Leibler divergence contract monotonically under every row-stochastic Markov kernel.)*
 3. **Exact Backdoor Structural `do`-Intervention Separation:**
-   - Across any exact stratified distribution $P(Z, X, Y)$ with nonzero strata $P(Z = z, X = x) > 0$, marginalizing conditional responses $P(Y \mid Z, X)$ against unconditional confounder weights $P(Z)$ recovers causal distribution $P(Y \mid \mathrm{do}(X = x))$ and separates direct causal dependence from observational confounding even when coarse grouping reverses passive conditionals. *(Reason: graph surgery deletes incoming causal arrows into $X$, retaining $P(Z)$ and mechanism $P(Y \mid Z, X)$ while setting $X = x$ with certainty.)*
+   - Across a causal scene satisfying the backdoor adjustment hypotheses in XIV.3, marginalizing conditional responses $P(Y \mid Z, X)$ against unconditional confounder weights $P(Z)$ recovers causal distribution $P(Y \mid \mathrm{do}(X = x))$ and separates direct causal dependence from observational confounding even when coarse grouping reverses passive conditionals. *(Reason: graph surgery deletes incoming causal arrows into $X$, retaining $P(Z)$ and mechanism $P(Y \mid Z, X)$ while setting $X = x$ with certainty.)*
 
 ---
 
 ## 3. Structural Obstructions & Impossibility Laws
 
 1. **Over-Allocated Prefix Budgets Cannot Disambiguate:** Length lists exceeding $\sum_j D^{-\ell_j} \le 1$ (e.g. `(1, 1, 2)` at $D = 2$, sum $5/4 > 1$) leave negative budget slack `-1/4` and admit zero unambiguous codes.
-2. **Non-Markov Side-Channel Escalation Breaks Data Processing:** Whenever $Z$ receives a direct bypass channel from $X$ outside $Y$, $I_{\chi^2}(X; Z) > I_{\chi^2}(X; Y)$ (`non_markov_violates_dpi = True`), refuting pure Markov mediation $X \to Y \to Z$.
-3. **Observational Conditioning Confounds Stratified Mechanisms & Requires Positivity:** Treating $P(Y \mid X)$ as causal intervention misleads systematically under latent $Z$ (`confounding_gap != 0`), while empty strata $P(Z = z, X = x) = 0$ block non-parametric backdoor identification (`ValueError`).
+2. **Non-Markov Side-Channel Escalation Breaks Data Processing:** A strict increase $I_{\chi^2}(X; Z) > I_{\chi^2}(X; Y)$ (`non_markov_violates_dpi = True`) refutes pure Markov mediation $X \to Y \to Z$. A bypass may increase, preserve or decrease information; the implication cannot be reversed.
+3. **Observational Conditioning Confounds Stratified Mechanisms & Requires Positivity:** Treating $P(Y \mid X)$ as causal intervention can mislead under latent $Z$ (`confounding_gap != 0` in the witness), while empty strata $P(Z = z, X = x) = 0$ block non-parametric backdoor identification (`ValueError`).
 
 ---
+
+### Return the signed information loss and causal discrepancy
+
+Assume normalized finite probability tables. In a Markov scene X→Y→Z, define
+
+    L(x,y)=P(X=x|Y=y)/P_X(x)−1.
+
+On the auxiliary law Q(x,y,z)=P_X(x)P(Y=y)P(Z=z|Y=y), class averages satisfy E_Q[L|x,z]=P(X=x|Z=z)/P_X(x)−1. (Sum over y, using the actual transition kernel.) Expansion of the centered square therefore gives the exact identity
+
+    I_chi2(X;Y) − I_chi2(X;Z)
+      = E_Q[(L(X,Y) − E_Q[L|X,Z])²].
+
+The marginal square norms are exactly the two chi-square informations, and the cross term cancels by conditional expectation. This is an actual nonnegative returned residual, with equality iff for every positive-mass output z all upstream y reaching z have the same posterior P(X|Y=y). In that case Z is sufficient for the posterior, even if it does not determine Y. For example Y=(X,U) with independent fair X,U and Z=X: Y loses one bit but none of its information about X. A direct bypass that produces an independent fair bit Z from X and independent fair noise has information 0 even if Y=X has information 1; the strict-increase test is only a sufficient indication of non-Markov mediation, not an iff test. A genuinely non-Markov decreasing example is Y=X xor N1, Z=X xor N2, independent noises with flip probabilities 1/4 and 3/8: I_chi2(X;Y)=1/4, I_chi2(X;Z)=1/16, yet conditional on Y, Z still depends on X.
+
+For causal adjustment, fix x,y and define the propensity r(z)=P(X=x|Z=z), response m(z)=P(Y=y|X=x,Z=z), and propensity mean p=E_Z r>0. The exact signed discrepancy is
+
+    P_adjust(Y=y) − P(Y=y|X=x) = −Cov_Z(r,m)/p.
+
+Indeed P(Y=y|X=x)=E_Z[rm]/p, whereas P_adjust=E_Z[m]. Under valid backdoor adjustment the latter is interventional; the observational table alone cannot certify the causal graph. Hence the discrepancy is zero iff Cov_Z(r,m)=0, not iff the confounder decouples the variables. For uniform Z on three values, take r=(1/4,1/2,3/4), m=(1/4,3/4,1/4). Both vary, yet E r=1/2, E m=5/12, E rm=5/24 and the gap vanishes exactly. The paired signs cancel. With binary Z and positive weights, covariance equals P(Z=0)P(Z=1)(r(0)−r(1))(m(0)−m(1)); so the three-stratum twin is essential to the false converse.
+
+These statements distinguish measuring loss, determining a posterior, and identifying a causal response. They give the destination scene equations to calculate, not labels equating them.
 
 ## 4. Canonical Minimal Realizations & Exact Witnesses
 
@@ -58,7 +79,7 @@
 
 1. **Validate Variable-Length Code Budgets Prior to Prefix Assignment:** Run `InformationAndCausationEngine.kraft_mcmillan_audit(lengths, D)` and enforce `satisfies_kraft == True`.
 2. **Audit Information Loss Along Markov Chains:** Run `exact_mutual_info_and_dpi(joint_counts, markov_channel=K)` over $\mathbb{Q}$ and rational `log2_bracket` intervals.
-3. **Separate Causal Mechanisms From Confounded Observations:** Run `structural_causal_do_intervention(joint_zxy, intervene_x, target_y)` to verify stratum positivity and inspect $(P(Y \mid X),\; P(Y \mid \mathrm{do}(X)),\; \Delta_{\mathrm{conf}})$.
+3. **Separate Causal Mechanisms From Confounded Observations:** Run `structural_causal_do_intervention(joint_zxy, intervene_x, target_y)` to compute the adjustment expression, verify stratum positivity and inspect (causal eligibility must be established separately) $(P(Y \mid X),\; P(Y \mid \mathrm{do}(X)),\; \Delta_{\mathrm{conf}})$.
 
 ---
 
