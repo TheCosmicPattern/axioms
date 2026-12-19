@@ -277,7 +277,7 @@ For the binary Hamming code with parity-check columns all nonzero vectors in F_2
 
 The fault graph of [the SLAM brief](https://github.com/TheCosmicPattern/notes/blob/main/notes/E3_SLAM_HOLONOMY_BRIEF.md) uses group-valued poses, so the component criterion still applies but the binary span formula does not automatically transfer. The [optimal balanced parity](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#optimal-one-bit-rectangle-check-opt-in-balanced-format) is a different constructive use: maximize the number of actual low-weight rival differences cut by one extra linear bit. It optimizes triple rejection, not universal correction of two errors.
 
-**Return in analysis: changing carriers are participants.** A compact source relation does not become a smaller-arity relation merely because its reading is compact. Likewise an invertible reading need not preserve an evolution. If $x'=F_t(x)$, $y=T_t(x)$, and $G_t$ is the proposed evolution in the new scene, then the exact defect is
+**When does a changed reading also change the evolving relation?** A compact description does not itself reduce the arity of the actual relation. An invertible reading may preserve its admissible states but fail to express the same evolution. If the scene concerns the original flow, the reading is a means of discernment; if it concerns the relation between the two specified evolutions, the reading and its time dependence participate in that comparison. Neither role follows simply from the word “carrier.” If $x'=F_t(x)$, $y=T_t(x)$, and $G_t$ is the proposed evolution in the new scene, then the exact defect is
 
 $$y'-G_t(y)=\partial_t T_t(x)+D T_t(x)F_t(x)-G_t(T_t(x)).$$
 
