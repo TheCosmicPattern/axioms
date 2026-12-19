@@ -118,6 +118,67 @@ More generally, for a nonempty finite relation $R$ over finite nonempty coordina
 
 In an infinite product of nonempty finite discrete alphabets with the product topology, a discrete-valued reading is continuous exactly when it has finite source support: continuity gives constant-reading cylinder neighborhoods, compactness gives a finite subcover, and their union of coordinates gives a finite sufficient reading. Across a family, the sufficient support need not be uniformly bounded.
 
+<details>
+<summary>Exact replay: XOR, ordered nonabelian products and the auxiliary-seat distinction</summary>
+
+Run the following with Python 3 (standard library only; checks remain active under `-O`). The finite replay illustrates the proofs above; the general statements use the cancellation and fiber arguments, not enumeration.
+
+```python
+from itertools import product, permutations, combinations
+
+checks = 0
+def verify(ok):
+    global checks
+    if not ok:
+        raise RuntimeError(f"failed after {checks} checks")
+    checks += 1
+
+for n in range(2, 11):
+    rows = [x + (sum(x) % 2,) for x in product(range(2), repeat=n)]
+    for i in range(n + 1):
+        verify(len({r[:i] + r[i+1:] for r in rows}) == 2**n)
+    verify(sum(r[-1] == 1 for r in rows) == 2**(n-1))
+    for x in rows:
+        for i in range(n):
+            y = list(x[:n])
+            y[i] ^= 1
+            verify(sum(y) % 2 != x[-1])
+
+G = list(permutations(range(3)))
+def ordered_product(xs):
+    q = (0, 1, 2)
+    for p in xs:
+        q = tuple(q[p[i]] for i in range(3))
+    return q
+
+for n in range(2, 6):
+    rows = [x + (ordered_product(x),) for x in product(G, repeat=n)]
+    for i in range(n + 1):
+        verify(len({r[:i] + r[i+1:] for r in rows}) == len(G)**n)
+
+R = [(a,b,c,a&b,a&b&c) for a,b,c in product(range(2), repeat=3)]
+def extends(part):
+    return any(all(r[i] == v for i,v in part) for r in R)
+
+max_support = 0
+for n in range(1, 6):
+    for ix in combinations(range(5), n):
+        for vals in product(range(2), repeat=n):
+            p = tuple(zip(ix, vals))
+            if not extends(p) and all(extends(p[:i]+p[i+1:]) for i in range(n)):
+                max_support = max(n, max_support)
+                verify(n <= 4)
+verify(max_support == 4)
+for x in product(range(2), repeat=5):
+    verify((x in R) == all(extends(tuple((i,x[i]) for i in ix))
+                            for ix in [(0,1,3), (2,3,4)]))
+print(f"{checks} checks passed")
+```
+
+Expected output: `18564 checks passed`. This is an independent appendix replay, not part of the existing package's release-gate census.
+
+</details>
+
 **Return in analysis.** The [trajectory-return theorem](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md) applies this distinction to a signed differential reading: retain the equation's residual on every mode, including those outside the reference truncation, and return it to a stability inequality. A finite reference then certifies a cutoff-uniform solution bound when its explicit energy budget closes. A large, nonlinear three-dimensional family satisfies that certificate for all time; arbitrary-data finite-window coverage remains a separate analytic obligation.
 
 ## 5. Applied Operational Procedures (How to Use Face IV)
