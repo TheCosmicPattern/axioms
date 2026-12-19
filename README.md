@@ -6,6 +6,8 @@ A zero-dependency Python library and mathematical grammar for **what can occur t
 
 **One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation.
 
+**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) connects source-arity retention to the chain-rule defect and its discrete counterpart. In the fluid scene, it distinguishes a norm-preserving regular carrier from the original trajectory, and returns the moving weight to the conserved chiral difference.
+
 Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
 
 `AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `449` checks, `32` adversarial probes, and `9` release gates.

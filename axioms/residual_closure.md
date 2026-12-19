@@ -179,7 +179,13 @@ Expected output: `18564 checks passed`. This is an independent appendix replay, 
 
 </details>
 
-**Return in analysis.** The [trajectory-return theorem](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md) applies this distinction to a signed differential reading: retain the equation's residual on every mode, including those outside the reference truncation, and return it to a stability inequality. A finite reference then certifies a cutoff-uniform solution bound when its explicit energy budget closes. A large, nonlinear three-dimensional family satisfies that certificate for all time; arbitrary-data finite-window coverage remains a separate analytic obligation.
+**Return in analysis: changing carriers are participants.** A compact source relation does not become a smaller-arity relation merely because its reading is compact. Likewise an invertible reading need not preserve an evolution. If $x'=F_t(x)$, $y=T_t(x)$, and $G_t$ is the proposed evolution in the new scene, then the exact defect is
+
+$$y'-G_t(y)=\partial_t T_t(x)+D T_t(x)F_t(x)-G_t(T_t(x)).$$
+
+This follows from the chain rule; it holds for differentiable maps between the stated finite-dimensional scenes. For discrete evolving scenes the exact comparison is $T_{j+1}(F_j(x))-G_j(T_j(x))$ (when the codomain supports subtraction; otherwise compare the two as an ordered pair). In either setting equivalence requires this defect to vanish on the admissible states, not merely that the readings be reversible. When a reading is scalar multiplication by a changing weight, the extra derivative is the product-rule term.
+
+Three concrete returns in the [trajectory theorem](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md): (i) independently oriented planar nonlinear profiles of arbitrary amplitude become a globally regular interacting family by paying *all* cross returns; (ii) every smooth datum has a reversible critical-Fourier-norm-preserving regular carrier, but the heat generator fails to commute with its swaps; (iii) for every original datum, an evolving enstrophy weight gives cutoff-uniform total variation of both signed chiral budgets, with the derivative of the weight returned to the conserved surplus. This is a new bound in the actual unmodified flow, not an unweighted regularity theorem. The elementary chain-rule identity is an interface for comparing these scenes, not a novelty claim about differentiation.
 
 ## 5. Applied Operational Procedures (How to Use Face IV)
 
