@@ -237,6 +237,26 @@ The preceding graph count is one economical evaluation of this more general resu
 
 The [cyclic carry equations](https://github.com/TheCosmicPattern/dossiers/blob/main/NUMERALS/NUM_11_REPTEND_CARRY_AND_RADIX_DILATION_DOSSIER.md#which-carries-can-be-recovered-from-a-closed-sequence) supply a direct nonunit example of the general simultaneous-equation result. The [pose comparison](https://github.com/TheCosmicPattern/notes/blob/main/notes/E3_SLAM_HOLONOMY_BRIEF.md) concerns a different admissible relation on group-valued poses; do not transfer the module formula to that group merely because both admit circuit elimination.
 
+#### Can each change, or can all change together?
+
+On any admitted set $S$, let $f_i$ name the distinction at place $i$; it need not be numerical. Set $D_i=\{(x,y)\in S^2:x\ne y,\ f_i(x)\ne f_i(y)\}$. “Each can differ” asserts $D_i\ne\varnothing$ for each $i$; “all can differ together” asserts $\bigcap_i D_i\ne\varnothing$. Neither the choice of order nor a designated source or direction supplies this intersection.
+
+For finite S, write $n_J(v)=|\{x\in S:(f_j(x))_{j\in J}=v\}|$. The number of ordered distinct pairs differing at every selected place $i\in I$ is exactly
+
+$\sum_{J\subseteq I}(-1)^{|J|}\sum_v n_J(v)(n_J(v)-1).$
+
+Indeed the inner sum counts pairs agreeing at every place of J; inclusion–exclusion removes the union of agreement events. The empty projection has one fibre of size $|S|$. This is an exact count from joint agreement multiplicities; separate margins generally cannot supply it.
+
+**When the actual relations are linear over a finite field.** Suppose $S=x_*+K$ with $K$ a d-dimensional subspace over $\mathbb F_q$, and the $f_i$ are linear readings (affine constants cancel). Put $\ell_i=f_i|_K$. For nonempty I the number of differences realizing every requested distinction is
+
+$N_I=\sum_{J\subseteq I}(-1)^{|J|}q^{d-\operatorname{rank}(\ell_j:j\in J)}.$
+
+Each difference has precisely $q^d$ ordered realizations, so the preceding pair count is $q^d N_I$. Neither the nullspace basis nor the rank computation adds a relation to S.
+
+If each requested reading can differ, every $\ell_i$ is nonzero. **At most q such readings can always differ together; q+1 may be impossible, even though every proper subset can differ together.** For d=1 a nonzero difference changes every nonzero reading. For d≥2 choose one kernel. There are $(q-1)q^{d-1}$ vectors outside it; each other distinct kernel contains only $(q-1)q^{d-2}$ of these. With at most q kernels their union therefore misses a vector. Sharpness already occurs on two free quantities x,y: the q+1 readings $x$ and $y-tx$ for all $t\in\mathbb F_q$. If $x=0$ the first reading cannot differ; otherwise exactly one of the latter differences vanishes. Every proper subfamily has at most q members and hence admits common change.
+
+For q=2 this is the parity triple $(x,y,x+y)$: each mark can differ from its value at zero, any two can differ at once, but all three cannot. Compare the [three slips and parity scene](https://github.com/TheCosmicPattern/dossiers/blob/main/PRESENTATION/00_PRESENTATION_AND_10_PLUS_INTERROGATIVE_ATLAS.md#which-differences-can-coexist), where the actual three-slip alternatives instead differ at all three addresses. The bound is a property of the finite-field affine relation, not of the vocabulary, the number of printed digits, or arbitrary subsets of a field. See [exact finite replay](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/tools/check_relational_returns.py).
+
 #### Recompute rival explanations before closing their ambiguity
 
 Let X be a finite set of admissible sources and let each x have a nonempty set R(x) of possible reports. Join x and x' in the confusability graph exactly when their report sets intersect. A target t is absolutely recoverable on every report iff it is constant on every connected component: an edge forces equality, and equality on components permits the decoder on each report. Components give the finest universally recoverable partition, not the complete explanation set of one particular report.
