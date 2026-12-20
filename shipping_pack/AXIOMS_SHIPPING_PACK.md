@@ -1,25 +1,23 @@
-# Repository Overview & `TheCosmicPattern` Ecosystem Guide
+# Working with the Axioms examples
 
-> **Scene & Situation:** When you first open a multi-domain math and verification repo, the worst failure mode is being drowned in terminology before seeing a concrete bug it catches. `shipping_pack/` sits at the front door: run `5–10` lines of standard-library Python first (`F1_16_LIES.md`), try five exact-arithmetic developer checks (`PURE_RELATIONS_QUICKSTART.md`), and step deeper only when a live seam in your own work demands it.
->
-> **Role of This Folder (`shipping_pack/`):** Lightweight entry guides and automated code-snippet checks (`verify_shipping_pack.py`) helping engineers, data scientists, physicists, and mathematicians get immediate value from `pure-relations` and `AXIOMS` without reading the full theoretical reference upfront.
+A partial sum of 1.01 has crossed 1. Has the full sum crossed it? If the remaining terms can change the sum by 0.1 in either direction, both answers are possible. If they can change it by at most 0.005, the full sum exceeds 1. The first example in the quickstart makes that distinction using exact fractions.
 
 ---
 
-## 1. Pick Your Starting Point
+## Choose a question
 
-| If You Want To... | Start Here | Time |
-|---|---|---|
-| **See `16` concrete bugs caught in 5–10 lines of vanilla Python** | [`F1_16_LIES.md`](F1_16_LIES.md) | 5 min |
-| **Use `pure-relations` in your own Python code or CI pipeline** | [`PURE_RELATIONS_QUICKSTART.md`](PURE_RELATIONS_QUICKSTART.md) | 5 min |
-| **Explore symptom-by-symptom diagnostics (`--explain-misunderstandings`)** | [`../atlas/MISUNDERSTANDINGS.md`](../atlas/MISUNDERSTANDINGS.md) | 10 min |
-| **Browse all `15` Core Axiom Faces, `23` Relation Compendia & `36` Theorems** | [`../INDEX.md`](../INDEX.md) | Reference |
+| What do you want to do? | Where to start |
+|---|---|
+| Run the threshold example, then try an integer constraint, an adjusted rate or a lookup on changing data | [Python quickstart](PURE_RELATIONS_QUICKSTART.md) |
+| Find a concrete case where an inference fails | [Sixteen counterexamples](F1_16_LIES.md) |
+| Interpret an entry from `--explain-misunderstandings` | [Diagnostic reference](../atlas/MISUNDERSTANDINGS.md) |
+| Locate a particular argument among the 15 axiom faces, 23 relation compendia and 36 theorems | [Repository index](../INDEX.md) |
 
 ---
 
 ## 2. Repository Structure & Verified Scope
 
-Every claim in the repository is paired with both its constructive reason (`Reason:`) and a concrete failing control (`Failing Twin:`):
+For a diagnostic, read the explanation labeled `Reason:` alongside the example labeled `Failing Twin:`. The release checks below cover different parts of that argument.
 
 - **`pure_relations/` (`18` stdlib modules, `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags):** Exact integer (`Z`), rational (`Q`), and certified rational-interval verification engine. Rejects runtime floating-point values (`TypeError`) and avoids external dependencies and Python `3.10+`-only `.bit_count()`.
 - **`axioms/` (`15` Core Axiom Faces):** Fifteen mutually inter-translatable foundations arranged cleanly across pairwise contacts ($K_6$) without forcing one coordinate system as a permanent root.
@@ -42,7 +40,7 @@ The `TheCosmicPattern` organization separates shared foundations from applied co
 
 ## 4. Automated Verification for `shipping_pack/`
 
-Run [`verify_shipping_pack.py`](verify_shipping_pack.py) to execute every Python snippet in `shipping_pack/*.md` under both assertions-enabled (`python3 -B`) and assertions-stripped (`python3 -B -O`) modes and confirm release-manifest hygiene:
+From the checkout, run the [shipping verifier](verify_shipping_pack.py). It executes the Python examples in ordinary and optimized interpreters. In the quickstart it also checks that the examples actually call the documented operations in both modes. Replacing the adjusted-rate example with a second interval example preserves the count of snippets and still fails verification.
 
 ```bash
 python3 -B shipping_pack/verify_shipping_pack.py
