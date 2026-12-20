@@ -25,7 +25,7 @@ L8_AXIOMS_Current_Release	6bb3031c0aa3bc5c	9251	1797749214	4	4	0		axioms/typed_c
 L8_AXIOMS_Current_Release	cf9bfcfecdc08d50	9423	1797749214	0	0	0		pure_relations/__init__.py
 L8_AXIOMS_Current_Release	62a4574b2c6ba3e9	185	1797749214	0	0	0		pure_relations/__main__.py
 L8_AXIOMS_Current_Release	55d65542228b116f	29650	1797749214	0	0	0		pure_relations/_primitives.py
-L8_AXIOMS_Current_Release	6ca22283593e1b6d	100946	1797749214	0	0	0		pure_relations/algebra_and_geometry.py
+L8_AXIOMS_Current_Release	a5613c2d547d227b	101322	1797792435	0	0	0		pure_relations/algebra_and_geometry.py
 L8_AXIOMS_Current_Release	72f082892e6b509d	44135	1797749214	0	0	0		pure_relations/ascii_sesscii_and_silicon.py
 L8_AXIOMS_Current_Release	4b5635f1415b8300	79906	1797792311	2	0	0		pure_relations/cli.py
 L8_AXIOMS_Current_Release	596da9a469b5132c	36933	1797749214	0	0	0		pure_relations/collatz_and_transport.py
@@ -39,7 +39,7 @@ L8_AXIOMS_Current_Release	4dcf49cee5590ace	65008	1797749214	0	0	0		pure_relation
 L8_AXIOMS_Current_Release	2728bc6ae974c8b5	23914	1797749214	0	0	0		pure_relations/terminology.py
 L8_AXIOMS_Current_Release	21d86f5adc49f826	71935	1797749214	0	0	0		pure_relations/timing_rhythm_and_differentials.py
 L8_AXIOMS_Current_Release	bfba043110c6dda8	97216	1797749214	0	2	0		pure_relations/universal_transitions.py
-L8_AXIOMS_Current_Release	21cf5ba4ae74e683	431389	1797749214	5	2	0		pure_relations/verify.py
+L8_AXIOMS_Current_Release	e00326c8c5c086ca	431389	1797792459	5	2	0		pure_relations/verify.py
 L8_AXIOMS_Current_Release	a1ede2e50e341c65	26931	1797749214	0	8	0		relations/arithmetic_cyclotomy_and_transducers.md
 L8_AXIOMS_Current_Release	b13a0024aa7268fa	12799	1797749214	0	2	0		relations/ascii_sesscii_and_boundary_delimiters.md
 L8_AXIOMS_Current_Release	f76d282e6bfb9f8a	26390	1797749214	0	2	0		relations/codes_trace_algebra_and_combinatorics.md
@@ -61,11 +61,11 @@ L8_AXIOMS_Current_Release	eb1821ba6339bc79	15531	1797749214	1	2	0		relations/sce
 L8_AXIOMS_Current_Release	22cd191569fb6290	24652	1797749214	0	2	0		relations/silicon_bit_routing_and_carriers.md
 L8_AXIOMS_Current_Release	d77263be209e8d99	20793	1797749214	0	1	0		relations/spectral_boundary_and_physical_responses.md
 L8_AXIOMS_Current_Release	194b51a37917881d	18520	1797749214	0	1	0		relations/time_timing_rhythm_and_coupled_choreography.md
-L8_AXIOMS_Current_Release	61eb4b2c5bc95138	11871	1797749214	0	7	0		relations/topology_cup_products_and_discrete_curvature.md
+L8_AXIOMS_Current_Release	89e017f11211d3c4	12289	1797792459	0	7	0		relations/topology_cup_products_and_discrete_curvature.md
 L8_AXIOMS_Current_Release	f95473bc1a98b722	37830	1797749214	3	5	0		relations/universal_transition_connections_and_relative_offsets.md
 L8_AXIOMS_Current_Release	511f876fbb874d7a	31533	1797749214	0	1	0		terminology/GLOSSARY.md
 L8_AXIOMS_Current_Release	8f022dd2bf0387ac	55753	1797749214	0	0	0		terminology/OBJECT_TYPES.tsv
 L8_AXIOMS_Current_Release	6fc1e53933e0955a	29770	1797749214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
-L8_AXIOMS_Current_Release	8a6a287e0139be7e	27223	1797749214	0	0	0		verification/probes.py
+L8_AXIOMS_Current_Release	1b09fb8d8deada69	27741	1797792459	0	0	0		verification/probes.py
 L8_AXIOMS_Current_Release	d4759cc640afa5d3	33860	1797789373	1	7	0		verification/self_audit_axioms.py

@@ -2022,18 +2022,19 @@ class TopologyAndDifferentialGeometryEngine:
         oriented_triangles: Sequence[tuple[int, int, int]],
         extra_edges: Sequence[tuple[int, int]] = (),
     ) -> dict[str, Any]:
-        """Exact cohomology Alexander-Whitney cup product separating T^2 (det=49) from S^2 v S^1 v S^1 (det=0)."""
+        """Evaluate cup cochains on a signed sum of triangles. A cycle gives a pairing on H^1."""
         verts = sorted({_exact_int(v) for v in vertices})
         v_idx = {v: i for i, v in enumerate(verts)}
         edge_set: set[tuple[int, int]] = set()
-        tris_oriented: list[tuple[int, int, int]] = []
+        coefficients: Counter = Counter()
         for tri in oriented_triangles:
             if len(tri) != 3:
                 raise ValueError("Each triangle needs 3 vertices")
             a, b, c = (_exact_int(x) for x in tri)
             if len({a, b, c}) != 3:
                 raise ValueError(f"Degenerate triangle {tri!r}")
-            tris_oriented.append((a, b, c))
+            inversions = (a > b) + (a > c) + (b > c)
+            coefficients[tuple(sorted((a, b, c)))] += (-1) ** inversions
             for u, v in ((a, b), (a, c), (b, c)):
                 edge_set.add((u, v) if u < v else (v, u))
         for u, v in extra_edges:
@@ -2049,7 +2050,8 @@ class TopologyAndDifferentialGeometryEngine:
             d0[ei][v_idx[u]] = -1
             d0[ei][v_idx[v]] = 1
 
-        tris_sorted = [tuple(sorted(t)) for t in tris_oriented]
+        # The complex includes each simplex once, whatever its chain coefficient.
+        tris_sorted = list(coefficients)
         d1 = [[0] * len(edges) for _ in range(len(tris_sorted))]
         for fi, (a, b, c) in enumerate(tris_sorted):
             d1[fi][e_idx[(b, c)]] = 1
@@ -2072,21 +2074,26 @@ class TopologyAndDifferentialGeometryEngine:
 
         def _cup(c1: Sequence[Fraction], c2: Sequence[Fraction]) -> Fraction:
             tot = Fraction(0)
-            for a, b, c in tris_oriented:
-                v0, v1, v2 = sorted((a, b, c))
-                sgn = 1 if (a, b, c) in ((v0, v1, v2), (v1, v2, v0), (v2, v0, v1)) else -1
-                tot += sgn * _eval_1c(c1, v0, v1) * _eval_1c(c2, v1, v2)
+            for (a, b, c), weight in coefficients.items():
+                tot += weight * _eval_1c(c1, a, b) * _eval_1c(c2, b, c)
             return tot
 
         b1 = len(harm_basis)
         cup_matrix = [[_cup(harm_basis[i], harm_basis[j]) for j in range(b1)] for i in range(b1)]
-        cup_det = det_Q(cup_matrix) if b1 > 0 else Fraction(0)
+        boundary = Counter()
+        for (a, b, c), weight in coefficients.items():
+            boundary[a, b] += weight
+            boundary[b, c] += weight
+            boundary[a, c] -= weight
+        boundary_terms = [(a, b, weight) for (a, b), weight in sorted(boundary.items()) if weight]
         return {
             "betti_Q": betti_Q,
             "euler_characteristic": len(verts) - len(edges) + len(tris_sorted),
             "h1_torsion_Z": h1_torsion_Z,
-            "cup_matrix": cup_matrix,
-            "cup_det": cup_det,
+            "chain_boundary": boundary_terms,
+            "chain_evaluation": cup_matrix,
+            "cup_matrix": None if boundary_terms else cup_matrix,
+            "cup_det": None if boundary_terms else det_Q(cup_matrix),
         }
 
     @staticmethod

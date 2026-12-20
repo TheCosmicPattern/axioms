@@ -248,8 +248,11 @@ def main() -> int:
     # P18: TopologyAndDifferentialGeometryEngine T^2 cup det=49 vs wedge det=0 + RP^2 torsion + Descartes GB
     _t2_tris = [(i, (i + 1) % 7, (i + 3) % 7) for i in range(7)] + [(i, (i + 3) % 7, (i + 2) % 7) for i in range(7)]
     p18_t2 = P.TopologyAndDifferentialGeometryEngine.simplicial_cup_product_pairing(range(7), _t2_tris)
+    pairing = P.TopologyAndDifferentialGeometryEngine.simplicial_cup_product_pairing
+    doubled = pairing(range(7), _t2_tris * 2)
+    flipped = pairing(range(7), [_t2_tris[0][::-1], *_t2_tris[1:]])
     p18_wdg = P.TopologyAndDifferentialGeometryEngine.simplicial_cup_product_pairing(
-        range(8), [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)], [(0, 4), (4, 5), (0, 5), (0, 6), (6, 7), (0, 7)]
+        range(8), [(1, 2, 3), (0, 3, 2), (0, 1, 3), (0, 2, 1)], [(0, 4), (4, 5), (0, 5), (0, 6), (6, 7), (0, 7)]
     )
     p18_gb = P.TopologyAndDifferentialGeometryEngine.polar_christoffel_and_descartes_gauss_bonnet(
         2,
@@ -262,8 +265,12 @@ def main() -> int:
     check(
         "P18_cup_product_and_descartes_gb",
         p18_t2["cup_det"] == 49 and p18_wdg["cup_det"] == 0 and p18_t2["betti_Q"] == p18_wdg["betti_Q"]
+        and doubled["betti_Q"] == flipped["betti_Q"] == (1, 2, 1)
+        and doubled["cup_det"] == 196 and doubled["chain_boundary"] == []
+        and flipped["chain_boundary"] == [(0, 1, -2), (0, 3, 2), (1, 3, -2)]
+        and flipped["cup_matrix"] is None and flipped["cup_det"] is None
         and p18_gb["all_descartes_gauss_bonnet_exact"],
-        "Iso-Betti (1,2,1) separated by cup_det 49 vs 0; Descartes defects exact (2,2,0)",
+        "Torus and wedge give 49 and 0. Doubling the torus cycle gives 196; reversing one triangle leaves a boundary.",
     )
 
     # P19: Galois/Lie Killing & Arrow 2/64 + BoS mixed NE + KKT
