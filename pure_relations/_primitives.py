@@ -590,6 +590,80 @@ def _poly_mul_Q(a: Sequence[Fraction], b: Sequence[Fraction]) -> list[Fraction]:
     return _poly_trim_Q(res)
 
 
+def _poly_deriv_Q(p: Sequence[int | Fraction]) -> list[Fraction]:
+    return _poly_trim_Q([i * _Q(p[i]) for i in range(1, len(p))])
+
+
+def _poly_eval_Q(p: Sequence[int | Fraction], x: int | Fraction) -> Fraction:
+    acc = Fraction(0)
+    x = _Q(x)
+    for c in reversed(p):
+        acc = acc * x + _Q(c)
+    return acc
+
+
+def _poly_divmod_Q(a: Sequence[int | Fraction], b: Sequence[int | Fraction]) -> tuple[list[Fraction], list[Fraction]]:
+    r, d = _poly_trim_Q(a), _poly_trim_Q(b)
+    if d == [0]:
+        raise ZeroDivisionError("Polynomial division by zero")
+    if len(r) < len(d):
+        return [Fraction(0)], r
+    q = [Fraction(0)] * (len(r) - len(d) + 1)
+    while len(r) >= len(d) and r != [0]:
+        j = len(r) - len(d)
+        q[j] = r[-1] / d[-1]
+        for i, c in enumerate(d):
+            r[i+j] -= q[j] * c
+        r = _poly_trim_Q(r)
+    return _poly_trim_Q(q), r
+
+
+def _poly_gcd_Q(a: Sequence[int | Fraction], b: Sequence[int | Fraction]) -> list[Fraction]:
+    a, b = _poly_trim_Q(a), _poly_trim_Q(b)
+    while b != [0]:
+        _, rem = _poly_divmod_Q(a, b)
+        a, b = b, rem
+    return [c / a[-1] for c in a] if a[-1] else a
+
+
+def _poly_sturm_profile_Q(poly: Sequence[int | Fraction], a=None, b=None) -> dict[str, Any]:
+    """Distinct roots with explicit endpoints, or all real roots when both bounds are absent."""
+    P = _poly_trim_Q(poly)
+    if P == [0]:
+        raise ValueError("the zero polynomial has infinitely many real roots")
+    if (a is None) != (b is None):
+        raise ValueError("provide both interval endpoints or neither")
+    if a is not None:
+        a, b = _Q(a), _Q(b)
+        if a >= b:
+            raise ValueError("interval requires a < b")
+    g = _poly_gcd_Q(P, _poly_deriv_Q(P))
+    sf, _ = _poly_divmod_Q(P, g)
+    chain = [sf]
+    if len(sf) > 1:
+        chain.append(_poly_deriv_Q(sf))
+        while len(chain[-1]) > 1:
+            _, rem = _poly_divmod_Q(chain[-2], chain[-1])
+            if rem == [0]:
+                break
+            chain.append([-c for c in rem])
+    def variations(values):
+        signs = [1 if x > 0 else -1 for x in values if x]
+        return sum(u != v for u, v in zip(signs, signs[1:]))
+    report = {"degree": len(P)-1, "has_multiple_root": len(g) > 1}
+    if a is None:
+        lo = variations([p[-1] * (-1)**(len(p)-1) for p in chain])
+        hi = variations([p[-1] for p in chain])
+        return dict(report, distinct_roots_real=lo-hi)
+    # Omitting zeros at a root gives the right-hand sign variation;
+    # the drop therefore counts (a,b], not (a,b).
+    ra, rb = _poly_eval_Q(sf, a) == 0, _poly_eval_Q(sf, b) == 0
+    half = variations([_poly_eval_Q(p, a) for p in chain]) - variations([_poly_eval_Q(p, b) for p in chain])
+    return dict(report, root_at_a=ra, root_at_b=rb, distinct_roots_half_open=half,
+                distinct_roots_open=half-int(rb), distinct_roots_closed=half+int(ra),
+                distinct_roots_left_closed=half+int(ra)-int(rb))
+
+
 def _poly_compose_Q(f: Sequence[Fraction], g: Sequence[Fraction]) -> list[Fraction]:
     """Exact polynomial composition f(g(x)) over Q using Horner's scheme."""
     res = [Fraction(0)]

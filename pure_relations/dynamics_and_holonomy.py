@@ -17,6 +17,7 @@ import sys
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from ._primitives import *  # noqa: F401, F403
+from ._primitives import _poly_deriv_Q, _poly_sturm_profile_Q
 from ._primitives import _VoidType, _exact_int, _is_one_sided, _is_non_equating, _popcount, _Q, _typed_key, _part_meet, _part_join, _round_div_Z, _matmul_Z, _sparse_solve_multi_Q, _solve_Q_linear, _poly_trim_Q, _poly_add_Q, _poly_mul_Q, _poly_compose_Q, _solve_Q_opt, _mat_T_exact, _mat_vec_Q_exact, _dot_Q_exact, _project_colspace_Q, _mobius_int, _euler_phi_int, _carmichael_lambda_int, _nearest_int_Q
 
 
@@ -1462,14 +1463,9 @@ class RefinementHolonomy:
         q: Sequence[int | Fraction],
     ) -> Fraction:
         """Exact Sylvester matrix determinant resultant Res(p, q) over Q (ascending coeffs [c_0..c_d])."""
-        def trim(cs: Sequence[int | Fraction]) -> list[Fraction]:
-            if not cs:
-                raise ValueError("Polynomial coefficients must be non-empty")
-            out = [_Q(v) for v in cs]
-            while len(out) > 1 and out[-1] == 0:
-                out.pop()
-            return out
-        P, Q = trim(p), trim(q)
+        if not p or not q:
+            raise ValueError("Polynomial coefficients must be non-empty")
+        P, Q = _poly_trim_Q(p), _poly_trim_Q(q)
         m, n = len(P) - 1, len(Q) - 1
         if m == 0 and n == 0:
             return Fraction(0) if (P[0] == 0 and Q[0] == 0) else Fraction(1)
@@ -1495,94 +1491,14 @@ class RefinementHolonomy:
         a: int | Fraction,
         b: int | Fraction,
     ) -> dict[str, Any]:
-        """
-        Exact real-root counting in (a, b] and (a, b) via square-free signed polynomial remainder chain
-        over Q (zero floats), plus exact elimination resultant Res(P, P') detecting coalesced roots.
-        Polynomial coefficients are ascending: poly[k] is coefficient of x^k.
-        """
-        def trim(cs: list[Fraction]) -> list[Fraction]:
-            out = list(cs)
-            while len(out) > 1 and out[-1] == 0:
-                out.pop()
-            return out
-        def p_eval(cs: Sequence[Fraction], x: Fraction) -> Fraction:
-            acc = Fraction(0)
-            for c in reversed(cs):
-                acc = acc * x + c
-            return acc
-        def p_deriv(cs: Sequence[Fraction]) -> list[Fraction]:
-            if len(cs) <= 1:
-                return [Fraction(0)]
-            return trim([Fraction(k) * cs[k] for k in range(1, len(cs))])
-        def p_divmod(num: Sequence[Fraction], den: Sequence[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
-            r = trim(list(num))
-            d = trim(list(den))
-            if len(d) == 1 and d[0] == 0:
-                raise ZeroDivisionError("Polynomial division by zero")
-            deg_d = len(d) - 1
-            if len(r) - 1 < deg_d:
-                return [Fraction(0)], r
-            q = [Fraction(0)] * (len(r) - deg_d)
-            lead_d = d[-1]
-            while len(r) - 1 >= deg_d and not (len(r) == 1 and r[0] == 0):
-                shift = (len(r) - 1) - deg_d
-                fac = r[-1] / lead_d
-                q[shift] = fac
-                for k in range(deg_d + 1):
-                    r[shift + k] -= fac * d[k]
-                r = trim(r)
-            return trim(q), r
-        def p_gcd(u: Sequence[Fraction], v: Sequence[Fraction]) -> list[Fraction]:
-            a_p, b_p = trim(list(u)), trim(list(v))
-            while not (len(b_p) == 1 and b_p[0] == 0):
-                _, rem = p_divmod(a_p, b_p)
-                a_p, b_p = b_p, rem
-            lead = a_p[-1]
-            return [c / lead for c in a_p] if lead != 0 else a_p
-
-        P = trim([_Q(v) for v in poly])
-        a_q, b_q = _Q(a), _Q(b)
+        """Exact root counts with endpoint participation and repeated-root resultant."""
+        P = _poly_trim_Q(poly)
         if len(P) <= 1:
             raise ValueError("Polynomial must have degree >= 1")
-        if a_q >= b_q:
-            raise ValueError("Interval requires a < b")
-        dP = p_deriv(P)
-        res_pp = RefinementHolonomy.polynomial_resultant_Q(P, dP)
-        g = p_gcd(P, dP)
-        has_mult = (len(g) - 1) > 0
-        P_sf, _ = p_divmod(P, g)
-        # Factor out exact boundary roots at a or b if present so remainder chain runs cleanly
-        root_at_a = p_eval(P_sf, a_q) == 0
-        root_at_b = p_eval(P_sf, b_q) == 0
-        P_int = list(P_sf)
-        if root_at_a:
-            P_int, _ = p_divmod(P_int, [-a_q, Fraction(1)])
-        if root_at_b:
-            P_int, _ = p_divmod(P_int, [-b_q, Fraction(1)])
-        if len(P_int) <= 1:
-            open_cnt = 0
-        else:
-            chain: list[list[Fraction]] = [P_int, p_deriv(P_int)]
-            while len(chain[-1]) > 1:
-                _, rem = p_divmod(chain[-2], chain[-1])
-                if len(rem) == 1 and rem[0] == 0:
-                    break
-                chain.append([-c for c in rem])
-            def sign_vars(x: Fraction) -> int:
-                vals = [p_eval(pl, x) for pl in chain]
-                nz = [1 if v > 0 else -1 for v in vals if v != 0]
-                return sum(1 for i in range(len(nz) - 1) if nz[i] != nz[i + 1])
-            open_cnt = sign_vars(a_q) - sign_vars(b_q)
-        return {
-            "degree": len(P) - 1,
-            "resultant_P_Pprime": res_pp,
-            "has_multiple_root": has_mult,
-            "resultant_zero_iff_multiple": (res_pp == 0) == has_mult,
-            "root_at_a": root_at_a,
-            "root_at_b": root_at_b,
-            "distinct_roots_open": open_cnt,
-            "distinct_roots_half_open": open_cnt + (1 if root_at_b else 0),
-        }
+        profile = _poly_sturm_profile_Q(P, a, b)
+        res_pp = RefinementHolonomy.polynomial_resultant_Q(P, _poly_deriv_Q(P))
+        return dict(profile, resultant_P_Pprime=res_pp,
+                    resultant_zero_iff_multiple=(res_pp == 0) == profile["has_multiple_root"])
 
     @staticmethod
     def lagrange_2d_lattice_reduce_Z(

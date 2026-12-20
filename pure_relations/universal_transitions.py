@@ -19,6 +19,12 @@ from ._primitives import (
     matmul_Q,
     nullspace_Q,
     rref_Q,
+    _poly_trim_Q as _poly_trim,
+    _poly_deriv_Q as _poly_deriv,
+    _poly_mul_Q as _poly_mul,
+    _poly_eval_Q as _poly_eval,
+    _poly_divmod_Q as _poly_divmod,
+    _poly_sturm_profile_Q,
 )
 
 
@@ -140,99 +146,10 @@ def _sym_inertia_Q(matrix: list[list[Fraction]]) -> tuple[int, int, int]:
     return neg, zero, pos
 
 
-def _poly_trim(p: list[Fraction]) -> list[Fraction]:
-    out = list(p)
-    while len(out) > 1 and out[-1] == 0:
-        out.pop()
-    return out
-
-
-def _poly_deriv(p: list[Fraction]) -> list[Fraction]:
-    if len(p) <= 1:
-        return [Fraction(0)]
-    return [p[i] * i for i in range(1, len(p))]
-
-
-def _poly_mul(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
-    res = [Fraction(0)] * (len(a) + len(b) - 1)
-    for i, u in enumerate(a):
-        if u == 0:
-            continue
-        for j, v in enumerate(b):
-            res[i + j] += u * v
-    return _poly_trim(res)
-
-
-def _poly_eval(p: list[Fraction], x: Fraction) -> Fraction:
-    acc = Fraction(0)
-    for c in reversed(p):
-        acc = acc * x + c
-    return acc
-
-
-def _poly_divmod(a: list[Fraction], b: list[Fraction]) -> tuple[list[Fraction], list[Fraction]]:
-    a = _poly_trim(a)
-    b = _poly_trim(b)
-    if len(b) == 1 and b[0] == 0:
-        raise ZeroDivisionError("Polynomial division by zero")
-    da, db = len(a) - 1, len(b) - 1
-    if da < db:
-        return [Fraction(0)], a
-    q = [Fraction(0)] * (da - db + 1)
-    rem = list(a)
-    for shift in range(da - db, -1, -1):
-        coeff = rem[shift + db] / b[db]
-        q[shift] = coeff
-        if coeff != 0:
-            for j in range(db + 1):
-                rem[shift + j] -= coeff * b[j]
-    return _poly_trim(q), _poly_trim(rem)
-
-
-def _poly_gcd(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
-    a = _poly_trim(a)
-    b = _poly_trim(b)
-    while not (len(b) == 1 and b[0] == 0):
-        _, r = _poly_divmod(a, b)
-        a, b = b, r
-    if a[-1] != 0:
-        a = [c / a[-1] for c in a]
-    return a
-
-
 def _sturm_real_root_count(P: list[Fraction], a: Fraction | None = None, b: Fraction | None = None) -> int:
-    """Exact distinct real root count of P in (-inf, +inf) or (a, b) over Q."""
-    P = _poly_trim(P)
-    if len(P) <= 1:
-        return 0
-    g = _poly_gcd(P, _poly_deriv(P))
-    sf, _ = _poly_divmod(P, g)
-    chain = [sf, _poly_deriv(sf)]
-    while len(chain[-1]) > 1:
-        _, r = _poly_divmod(chain[-2], chain[-1])
-        if len(r) == 1 and r[0] == 0:
-            break
-        chain.append([-c for c in r])
-
-    def _changes(vals: list[Fraction]) -> int:
-        nz = [1 if v > 0 else -1 for v in vals if v != 0]
-        return sum(1 for k in range(len(nz) - 1) if nz[k] * nz[k + 1] < 0)
-
-    def _sgn_inf(poly: list[Fraction], pos_inf: bool) -> Fraction:
-        c = poly[-1]
-        if not pos_inf and (len(poly) - 1) % 2 == 1:
-            return -c
-        return c
-
-    if a is None and b is None:
-        v_lo = _changes([_sgn_inf(p, False) for p in chain])
-        v_hi = _changes([_sgn_inf(p, True) for p in chain])
-    elif a is not None and b is not None:
-        v_lo = _changes([_poly_eval(p, a) for p in chain])
-        v_hi = _changes([_poly_eval(p, b) for p in chain])
-    else:
-        raise ValueError("Provide both bounds (a, b) or neither")
-    return v_lo - v_hi
+    """Distinct roots on the actual open interval, or on the whole real line."""
+    result = _poly_sturm_profile_Q(P, a, b)
+    return result["distinct_roots_real" if a is None else "distinct_roots_open"]
 
 
 def _laguerre_Lm(P: list[Fraction], m: int) -> list[Fraction]:

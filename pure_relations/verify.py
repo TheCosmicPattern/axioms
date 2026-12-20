@@ -8,6 +8,7 @@ import math
 
 from pathlib import Path
 from ._primitives import *  # noqa: F401, F403
+from ._primitives import _poly_sturm_profile_Q
 from ._primitives import _VoidType, _exact_int, _is_one_sided, _is_non_equating, _popcount, _Q, _typed_key, _part_meet, _part_join, _round_div_Z, _matmul_Z, _sparse_solve_multi_Q, _solve_Q_linear, _poly_trim_Q, _poly_add_Q, _poly_mul_Q, _poly_compose_Q, _solve_Q_opt, _mat_T_exact, _mat_vec_Q_exact, _dot_Q_exact, _project_colspace_Q, _mobius_int, _euler_phi_int, _carmichael_lambda_int, _nearest_int_Q
 from .kernel import *  # noqa: F401, F403
 from .dynamics_and_holonomy import *  # noqa: F401, F403
@@ -1345,6 +1346,35 @@ def run_verification() -> bool:
     st_sep = RefinementHolonomy.sturm_root_count_Q([-15, 23, -9, 1], 0, 6)
     st_mid = RefinementHolonomy.sturm_root_count_Q([-15, 23, -9, 1], 2, 4)
     st_dbl = RefinementHolonomy.sturm_root_count_Q([-20, 24, -9, 1], 0, 6)
+    sturm_endpoints_ok = True
+    root_pool = (Fraction(-2), Fraction(0), Fraction(1, 2), Fraction(3))
+    endpoints = (Fraction(-3), *root_pool, Fraction(4))
+    # Construct polynomials independently from known roots (including repeated
+    # roots and a factor with no real roots), then check each interval reading.
+    for mults in itertools.product((0, 1, 2), repeat=len(root_pool)):
+        p = [Fraction(1), Fraction(0), Fraction(1)]
+        roots = {r for r, mult in zip(root_pool, mults) if mult}
+        for r, mult in zip(root_pool, mults):
+            for _ in range(mult):
+                p = _poly_mul_Q(p, [-r, Fraction(1)])
+        public = RefinementHolonomy.sturm_root_count_Q(p, endpoints[0], endpoints[-1])
+        sturm_endpoints_ok &= (_poly_sturm_profile_Q(p)["distinct_roots_real"] == len(roots)
+                               and public["distinct_roots_open"] == len(roots)
+                               and public["resultant_zero_iff_multiple"])
+        for a, b in itertools.combinations(endpoints, 2):
+            rr = _poly_sturm_profile_Q(p, a, b)
+            sturm_endpoints_ok &= (
+                rr["root_at_a"] == (a in roots) and rr["root_at_b"] == (b in roots)
+                and rr["distinct_roots_open"] == sum(a < r < b for r in roots)
+                and rr["distinct_roots_half_open"] == sum(a < r <= b for r in roots)
+                and rr["distinct_roots_closed"] == sum(a <= r <= b for r in roots)
+                and rr["distinct_roots_left_closed"] == sum(a <= r < b for r in roots)
+                and rr["has_multiple_root"] == any(mult > 1 for mult in mults))
+    zero_polynomial_refused = False
+    try:
+        _poly_sturm_profile_Q([0])
+    except ValueError:
+        zero_polynomial_refused = True
     lr_ok = RefinementHolonomy.lagrange_2d_lattice_reduce_Z((17, 12), (24, 17))
     lr_bad = False
     try:
@@ -1359,9 +1389,11 @@ def run_verification() -> bool:
         and st_sep["resultant_P_Pprime"] == -256 and st_sep["distinct_roots_open"] == 3 and (not st_sep["has_multiple_root"])
         and st_mid["distinct_roots_open"] == 1
         and st_dbl["resultant_P_Pprime"] == 0 and st_dbl["has_multiple_root"] and st_dbl["distinct_roots_open"] == 2
+        and sturm_endpoints_ok and zero_polynomial_refused
+        and _poly_sturm_profile_Q([2])["distinct_roots_real"] == 0
         and lr_ok["lagrange_reduced"] and lr_ok["unimodular_ok"] and lr_ok["det_preserved"]
         and lr_ok["norm_sq_u1"] == 1 and lr_bad,
-        "Exact LP strong duality/Farkas/unbounded; Sturm roots & Res=-256 vs 0; 2D unimodular lattice reduction",
+        "Exact LP; distinct and repeated roots, endpoint participation and zero polynomial; unimodular lattice reduction",
     )
 
     # H12: Face XII ArtifactStripper Full Discovery Loop (Redisplay Dedup, Chart Artifact, Next-Coord Emission & Coloops)
