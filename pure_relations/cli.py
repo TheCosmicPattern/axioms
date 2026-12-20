@@ -115,7 +115,7 @@ def _cli_parse_vec_Q(spec: str, expected_len: int) -> list[Fraction]:
             arr = json.loads(s, parse_float=Fraction)
         except json.JSONDecodeError:
             inner = s[1:-1].strip()
-            vec = [_cli_parse_scalar_Q(tok) for tok in inner.split(",") if tok.strip() != ""]
+            vec = [_cli_parse_scalar_Q(tok) for tok in inner.split(",")]
         else:
             if not isinstance(arr, list):
                 raise ValueError("Vector JSON must be a list")
@@ -123,7 +123,7 @@ def _cli_parse_vec_Q(spec: str, expected_len: int) -> list[Fraction]:
     elif s.startswith("["):
         raise ValueError("Malformed bracketed vector")
     else:
-        vec = [_cli_parse_scalar_Q(tok) for tok in s.split(",") if tok.strip() != ""]
+        vec = [_cli_parse_scalar_Q(tok) for tok in s.split(",")]
     if len(vec) != expected_len:
         raise ValueError(f"Expected vector of length {expected_len}, got {len(vec)}")
     return vec

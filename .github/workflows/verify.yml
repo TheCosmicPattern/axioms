@@ -27,9 +27,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install pure-relations without external dependencies and smoke-test CLI
         run: |
-          python3 -m pip install --no-deps -e .
+          python3 -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
           pure-relations --explain-misunderstandings whole > /dev/null
           pure-relations --audit-misunderstandings default > /dev/null
+          python3 - <<'PY'
+          import json
+          import subprocess
+          audit = ["pure-relations", "--audit-symplectic", "[[1,0],[0,1]]", "--dt", "1/4", "--steps", "0"]
+          good = subprocess.check_output(audit + ["--q0", "[1/2,0]"], text=True)
+          assert json.loads(good)["initial_state"] == ["1/2", 0, 0, 0]
+          for option in ("--p0", "--q0"):
+              for malformed in ("1,,2", "[1,,2]", ",1,2", "[1,2,]"):
+                  result = subprocess.run(audit + [option, malformed], capture_output=True, text=True)
+                  assert result.returncode == 2 and "Empty scalar string" in result.stderr, result
+          PY
       - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
         run: |
           python3 -B -W error -m pure_relations --verify
