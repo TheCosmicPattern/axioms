@@ -13,9 +13,16 @@
 - **Axiom X.1 (Projective-Limit Denominator Retention):** Normalized finite-aperture ratios
   $$T_{0, 2m} = \frac{\partial_x G_{0, 2m} + M_{0, 2m}}{J_{0, 2m}}$$
   retain raw denominator current $J_{0, 2m}$ explicitly as pair $(T_{0, 2m},\; J_{0, 2m})$: constant finite ratio $T_{0, 2m} = 1$ with $J_{0, 2m} > 0$ never certifies nonzero limit flux when $\lim_{m \to \infty} J_{0, 2m} = 0$.
-- **Axiom X.2 (Minimal $K_5 \hookrightarrow K_6$ Packing Alignment & Nonsymmetrically Open Continuation):** At the current six recurring roles, the `15` Core Axiom Faces align to the edges of $K_6$ (`4` triangles / `8` links per face, partitioning around any role into `5` incident + `10` opposite contacts) as a **minimal packing alignment** without a privileged parent — never as a closed container. Wherever surviving residual alias fibers or new real-world modularities appear, the relational terrain stays nonsymmetrically open past any finite count (`15+`).
+- **Axiom X.2 (Minimal $K_5 \hookrightarrow K_6$ Packing Alignment & Nonsymmetrically Open Continuation):** At the current six recurring roles, the `15` Core Axiom Faces align to the edges of $K_6$ (four circuits of the role graph and eight adjacent faces per face; around any role, five incident and ten nonincident contacts) as a **minimal packing alignment** without a privileged parent — never as a closed container. Wherever surviving residual alias fibers or new real-world modularities appear, the relational terrain stays nonsymmetrically open past any finite count (`15+`).
 - **Axiom X.3 (Rational Transition Chain & Current Carrier):** Every finite-state rational stochastic transition matrix $P$ ($\sum_j P_{ij} = 1, P_{ij} \ge 0$) splits states into transient sub-block $Q_{\mathrm{tr}}$ and recurrent classes, retaining stationary distribution $\pi P = \pi$ and exact directed pairwise probability current $J_{ij} = \pi_i P_{ij} - \pi_j P_{ji}$.
 - **Axiom X.4 (Exact Skew-Form Preservation):** On $\mathbb{Q}^{2d}$ equipped with canonical symplectic form $\Omega = \bigl(\begin{smallmatrix} 0 & I_d \\ -I_d & 0 \end{smallmatrix}\bigr)$ ($\Omega^T = -\Omega, \Omega^2 = -I_{2d}$), linear step $M$ is area-preserving iff $M^T \Omega M = \Omega$.
+
+
+### Which collections actually share a role?
+
+In a finite simple graph, consider a collection of distinct edges all of whose pairs are incident. If no vertex belongs to the whole collection, any two of its edges can be written $\{a,b\},\{a,c\}$. Some edge must omit $a$; to meet both it must be $\{b,c\}$. Every edge meeting these three is one of those three. Thus the collection is exactly a three-vertex circuit. Every collection of four or more pairwise incident edges instead shares a vertex.
+
+In $K_n$ this gives $\binom n3$ circuit triples and $n\binom{n-1}{3}$ common-vertex triples. For $k\ge4$ there are exactly $n\binom{n-1}{k}$ pairwise-incident $k$-face collections. In $K_6$ the 80 triples of mutually adjacent faces comprise 20 circuits and 60 common-role triples; all 30 four-face and all 6 five-face cliques share a role. Each individual edge sits in four circuits and twelve common-role triples. Hence the three-role circuits alone do not enumerate even all three-face contacts, and pairwise incidence alone does not discern shared participation. The calculation concerns the declared role graph; actual proof dependencies, simultaneous realizability and commutation of assigned maps require their own relation.
 
 ---
 

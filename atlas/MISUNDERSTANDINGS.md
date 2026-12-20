@@ -23,24 +23,12 @@ Real mathematical and physical connections are **nonsymmetrically open**: they b
 | **`V4`** | **Residual Closure, Duality & Obstructions** | Typed defect products $I - LQ^{[k]}$ (`TYPED_DEFECT`), exclusion pressure, terminal horizons, anti-diagonal/category guards | Faces `IV, VIII, IX, X, XV` |
 | **`V5`** | **Global Completion, Holonomy & Functors** | Integral torsion, unimodular SNF, $H^2$ / Sturm / LLL discovery, certified intervals, naturality | Faces `XI, XII, XIII, XIV, XV` |
 
-```text
-          V0 (Situated Occurrences)
-         / |  \       \         \
-       I/  |II \III    \IV       \XI
-       /   |    \       \         \
-      V1--V2----V3------V4--------V5
-      \   \     |       /         /
-     V,VI,VII,VIII,IX,X,XII,XIII,XIV,XV
-     (15 symmetric K_6 edges = 20 commuting triangles = 60 reciprocal bridges)
+The `15` distinct contacts of the role graph have `60` undirected adjacencies. The [incidence law](../axioms/terminal_return_and_continuation.md#which-collections-actually-share-a-role) distinguishes the `20` three-role circuits from the `60` three-face collections sharing one role. These are different arrangements of three contacts, even though in both every pair touches. A drawn triangle or a common role does not by itself establish that the three mathematical maps commute.
 
-Repository Architecture Overview:
-  Root Boundary      -> README.md, INDEX.md, CENSUS_MANIFEST.tsv, LICENSE, NOTICE
-  Theory & Reference -> axioms/ (15 Faces), terminology/ (165 types, 200 bridges), relations/ (23 Compendia), atlas/
-  Executable Library -> pure_relations/ (18 stdlib files, 68 classes, 48 CLI modes, 0 floats)
-  Checks & Suites    -> 449 unit checks, 32 adversarial probes, 9 release gates, M01..M16 diagnostics
-```
 
-### 2. Four Concrete Commuting-Triangle Walkthroughs (`3` Faces Closing Each Other)
+<a id="2-four-concrete-commuting-triangle-walkthroughs-3-faces-closing-each-other"></a>
+
+### 2. Four concrete three-role investigations
 
 1. **`(V0, V1, V2)` — Relational Whole (`Face I`) $\leftrightarrow$ Source Substantiation (`Face V`) $\leftrightarrow$ Discrete Incidence (`Face II`):** Relational partition refinement (`V0 -> V1`) determines when a table of sensors fixes a target; source-emitted addressing (`V1 -> V2`) derives parity bits without threshold tuning; `[7,4,3]` / `[8,4,4]` packing (`V0 -> V2`) turns every single-seat check back into an exact quotient–section–residual view.
 2. **`(V0, V1, V3)` — Relational Whole (`Face I`) $\leftrightarrow$ Sectioned Folds (`Face VI`) $\leftrightarrow$ Partial-Offset Continuum (`Face III`):** Finite differences $D_F(u; \delta)$ (`V0 -> V3`) keep nonlinear cross-terms intact; sectioned quotients `(winding, remainder, carry)` (`V1 -> V3`) make modular integers lossless so fixed-width wrap anomalies disappear (`V0 -> V1`).

@@ -56,7 +56,7 @@ python3 -B -m pure_relations --audit-misunderstandings default   # exact Z/Q JSO
 
 ## 3. Five Boundary Laws & Six Core Misunderstandings (`M01–M06`)
 
-Every law here opens with its concrete **Scene & Situation** and supplies **two executable witnesses**: why the invariant holds (`Reason:`) and the smallest perturbation that breaks it (`Failing Twin:`). Five boundary laws govern all cross-representation seams:
+Every law here opens with its concrete **Scene & Situation** and supplies **two executable witnesses**: why the invariant holds (`Reason:`) and the smallest perturbation that breaks it (`Failing Twin:`). Five recurring distinctions in the implemented examples:
 
 1. **Presence & Structured Absence:** Zero (`0`), missing/empty (`()`), out-of-domain absence (`VOID`), one-sided resolution bounds (`AtLeast` / `AtMost`), and unattained possibilities carry distinct algebraic structure (distinct typed states, even where Python equality identifies `False` with `0`).
 2. **Local Agreement vs. Global Consistency:** Every $2\times 2$ minor, pairwise join filter, or closed-cycle curl check can look clean while the full multi-way tensor turns negative or the global join is empty.
@@ -66,20 +66,13 @@ Every law here opens with its concrete **Scene & Situation** and supplies **two 
 
 See **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** for all `16` diagnostics (`M01–M16`), backed live by `MisunderstandingDiagnosticEngine`:
 
-| ID | Common Assumption | Verified Counterexample (Zero Floats) |
-| :--- | :--- | :--- |
-| **`M01`** | One numeral base (`2`, `10`, $\mathbb{Z}$, $\mathbb{R}$) sits at the root | Binary popcount collapses `128` odd numbers into `8` buckets while pure downward inversion order is `1-to-1` |
-| **`M02`** | Remainders, carries, and exclusions can be safely discarded | Retaining wrap carry resolves `-(-128) = +128` losslessly; excluded states satisfy conservation $U + E_{\mathrm{ex}} = M$ |
-| **`M03`** | Pairwise and local checks guarantee joint consistency | Every `2`-way Schur minor is `+9/25 > 0` while `3`-way joint Schur hits `-7/25 < 0`; singular boundary Hankel gives $\det H_2 = -9$ |
-| **`M04`** | Shared equality (`0`/`False`), equal sizes, or real slices equal intrinsic truth | Typed `False`, `0`, and `VOID` remain distinct; relabeling shifts coordinate span `1 -> 50` with zero intrinsic change; $K_4$ loop holonomy needs complex $\mathbb{Q}[i]$ edges |
-| **`M05`** | Non-commutativity breaks inner-product positivity, and symmetries center at midpoints | Pauli $XZ = -ZX$ blocks group splitting yet yields Gram matrix $I_4 \succ 0$; affine duals balance at `{0, q}`, not `q/2` |
-| **`M06`** | Truncated partial sums and finite ratios settle infinite limits | Partial sum `101/100` with tail `1/10` straddles `1` (`AMBIGUOUS`); family $x^k(x^2 + 1)$ evades arbitrary Laguerre depth while `H_2` catches every `k` |
+The guide contains the individual witnesses and how to run them; for example, the finite-sum enclosure crosses its threshold even when the reported sum exceeds it. Its counterexamples also distinguish the arithmetic, physical and representational conditions that make each conclusion valid.
 
 ---
 
 ## 4. Minimal $K_6$ Architecture & Directory Map
 
-No single axiom file acts as a fixed root. Across the six structural roles (**`V0`** Situated Occurrences $K$, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), pairwise contacts trace $K_6$: `15` Core Axiom Faces (`4` triangles / `8` cross-links per face), forming a minimal contact packing that remains **nonsymmetrically open** past `15` whenever new directional couplings or wider scopes enter (`UniversalTransitionBridgeEngine`).
+No single axiom file acts as a fixed root. Across the six structural roles (**`V0`** Situated Occurrences $K$, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), pairwise contacts trace $K_6$: `15` Core Axiom Faces (each occurs in four triangles of the role graph and has eight adjacent faces), forming the current contact packing, not a prerequisite for other scenes. The [three-face and higher-arity incidence law](axioms/terminal_return_and_continuation.md#which-collections-actually-share-a-role) distinguishes 20 circular arrangements from 60 common-role triples; neither count proves compatibility of the mathematics assigned to the faces.
 
 | Directory | Contents | Verified Scale | Hub Entry |
 | :--- | :--- | :--- | :--- |
