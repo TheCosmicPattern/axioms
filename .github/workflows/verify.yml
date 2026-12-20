@@ -44,6 +44,19 @@ jobs:
               for malformed in ("1,,2", "[1,,2]", ",1,2", "[1,2,]"):
                   result = subprocess.run(audit + [option, malformed], capture_output=True, text=True)
                   assert result.returncode == 2 and "Empty scalar string" in result.stderr, result
+          from pathlib import Path
+          path = Path("table.csv")
+          command = ["pure-relations", "--audit-table", str(path), "--target", "out"]
+          for table in ("out,__extra__\n0,²\n1,2\n", "__extra__,out\n²,0\n2,1\n"):
+              path.write_text(table, encoding="utf-8")
+              report = json.loads(subprocess.check_output(command, text=True))
+              assert report["rows_audited"] == 2 and report["defect_pair_count"] == 0
+              assert report["target_determined_by_all_columns"]
+              assert report["minimal_determining_bases"] == [["__extra__"]]
+          for row, reason in [("2,1,0", "extra columns"), ("2", "fewer columns")]:
+              path.write_text("__extra__,out\n" + row + "\n", encoding="utf-8")
+              refused = subprocess.run(command, capture_output=True, text=True)
+              assert refused.returncode == 2 and reason in refused.stderr
           PY
       - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
         run: |

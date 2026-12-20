@@ -93,16 +93,16 @@ def _cli_parse_cell(raw: str) -> Any:
         return VOID
     if s[0] in "+-":
         body = s[1:]
-        if body.isdigit():
+        if body.isdecimal():
             return int(s)
-    elif s.isdigit():
+    elif s.isdecimal():
         return int(s)
     if "/" in s:
         parts = s.split("/")
         if len(parts) == 2:
             num_s, den_s = parts[0].strip(), parts[1].strip()
-            num_ok = (num_s[1:].isdigit() if num_s[:1] in "+-" else num_s.isdigit()) and bool(num_s)
-            den_ok = den_s.isdigit() and int(den_s) > 0
+            num_ok = (num_s[1:] if num_s.startswith(("+", "-")) else num_s).isdecimal()
+            den_ok = den_s.isdecimal() and int(den_s) > 0
             if num_ok and den_ok:
                 return Fraction(int(num_s), int(den_s))
     return s
@@ -260,7 +260,7 @@ def _cli_audit_table(
 
     rows: list[dict[str, Any]] = []
     with open(path, "r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh, delimiter=delim, restkey="__extra__", restval=None)
+        reader = csv.DictReader(fh, delimiter=delim)
         if not reader.fieldnames:
             raise ValueError("Table file has no header row")
         fieldnames = list(reader.fieldnames)
@@ -275,7 +275,7 @@ def _cli_audit_table(
         for idx, raw_row in enumerate(reader):
             if max_rows is not None and idx >= max_rows:
                 break
-            if "__extra__" in raw_row:
+            if None in raw_row:
                 raise ValueError(f"Row {idx + 2} has extra columns beyond the {len(fieldnames)} headers")
             if any(raw_row[col] is None for col in fieldnames):
                 raise ValueError(f"Row {idx + 2} has fewer columns than the {len(fieldnames)} headers")
@@ -298,7 +298,13 @@ def _cli_audit_table(
     defect_n = whole.defect_size(known_roles, target)
 
     # Exact O(n)-per-subset minimal determining basis discovery over canonical non-target columns
-    cand_cols = [r for r in dedup["canonical_roles"] if r != target]
+    # Choose one observed input per class. A class represented by the target
+    # can still contain a distinct input column with the same partition.
+    cand_cols = []
+    for members in dedup["redisplay_classes"].values():
+        inputs = [col for col in members if col != target]
+        if inputs:
+            cand_cols.append(inputs[0])
     empty_determines = whole.defect_size([], target) == 0
     all_cands_determine = empty_determines or (bool(cand_cols) and whole.defect_size(cand_cols, target) == 0)
     minimal_bases: list[tuple[str, ...]] = []
@@ -368,6 +374,7 @@ def _cli_audit_table(
         "defect_pair_count": defect_n,
         "obstruction_witness": avail.get("obstruction_pair"),
         "target_determined_by_all_columns": all_cands_determine,
+        "basis_candidate_columns": cand_cols,
         "minimal_determining_bases": [list(b) for b in minimal_bases],
         "minimal_bases_exhaustive": minimal_bases_exhaustive,
         "minimal_basis_count_bound": (
