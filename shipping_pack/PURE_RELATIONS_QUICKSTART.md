@@ -1,48 +1,53 @@
-# `pure-relations` Quickstart — 5 Exact Audits in Zero-Dependency Python
+# Getting started with `pure-relations`
 
-> **What `pure-relations` Is:** A zero-dependency Python (`3.9+`) exact-arithmetic (`int` / `Fraction`) audit library (`~7 ms` lazy cold import) that **rejects runtime `float` values (`TypeError`)** and pairs every check with an explicit failing counterexample.
->
-> Install locally via `pip install .` (zero external dependencies) or run directly with `python3 -B -m pure_relations`. Instead of reading all `68` exported classes on day one, start with these **five practical utilities** (all `-O`-safe).
+What conclusion do the inputs warrant? The examples below show how that answer changes with an error bound, an integer constraint, a weighting rule or an additional record. Each example runs independently.
+
+From the repository root, run `python3 -m pip install --no-deps .` in a Python 3.9+ virtual environment. With that environment active, the imports and the `pure-relations` command also work outside the checkout. The package uses the standard library. Supply exact quantities as integers or `Fraction` objects. The exact input checks reject Python floats.
 
 ---
 
-## 1. Certified Rational Intervals (Catch Truncation & Floating-Point Lies)
-- **Scene & situation:** An iterative series yields a running partial sum `101/100` above threshold `1`, while the remaining uncomputed tail can still swing by up to `+- 1/10` (`bad`) vs. `+- 1/200` (`good`).
-- Never mistake a crossing partial sum for a proved inequality without comparing the margin against the tail bound:
+## Is the sum above the threshold?
+
+The partial sum is 101/100 and the threshold is 1. With a tail of magnitude at most 1/10, the final sum could fall on either side. Tighten the bound to 1/200 and even the smallest possible sum is 201/200.
 ```python
 from fractions import Fraction
 from pure_relations import CertifiedCompletionEngine
 
 bad  = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(101, 100), Fraction(1, 10), Fraction(1))
 good = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(101, 100), Fraction(1, 200), Fraction(1))
-# bad["separation_status"] == "AMBIGUOUS", bad["truncation_misleads"] == True
-# good["separation_status"] == "POSITIVE", good["certified_strict"] == True
+if (bad["separation_status"], good["separation_status"]) != ("AMBIGUOUS", "POSITIVE"):
+    raise ValueError("The two tail bounds should give different conclusions")
 ```
 
-## 2. Exact Integral Smith Normal Form (`U * A * V == D`, Catching Torsion Invisible Over $\mathbb{Q}$)
-- **Scene & situation:** An engineer solves an integer constraint lattice $A x = y$ (for instance a 2-channel gear-ratio or crystal sublattice with coupling matrix `[[2, 0], [0, 6]]`) where rational Gaussian elimination sees an invertible matrix and hides indivisible remainders.
-- Over $\mathbb{Z}$, diagonal invariant factors $d_i > 1$ expose the exact finite torsion subgroup $\mathbb{Z}/2\mathbb{Z} \oplus \mathbb{Z}/6\mathbb{Z}$ before coordinates divide away integers:
+## Can integer inputs produce the requested output?
+
+The diagonal matrix below is invertible over the rationals. With integer inputs it reaches exactly the outputs whose first coordinate is even and whose second is divisible by six. For example, it reaches (2, 6) and misses (2, 5). The Smith normal form records both divisibility conditions. The quotient is $\mathbb{Z}/2\mathbb{Z}\oplus\mathbb{Z}/6\mathbb{Z}$.
 ```python
 from pure_relations import smith_normal_form_Z
 
 res = smith_normal_form_Z([[2, 0], [0, 6]])
-# res["invariant_factors"] == (2, 6), U * A * V == D with |det(U)| == |det(V)| == 1
+if res["invariant_factors"] != (2, 6) or not (res["uav_equals_d"] and res["unimodular_ok"]):
+    raise ValueError("Expected integer changes of basis with invariant factors 2 and 6")
 ```
 
-## 3. Exact Rational Causal `do`-Calculus & Markov Data-Processing Audit
-- **Scene & situation:** A clinical or observational contingency dataset tracks a confounder $Z$, an intervention/treatment $X$, and an outcome $Y$, where passive filtering $P(Y \mid X)$ mixes the confounder weights with treatment effect.
-- Separate passive conditioning from surgical intervention $P(Y \mid \mathrm{do}(X))$ and verify Markov data-processing monotonicity with zero float rounding:
+## Which population weights enter the comparison?
+
+Each key in the count table is $(Z,X,Y)$. Within the rows with $X=1$, seven of twenty have $Y=1$. Under the model in which $Z$ suffices for adjustment and both treatment levels occur in each stratum, average the two stratum-specific rates using the original population weights. The resulting rate is 1/2. The table supplies the counts; the adjustment assumption is what permits the intervention interpretation.
 ```python
 from pure_relations import InformationAndCausationEngine
+from fractions import Fraction
 
 simpson = {(0,0,1):8, (0,0,0):8, (0,1,1):3, (0,1,0):1, (1,0,1):0, (1,0,0):4, (1,1,1):4, (1,1,0):12}
 out = InformationAndCausationEngine.structural_causal_do_intervention(simpson, intervene_x=1, target_y=1)
-# Passive P(Y=1|X=1) == Fraction(7, 20) vs. Surgical P(Y=1|do(X=1)) == Fraction(1, 2) (confounding_gap = 3/20)
+if (out["obs_P_y_given_x"], out["do_P_y_given_do_x"], out["confounding_gap"]) != (
+    Fraction(7, 20), Fraction(1, 2), Fraction(3, 20)
+):
+    raise ValueError("The observed and adjusted rates should differ by 3/20")
 ```
 
-## 4. Exact Functional-Dependency, Alias-Fiber & Scope-Enlargement Audit (`Whole`)
-- **Scene & situation:** A validation rule checks whether a summary column `sum` determines coordinate `x` on an initial two-row dataset (`w_small`), and then a third record arrives outside that narrow sample (`w_large`) with the same `sum = 0` (`(-2, 2)` vs. `(-1, 1)`).
-- Surface colliding alias pairs directly and audit `K -> K'` scope enlargement before deploying a local lookup rule into production:
+## Does a lookup still work when another record arrives?
+
+In the first table each sum names one value of `x`. The larger table contains two records with sum zero, one with `x = -2` and one with `x = -1`. Looking up `x` by the sum alone is now ambiguous. Retaining `y` resolves the collision on these records.
 ```python
 from pure_relations import Whole
 
@@ -56,11 +61,15 @@ w_large = Whole.from_dicts([
     {"x":  1, "y": 1, "sum": 2},
 ])
 guard = w_small.scope_enlargement(w_large, ["sum"], "x")
-# guard["enlargement_breaks_determination"] == True  (defect 0 -> 2; overflow alias at row 1)
-# w_large.defect_size(["sum", "y"], "x") == 0  (restored across enlarged scope K')
+if (guard["defect_small"], guard["defect_enlarged"], guard["overflow_alias_occurrences"]) != (0, 2, (1,)):
+    raise ValueError("The added zero-sum record should break the original lookup")
+if w_large.defect_size(["sum", "y"], "x") != 0:
+    raise ValueError("The sum and y together should identify x on these records")
 ```
 
-## 5. Run the Built-In 16-Misunderstanding Diagnostic Suite (`M01–M16`)
+## Run the diagnostic cases
+
+The built-in suite exercises sixteen documented inference errors. Use the module command from the checkout or the console command from the installed environment.
 ```bash
 python3 -B -O -m pure_relations --audit-misunderstandings default
 # Or after `pip install .`:
@@ -69,10 +78,6 @@ pure-relations --audit-misunderstandings default
 
 ---
 
-## Connecting to the Wider `TheCosmicPattern` Ecosystem
+The [sixteen counterexamples](F1_16_LIES.md) explain the diagnostic cases. For a proof or an open question, use the [axioms](../axioms/), [theorem atlas](../atlas/THEOREM_ATLAS.md) or [open questions](../atlas/OPEN_FRONTIERS.md).
 
-`pure_relations` stays **100% standalone** (Python standard library only, verified in isolated temporary directories). This repository serves as the shared verification and foundational core alongside sibling `TheCosmicPattern` releases:
-
-- **Domain Demonstrators & Benchmarks (`TheCosmicPattern/dossiers`):** Standalone zero-import Python demonstrators (`demonstrators/`) and quantitative benchmarks covering stabilizer codes, symplectic integrators, `bfloat16` lossless compression, sensor tomography, and relational schema repair.
-- **Hardware, Coding & Physical Realizations:** Finite-field, `bfloat16` winding, discrete Green's kernels, and carry invariants formalized in [`../relations/silicon_bit_routing_and_carriers.md`](../relations/silicon_bit_routing_and_carriers.md) §5 connect exact algebra directly to integer/bitwise hardware paths without floating-point rounding.
-- **Deep Theory & Counterexamples (This Repository):** Explore the `16` standalone counterexamples in [`F1_16_LIES.md`](F1_16_LIES.md), the `15` Core Axiom Faces ([`../axioms/`](../axioms/)), [`../atlas/THEOREM_ATLAS.md`](../atlas/THEOREM_ATLAS.md), and [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) alongside the `kernels` sibling repository (`TheCosmicPattern/kernels`) for C99 and Python exact-arithmetic weight kernels.
+For applications in which the bit representation matters, [the hardware discussion](../relations/silicon_bit_routing_and_carriers.md) covers finite fields, carries, discrete Green’s kernels and bfloat16. [Kernels](https://github.com/TheCosmicPattern/kernels) supplies runnable C99 and Python implementations. [Dossiers](https://github.com/TheCosmicPattern/dossiers/tree/main/demonstrators) maintains independent examples in numerical integration, compression, codes, tomography and schema repair.
