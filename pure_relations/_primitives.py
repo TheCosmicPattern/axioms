@@ -664,6 +664,33 @@ def _poly_sturm_profile_Q(poly: Sequence[int | Fraction], a=None, b=None) -> dic
                 distinct_roots_left_closed=half+int(ra)-int(rb))
 
 
+def _poly_multiplicity_profile_Q(poly: Sequence[int | Fraction], a=None, b=None, *, first=None) -> dict[str, tuple[int, ...]]:
+    """Counts of roots of each actual multiplicity, indexed by multiplicity minus one."""
+    P = _poly_trim_Q(poly)
+    report = _poly_sturm_profile_Q(P, a, b) if first is None else first
+    readings = ({"real": "distinct_roots_real"} if a is None else
+                {"open": "distinct_roots_open", "half_open": "distinct_roots_half_open",
+                 "closed": "distinct_roots_closed", "left_closed": "distinct_roots_left_closed",
+                 "a": "root_at_a", "b": "root_at_b"})
+    layers = {name: [int(report[key])] for name, key in readings.items()}
+    while len(P) > 1:
+        P = _poly_gcd_Q(P, _poly_deriv_Q(P))
+        if len(P) <= 1:
+            break
+        report = _poly_sturm_profile_Q(P, a, b)
+        for name, key in readings.items():
+            layers[name].append(int(report[key]))
+    result = {}
+    for name, counts in layers.items():
+        # Each gcd removes one from every algebraic multiplicity, so
+        # differences of successive counts give the individual orders.
+        exact = [x-y for x,y in zip(counts,counts[1:]+[0])]
+        while exact and exact[-1] == 0:
+            exact.pop()
+        result[name] = tuple(exact)
+    return result
+
+
 def _poly_compose_Q(f: Sequence[Fraction], g: Sequence[Fraction]) -> list[Fraction]:
     """Exact polynomial composition f(g(x)) over Q using Horner's scheme."""
     res = [Fraction(0)]

@@ -69,7 +69,7 @@
 
 1. **Classify Finite-Group 2-Cocycle Extensions:** Verify 2-cocycle closure across all $|Q|^3$ triples and reduce $D_{\mathrm{cob},\phi}$ via Smith reduction (`Face XI`) to return splitting $u$ or $[\omega] \neq 0$.
 2. **Solve Linear Programs Exactly Over $\mathbb{Q}$:** Run rational two-phase simplex to certify $(x^*, y^*)$ with $c^T x^* = b^T y^*$ or emit Farkas proof / unbounded ray.
-3. **Isolate Real Polynomial Roots & Collisions:** Audit $\operatorname{Res}(P, P')$ first and count distinct real roots via Sturm remainder chains $V(a) - V(b)$ with zero float approximations.
+3. **Isolate Real Polynomial Roots & Collisions:** Each successive gcd $P_{j+1}=\gcd(P_j,P_j')$ removes exactly one from every root multiplicity. If $n_j$ is the distinct-root count in the actual interval for $P_j$, then $n_{j-1}-n_j$ counts roots of multiplicity exactly $j$. Endpoint counts follow the same rule, and summing the odd entries counts the actual interior sign reversals. [Increasing elapsed time with instantaneous zero rate](https://github.com/TheCosmicPattern/dossiers/blob/7c05d8d2fcce8ea95199954b0be40f4d0db25f4d/RESIDUAL_TRANSPORT_AND_FIELD_OF_FIELDS_BRIDGE.md#which-rates-belong-to-the-interval) uses precisely this distinction. The resultant still detects whether any root (real or nonreal) is repeated; it cannot supply these multiplicities.
 4. **Strip Chart Artifacts & Synthesize Minimal Next Coordinates:** Deduplicate equivalences, prune $G_{\mathrm{deriv}}$ descendants, and construct $q_{\mathrm{next}}$ from any surviving alias fiber over $(W, S, t)$.
 5. **Audit Binary Observation Packets for Hidden Indispensable Coloops:** Compute kernel $K$ ($KT = 0$) and preserve zero-column coloops whose omission reduces rank.
 

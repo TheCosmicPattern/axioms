@@ -8,7 +8,7 @@ import math
 
 from pathlib import Path
 from ._primitives import *  # noqa: F401, F403
-from ._primitives import _poly_sturm_profile_Q
+from ._primitives import _poly_sturm_profile_Q, _poly_multiplicity_profile_Q
 from ._primitives import _VoidType, _exact_int, _is_one_sided, _is_non_equating, _popcount, _Q, _typed_key, _part_meet, _part_join, _round_div_Z, _matmul_Z, _sparse_solve_multi_Q, _solve_Q_linear, _poly_trim_Q, _poly_add_Q, _poly_mul_Q, _poly_compose_Q, _solve_Q_opt, _mat_T_exact, _mat_vec_Q_exact, _dot_Q_exact, _project_colspace_Q, _mobius_int, _euler_phi_int, _carmichael_lambda_int, _nearest_int_Q
 from .kernel import *  # noqa: F401, F403
 from .dynamics_and_holonomy import *  # noqa: F401, F403
@@ -1360,7 +1360,9 @@ def run_verification() -> bool:
         public = RefinementHolonomy.sturm_root_count_Q(p, endpoints[0], endpoints[-1])
         sturm_endpoints_ok &= (_poly_sturm_profile_Q(p)["distinct_roots_real"] == len(roots)
                                and public["distinct_roots_open"] == len(roots)
-                               and public["resultant_zero_iff_multiple"])
+                               and public["resultant_zero_iff_multiple"]
+                               and public["roots_by_multiplicity"]["open"]
+                               == tuple(sum(m == k for m in mults) for k in range(1, max(mults)+1)))
         for a, b in itertools.combinations(endpoints, 2):
             rr = _poly_sturm_profile_Q(p, a, b)
             sturm_endpoints_ok &= (
@@ -1370,6 +1372,19 @@ def run_verification() -> bool:
                 and rr["distinct_roots_closed"] == sum(a <= r <= b for r in roots)
                 and rr["distinct_roots_left_closed"] == sum(a <= r < b for r in roots)
                 and rr["has_multiple_root"] == any(mult > 1 for mult in mults))
+    # Distinct real roots are not sign reversals at even multiplicity.
+    # Include repeated roots at both endpoints and an unobserved complex factor.
+    p = [Fraction(1), Fraction(0), Fraction(1)]
+    for root, order in ((-1, 2), (0, 3), (1, 4), (2, 1)):
+        for _ in range(order):
+            p = _poly_mul_Q(p, [Fraction(-root), Fraction(1)])
+    hist = _poly_multiplicity_profile_Q(p, -1, 1)
+    sturm_endpoints_ok &= (hist["open"] == (0, 0, 1)
+                           and hist["closed"] == (0, 1, 1, 1)
+                           and hist["half_open"] == (0, 0, 1, 1)
+                           and hist["left_closed"] == (0, 1, 1)
+                           and hist["a"] == (0, 1) and hist["b"] == (0, 0, 0, 1)
+                           and _poly_multiplicity_profile_Q(p)["real"] == (1, 1, 1, 1))
     zero_polynomial_refused = False
     try:
         _poly_sturm_profile_Q([0])

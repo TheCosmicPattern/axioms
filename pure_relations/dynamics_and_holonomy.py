@@ -17,7 +17,7 @@ import sys
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from ._primitives import *  # noqa: F401, F403
-from ._primitives import _poly_deriv_Q, _poly_sturm_profile_Q
+from ._primitives import _poly_deriv_Q, _poly_sturm_profile_Q, _poly_multiplicity_profile_Q
 from ._primitives import _VoidType, _exact_int, _is_one_sided, _is_non_equating, _popcount, _Q, _typed_key, _part_meet, _part_join, _round_div_Z, _matmul_Z, _sparse_solve_multi_Q, _solve_Q_linear, _poly_trim_Q, _poly_add_Q, _poly_mul_Q, _poly_compose_Q, _solve_Q_opt, _mat_T_exact, _mat_vec_Q_exact, _dot_Q_exact, _project_colspace_Q, _mobius_int, _euler_phi_int, _carmichael_lambda_int, _nearest_int_Q
 
 
@@ -1497,7 +1497,8 @@ class RefinementHolonomy:
             raise ValueError("Polynomial must have degree >= 1")
         profile = _poly_sturm_profile_Q(P, a, b)
         res_pp = RefinementHolonomy.polynomial_resultant_Q(P, _poly_deriv_Q(P))
-        return dict(profile, resultant_P_Pprime=res_pp,
+        return dict(profile, roots_by_multiplicity=_poly_multiplicity_profile_Q(P, a, b, first=profile),
+                    resultant_P_Pprime=res_pp,
                     resultant_zero_iff_multiple=(res_pp == 0) == profile["has_multiple_root"])
 
     @staticmethod
