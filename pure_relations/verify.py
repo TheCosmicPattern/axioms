@@ -261,7 +261,19 @@ def run_verification() -> bool:
     w_tow = Whole.from_epimorphisms(range(12), {"m12": lambda x: x % 12, "m6": lambda x: x % 6, "m2": lambda x: x % 2})
     tow = w_tow.refinement_tower(["m12", "m6", "m2"])
     tow_bad = w_tow.refinement_tower(["m2", "m6"])
-    check("W19_MultiEpi_RefinementTower", tow["is_tower"] and tow["composition_exact"] and tow["depth"] == 3 and not tow_bad["is_tower"], "K ->> m12 ->> m6 ->> m2 exact tower composition; reverse rejected")
+    typed_rows = [("bool", False, "off"), ("number", 0, "zero"), ("number", Fraction(0), "zero")]
+    typed_whole = Whole(range(3), ["name", "value", "label"], typed_rows)
+    typed_tower = typed_whole.refinement_tower(["name", "value", "label"])
+    value_map = typed_tower["maps"][1]
+    partial_chain = Whole(range(2), ["a", "b", "c"],
+                          [("start", "shared", VOID), (VOID, "shared", "end")])
+    partial_tower = partial_chain.refinement_tower(["a", "b", "c"])
+    check("W19_MultiEpi_RefinementTower",
+          tow["is_tower"] and tow["composition_exact"] and tow["depth"] == 3 and not tow_bad["is_tower"]
+          and typed_tower["composition_exact"] and len(value_map) == 2
+          and value_map[False] == "off" and value_map[Fraction(0)] == "zero"
+          and partial_tower["is_tower"] and not partial_tower["composition_exact"],
+          "Composition preserves both Boolean false and numerical zero; integer and rational zero coincide")
 
     w_sp = w_mod.split_section("m4")
     check("W20_Whole_SplitSection_Lift", all(w_sp.verify(i) for i in range(12)) and w_sp.decompose(5)[2] == 1, "Whole.split_section lifts q_S into lossless SplitEpimorphism")
@@ -545,10 +557,18 @@ def run_verification() -> bool:
         w_mod.composed_ambiguity_boundary("m2", "m4", [0, 4, 8])
     except ValueError:
         cab_bad = True
+    event_whole = Whole(range(6), ["name", "value"],
+                        [("a", False), ("b", False), ("c", 0), ("d", 0), (VOID, 0), ("e", VOID)])
+    joint = event_whole.composed_ambiguity_boundary("name", "value", [0, 2, 4])
+    separated = typed_whole.composed_ambiguity_boundary("name", "value", [0])
     check(
         "S11_ComposedAmbiguityBirth",
         cab["composition_boundary_law_exact"] and cab["stage1_clean_but_composed_ambiguous"]
-        and cab["composed_boundary"] == frozenset({0}) and cab_bad,
+        and cab["composed_boundary"] == frozenset({0}) and cab_bad
+        and separated["composition_boundary_law_exact"] and not separated["born_from_opposite_certainties"]
+        and joint["composition_boundary_law_exact"] and joint["domain_rows"] == frozenset(range(4))
+        and len(joint["composed_boundary"]) == 2
+        and False in joint["composed_boundary"] and Fraction(0) in joint["composed_boundary"],
         "Clean stage-1 m4 births composed m2 boundary {0}; non-factoring m2->m4 rejected",
     )
 

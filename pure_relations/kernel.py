@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict, deque
+from collections.abc import Set as AbstractSet
 import csv
 from dataclasses import dataclass
 from fractions import Fraction
@@ -192,6 +193,102 @@ class Whole:
     and closes on itself via not_whole(), nt_whole(), scene_inward(), project(),
     and natural_join().
     """
+
+    class _FactorMap(Mapping):
+        """Raw source and target values, indexed with the equality of Whole."""
+
+        def __init__(self, entries):
+            self._entries = {_typed_key(source): (source, target) for source, target in entries}
+
+        def __len__(self):
+            return len(self._entries)
+
+        def __iter__(self):
+            return (source for source, _ in self._entries.values())
+
+        def __getitem__(self, source):
+            return self._entries[_typed_key(source)][1]
+
+        def keys(self):
+            return Whole._ImageValues(self)
+
+        def items(self):
+            return Whole._ImageValues(self._entries.values())
+
+        def __repr__(self):
+            return "{" + ", ".join(f"{s!r}: {t!r}" for s, t in self._entries.values()) + "}"
+
+        def __eq__(self, other):
+            if not isinstance(other, Mapping):
+                return NotImplemented
+            return ({key: _typed_key(target) for key, (_, target) in self._entries.items()}
+                    == {_typed_key(key): _typed_key(target) for key, target in other.items()})
+
+    class _ImageValues(AbstractSet):
+        """A set of observed values under the same equality as a kernel partition."""
+
+        def __init__(self, values=()):
+            self._values = {_typed_key(value): value for value in values}
+
+        def __len__(self):
+            return len(self._values)
+
+        def __iter__(self):
+            return iter(self._values.values())
+
+        def __contains__(self, value):
+            return _typed_key(value) in self._values
+
+        def __eq__(self, other):
+            if not isinstance(other, AbstractSet):
+                return NotImplemented
+            return self._values.keys() == {_typed_key(value) for value in other}
+
+        def __le__(self, other):
+            if not isinstance(other, AbstractSet):
+                return NotImplemented
+            return self._values.keys() <= {_typed_key(value) for value in other}
+
+        def __sub__(self, other):
+            if not isinstance(other, AbstractSet):
+                return NotImplemented
+            keys = {_typed_key(value) for value in other}
+            return type(self)(value for key, value in self._values.items() if key not in keys)
+
+        def __xor__(self, other):
+            if not isinstance(other, AbstractSet):
+                return NotImplemented
+            other = type(self)(other)
+            return (self - other) | (other - self)
+
+        __rxor__ = __xor__
+
+        def __hash__(self):
+            return hash(frozenset(self))
+
+        def copy(self):
+            return self
+
+        def issubset(self, other):
+            return self <= type(self)(other)
+
+        def issuperset(self, other):
+            return type(self)(other) <= self
+
+        def union(self, *others):
+            return type(self)(itertools.chain(self, *others))
+
+        def intersection(self, *others):
+            return reduce(lambda left, right: left & type(self)(right), others, self)
+
+        def difference(self, *others):
+            return self - type(self)(itertools.chain.from_iterable(others))
+
+        def symmetric_difference(self, other):
+            return self ^ type(self)(other)
+
+        def __repr__(self):
+            return "{" + ", ".join(map(repr, self)) + "}" if self else "set()"
 
     def __init__(
         self,
@@ -632,7 +729,9 @@ class Whole:
     # --- Multi-Epimorphic Availability, Four Joint Regimes, Acquisition & Incompatibility ---
 
     def availability(self, src: str | Sequence[str], dst: str | Sequence[str]) -> dict[str, Any]:
-        """Kernel-inclusion factorization: dst factors through src iff D(src; dst) == empty."""
+        """Factor dst through src on their joint domain. The returned mapping uses Whole's
+        equality, including in tuple keys. Iterate its items to retain both False and 0.
+        """
         sc, tc = self._cols(src), self._cols(dst)
         dep = self.derivation_dependence(src, dst)
         taut = dep["either"]
@@ -667,7 +766,7 @@ class Whole:
             rev[tk] = sk
         return {
             "available": True, "mutually_available": mut,
-            "map": {self._tval(pi, sc): tv for pi, _, tv in seen.values()},
+            "map": self._FactorMap((self._tval(pi, sc), tv) for pi, _, tv in seen.values()),
             "obstruction_pair": None, "conflicting_targets": None, "nt_collisions_resolved": nt_res,
             "defect_count": 0,
             "circular_backward": dep["circular_backward"],
@@ -705,7 +804,7 @@ class Whole:
         checks E(S_r) <= E(S_{r+1}) at every step, extracts unique quotient maps
         q_bar_{r -> r+1}, and confirms exact composition across the whole chain.
         """
-        maps: list[dict[Any, Any]] = []
+        maps: list[Mapping[Any, Any]] = []
         for r in range(len(role_chain) - 1):
             av = self.availability(role_chain[r], role_chain[r + 1])
             if not av["available"]:
@@ -718,14 +817,16 @@ class Whole:
                 composed_exact = False
             else:
                 direct = av_end["map"]
-                for k_val, end_val in direct.items():
+                # A join at an intermediate value can create a path with no
+                # observed endpoint pair. Compare both domains as well as values.
+                missing = object()
+                for k_val in maps[0].keys() | direct.keys():
                     cur = k_val
                     for mp in maps:
-                        if cur not in mp:
-                            composed_exact = False
+                        cur = mp.get(cur, missing)
+                        if cur is missing:
                             break
-                        cur = mp[cur]
-                    if not composed_exact or _typed_key(cur) != _typed_key(end_val):
+                    if _typed_key(cur) != _typed_key(direct.get(k_val, missing)):
                         composed_exact = False
                         break
         return {"is_tower": True, "depth": len(role_chain), "maps": tuple(maps), "composition_exact": composed_exact}
@@ -1111,33 +1212,38 @@ class Whole:
         K_all = frozenset(range(n))
         if not E.issubset(K_all):
             raise ValueError("event_indices must be valid occurrence indices")
-        p1 = self.kernel_partition(stage1)
-        p2 = self.kernel_partition(stage2)
         c1, c2 = self._cols(stage1), self._cols(stage2)
-        def classify_blocks(part: tuple[frozenset[int], ...], cols: tuple[int, ...]) -> tuple[set[Any], set[Any], set[Any]]:
-            fa, fn, bnd = set(), set(), set()
-            for blk in part:
-                rep_val = self._tval(min(blk), cols)
-                if blk.issubset(E):
-                    fa.add(rep_val)
-                elif blk.isdisjoint(E):
-                    fn.add(rep_val)
-                else:
-                    bnd.add(rep_val)
-            return fa, fn, bnd
-        fa_p, fn_p, bnd_p = classify_blocks(p1, c1)
-        fa_c, fn_c, bnd_c = classify_blocks(p2, c2)
+        # The factor map exists on occurrences with readings at both stages.
+        domain = frozenset(i for i in K_all if not self._non_equating_in(i, c1 + c2))
+
+        def classify_blocks(stage, cols):
+            inside, outside, boundary = [], [], []
+            for block in self.kernel_partition(stage):
+                observed = block & domain
+                if observed:
+                    if observed <= E:
+                        values = inside
+                    elif observed.isdisjoint(E):
+                        values = outside
+                    else:
+                        values = boundary
+                    values.append(self._tval(min(observed), cols))
+            return inside, outside, self._ImageValues(boundary)
+
+        fa_p, fn_p, bnd_p = classify_blocks(stage1, c1)
+        _, _, bnd_c = classify_blocks(stage2, c2)
         # Induced map R: I_{stage1} ->> I_{stage2}
         R_map = self.availability(stage1, stage2)["map"]
-        ex_bnd = {R_map[y] for y in bnd_p}
-        ex_fa = {R_map[y] for y in fa_p}
-        ex_fn = {R_map[y] for y in fn_p}
+        ex_bnd = self._ImageValues(R_map[y] for y in bnd_p)
+        ex_fa = self._ImageValues(R_map[y] for y in fa_p)
+        ex_fn = self._ImageValues(R_map[y] for y in fn_p)
         born_new = ex_fa & ex_fn
         rhs = ex_bnd | born_new
         return {
-            "stage1_boundary": frozenset(bnd_p),
-            "composed_boundary": frozenset(bnd_c),
-            "born_from_opposite_certainties": frozenset(born_new),
+            "domain_rows": domain,
+            "stage1_boundary": bnd_p,
+            "composed_boundary": bnd_c,
+            "born_from_opposite_certainties": born_new,
             "composition_boundary_law_exact": bnd_c == rhs,
             "stage1_clean_but_composed_ambiguous": (not bnd_p) and bool(bnd_c),
         }
