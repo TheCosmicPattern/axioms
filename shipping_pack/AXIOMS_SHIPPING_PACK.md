@@ -33,7 +33,7 @@ For a diagnostic, read the explanation labeled `Reason:` alongside the example l
 The `TheCosmicPattern` organization separates shared foundations from applied code and long-form papers:
 
 1. **`axioms` (This Repository):** Shared exact-arithmetic Python audit library (`pure-relations`), cross-domain mathematical grammar, and verified failure counterexamples.
-2. **`relational-distinction` (`TheCosmicPattern/relational-distinction`) & `collatz` (`TheCosmicPattern/collatz`):** Complete mathematical monograph (`133`-theorem Lean 4 kernel) and the carrier-free pure-order / three-primitive Collatz program (`Gate 6C` / `Gate 7H`).
+2. **[Relational Distinction](https://github.com/TheCosmicPattern/relational-distinction) and [Collatz](https://github.com/TheCosmicPattern/collatz):** The monograph’s worked addition example shows how two different integers can have the same last digit. Its results index gives each claim’s hypotheses and verification route. The Collatz repository applies related questions to actual parity sequences and the starting values that realize them.
 3. **`dossiers` (`TheCosmicPattern/dossiers`), `exact-residuals` (`TheCosmicPattern/exact-residuals`), `notes` (`TheCosmicPattern/notes`), & `kernels` (`TheCosmicPattern/kernels`):** Standalone zero-dependency domain demonstrators, applied Python/Lean workbench, engineering letters, and C99 exact-arithmetic weight kernels sharing the same integer and rational verification standards. Finite invariants verified in `axioms` remain strictly separated from the infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md).
 
 ---

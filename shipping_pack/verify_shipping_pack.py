@@ -96,7 +96,7 @@ def main() -> int:
         print(f"[PASS] {fname}: {len(blocks)} live (-B & -B -O) Python snippet(s) + prose hygiene clean")
 
     # 3. Verify CENSUS_MANIFEST.tsv release inventory has L8 rows and zero local home paths
-    l8_rows = 0
+    release_paths = set()
     leaked_paths = 0
     user_prefix = "/" "Users/"
     with open(MANIFEST, encoding="utf-8") as mf:
@@ -105,14 +105,22 @@ def main() -> int:
             if user_prefix in row or "~/" in row:
                 leaked_paths += 1
             if row.startswith("L8_AXIOMS_Current_Release\t"):
-                l8_rows += 1
+                fields = row.rstrip("\n").split("\t")
+                if len(fields) != 9 or not fields[-1]:
+                    print("[FAIL] L8 inventory row is missing its file path or fields")
+                    return 1
+                path = fields[-1]
+                if path in release_paths:
+                    print(f"[FAIL] Duplicate L8 inventory path: {path}")
+                    return 1
+                release_paths.add(path)
     if leaked_paths != 0:
         print(f"[FAIL] CENSUS_MANIFEST.tsv contains {leaked_paths} local home-path row(s)")
         return 1
-    if l8_rows < 65:
-        print(f"[FAIL] CENSUS_MANIFEST.tsv L8 release row count unexpectedly low: {l8_rows}")
+    if len(release_paths) < 65:
+        print(f"[FAIL] Too few distinct L8 inventory paths: {len(release_paths)}")
         return 1
-    print(f"[PASS] CENSUS_MANIFEST.tsv clean: L8={l8_rows}, local_path_leaks={leaked_paths}")
+    print(f"[PASS] Inventory format: {len(release_paths)} distinct L8 paths, local_path_leaks={leaked_paths}")
     print(f"SHIPPING PACK VERIFIED: {len(md_files)} docs, {total_blocks} live -O snippets passed.")
     return 0
 
