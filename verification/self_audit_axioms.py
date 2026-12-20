@@ -15,6 +15,7 @@ Gates:
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import hashlib
 import json
@@ -500,6 +501,7 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
 def gate_7_meta_whole_and_manifest(
     prose_hits: dict[str, list[str]],
     broken_links: dict[str, list[str]],
+    check_manifest: bool = False,
 ) -> tuple[bool, dict[str, int], list[str]]:
     errors: list[str] = []
     sys.path.insert(0, str(ROOT))
@@ -561,10 +563,24 @@ def gate_7_meta_whole_and_manifest(
 
     manifest_path = ROOT / "CENSUS_MANIFEST.tsv"
     header = "lineage\tsha16\tsize\tmtime\taxiom_hits\trule_hits\trel10_count\trel10_dims\tpath"
-    tmp_path = ROOT / "CENSUS_MANIFEST.tsv.tmp"
-    tmp_path.write_text("\n".join([header] + manifest_rows) + "\n", encoding="utf-8")
-    os.replace(tmp_path, manifest_path)
-    manifest_txt = manifest_path.read_text(encoding="utf-8")
+    if check_manifest:
+        manifest_txt = manifest_path.read_text(encoding="utf-8") if manifest_path.is_file() else ""
+        lines = manifest_txt.splitlines()
+        if lines[:1] != [header] or len(lines) != len(manifest_rows) + 1:
+            errors.append("Census header or number of rows differs from the release inventory")
+        for saved, current in zip(lines[1:], manifest_rows):
+            fields = saved.split("\t")
+            expected = current.split("\t")
+            # A checkout has new file times. The published time records the
+            # earlier observation; all content-derived fields must still agree.
+            if (len(fields) != len(expected) or not re.fullmatch(r"-?[0-9]+", fields[3])
+                    or fields[:3] != expected[:3] or fields[4:] != expected[4:]):
+                errors.append(f"Census mismatch for {expected[-1]}")
+    else:
+        manifest_txt = "\n".join([header] + manifest_rows) + "\n"
+        tmp_path = ROOT / "CENSUS_MANIFEST.tsv.tmp"
+        tmp_path.write_text(manifest_txt, encoding="utf-8")
+        os.replace(tmp_path, manifest_path)
     user_prefix = "/" "Users/"
     path_leaks = sum(1 for row in manifest_rows if user_prefix in row or "~/" in row)
     if user_prefix in manifest_txt or "~/" in manifest_txt or len(manifest_rows) != len(rows):
@@ -666,6 +682,10 @@ def gate_9_cleanroom_isolation(expected_verify: int) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Run the nine release gates.")
+    parser.add_argument("--check-manifest", action="store_true",
+                        help="Compare the shipped census with this checkout without rewriting it.")
+    args = parser.parse_args()
     ok1, counts, err1 = gate_1_ast_and_inventory()
     ok2, prose_hits, err2 = gate_2_outward_prose_and_code_hygiene()
     ok3, broken_links, err3 = gate_3_k6_and_links()
@@ -673,7 +693,7 @@ def main() -> int:
     ok5, term_info, err5 = gate_5_terminology_topology(prose_hits, broken_links)
     ok8, v_passed, p_passed, err8 = gate_8_subprocess_suites()
     ok6, err6 = gate_6_live_metric_consistency(counts, v_passed, p_passed)
-    ok7, meta_info, err7 = gate_7_meta_whole_and_manifest(prose_hits, broken_links)
+    ok7, meta_info, err7 = gate_7_meta_whole_and_manifest(prose_hits, broken_links, args.check_manifest)
     ok9, err9 = gate_9_cleanroom_isolation(v_passed)
 
     gates = [

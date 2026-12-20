@@ -45,3 +45,5 @@ From the checkout, run the [shipping verifier](verify_shipping_pack.py). It exec
 ```bash
 python3 -B shipping_pack/verify_shipping_pack.py
 ```
+
+To verify the release inventory you downloaded, run `python3 -B verification/self_audit_axioms.py --check-manifest`. It compares each listed file with the published record and leaves that record intact. Modification times can change when Git checks out identical bytes. The release builder runs the audit without the flag to record a fresh inventory.

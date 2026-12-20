@@ -49,7 +49,7 @@ jobs:
         run: |
           python3 -B -W error -m pure_relations --verify
           python3 -B -W error verification/probes.py
-          python3 -B -W error verification/self_audit_axioms.py
+          python3 -B -W error verification/self_audit_axioms.py --check-manifest
           python3 -B -W error shipping_pack/verify_shipping_pack.py
           python3 -B -W error verification/verify_relational_arithmetic.py
       - name: Verify standalone clean-room copy of pure_relations
@@ -76,5 +76,5 @@ jobs:
         run: |
           python3 -B -W error -m pure_relations --verify
           python3 -B -W error verification/probes.py
-          python3 -B -W error verification/self_audit_axioms.py
+          python3 -B -W error verification/self_audit_axioms.py --check-manifest
           python3 -B -W error shipping_pack/verify_shipping_pack.py
