@@ -469,9 +469,24 @@ class LingCodeScriptAndDissolutionEngine:
                 s ^= j
         return s
 
+    @staticmethod
+    def readhead_predecessors(successor: Sequence[int], byte: int) -> tuple[tuple[int, int, int, int], ...]:
+        """All admissible predecessor byte-states when the input byte is supplied.
+        The old last-byte lane is unread; a valid successor has 256 predecessors.
+        """
+        f, l, s, r = (_exact_int(v) for v in successor)
+        b = _exact_int(byte)
+        if not all(0 <= v < 256 for v in (f, l, s, r, b)):
+            raise ValueError("Require byte-valued state and input")
+        if l != b:
+            return ()
+        return tuple((f ^ b, old_l, (s-b-f) & 255,
+                      (171*(r-(b ^ old_l)-1)) & 255)
+                     for old_l in range(256))
+
     @classmethod
     def reversible_4lane_readhead_step_and_invert(cls, data_bytes: Sequence[int]) -> dict[str, Any]:
-        """Bijective 4-lane byte readhead (F, L, S, R) with exact backward inverse & anagram sensitivity."""
+        """Forward state and origin replay using the entire supplied stream, not terminal inversion."""
         stream = [_exact_int(b) & 0xFF for b in data_bytes]
         F = L = S = R = 0
         for b in stream:

@@ -1124,7 +1124,7 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
     mode.add_argument(
         "--audit-readhead",
         metavar="TEXT_OR_JSON",
-        help="Run exact bijective 4-lane byte readhead (F,L,S,R) with backward origin recovery.",
+        help="Compute four-lane byte state and replay the supplied stream to its origin.",
     )
     mode.add_argument(
         "--audit-cographic-cut",

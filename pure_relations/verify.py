@@ -4447,18 +4447,28 @@ def run_verification() -> bool:
         "Cyclic 7-point plane incidence F_7 F_7^T == 2I + J & homogeneous Phi_6(a,b) divides a^6 - b^6",
     )
 
-    # P11: Bijective 4-lane byte readhead (F,L,S,R) & anagram / SI case-space separation ("Ms" vs "m s", '!'^'?'==0x1E)
+    # P11: Four-lane origin replay with explicit predecessor ambiguity & anagram / SI case-space separation ("Ms" vs "m s", '!'^'?'==0x1E)
     _rh_ab = LingCodeScriptAndDissolutionEngine.reversible_4lane_readhead_step_and_invert(b"ab")
     _rh_ba = LingCodeScriptAndDissolutionEngine.reversible_4lane_readhead_step_and_invert(b"ba")
     _rh_Ms = LingCodeScriptAndDissolutionEngine.reversible_4lane_readhead_step_and_invert(b"Ms")
     _rh_ms = LingCodeScriptAndDissolutionEngine.reversible_4lane_readhead_step_and_invert(b"m s")
+    _rh = LingCodeScriptAndDissolutionEngine
+    _collision_left = _rh.reversible_4lane_readhead_step_and_invert((0, 3, 0, 0))
+    _collision_right = _rh.reversible_4lane_readhead_step_and_invert((1, 1, 3, 0))
+    _successor = _collision_left["final_4lane"]
+    _predecessors = _rh.readhead_predecessors(_successor, 0)
+    _forward_replay = {(f ^ b, b, (s+b+(f ^ b))&255, (3*r+(b^l)+1)&255)
+                       for f,l,s,r in _predecessors for b in (0,)}
     check(
         "P11_Reversible4LaneReadheadAndUnitSquare",
         _rh_ab["recovered_zero_origin"] and _rh_ba["recovered_zero_origin"]
         and _rh_ab["final_4lane"] != _rh_ba["final_4lane"]
         and _rh_Ms["final_4lane"] != _rh_ms["final_4lane"]
-        and (ord("!") ^ ord("?")) == 0x1E and _p_syn7(0x1E) == 0,
-        "4-lane readhead invertible, separates anagrams & Ms vs m s; '!'^'?'==0x1E codeword",
+        and (ord("!") ^ ord("?")) == 0x1E and _p_syn7(0x1E) == 0
+        and _successor == _collision_right["final_4lane"] == (3, 0, 12, 76)
+        and len(set(_predecessors)) == 256 and _forward_replay == {_successor}
+        and not _rh.readhead_predecessors(_successor, 1),
+        "Origin replay with input stream, tested unit and anagram readings, and exact 256-predecessor ambiguity",
     )
 
     # P12: Latin 0x20 vs Greek O/Pi 0x20->0x60 carry seam (41 pre, 9 post, final sigma 0x61) & 52-letter R_P closure
