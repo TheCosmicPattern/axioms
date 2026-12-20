@@ -756,7 +756,9 @@ class Whole:
         max_size: int | None = None,
         max_sets: int | None = None,
     ) -> dict[str, Any]:
-        """Minimal Berge hitting sets of disagreement hypergraph on D(known; target), compressed per (target, cand_sig)."""
+        """Minimal hitting sets of the actual disagreement requirements, compressed per (target, cand_sig)."""
+        if max_size is not None and max_size < 0 or max_sets is not None and max_sets < 0:
+            raise ValueError("acquisition bounds must be nonnegative")
         excluded = self.descendants(target) if exclude_derived_from_target else frozenset()
         kc = self._cols(known)
         tc = self._role_idx[target]
@@ -799,7 +801,7 @@ class Whole:
         if not edge_set:
             return {
                 "already_determined": True, "unresolvable": False,
-                "minimal_role_sets": (frozenset(),), "excluded_derived_roles": tuple(sorted(excluded)),
+                "minimal_role_sets": () if max_sets == 0 else (frozenset(),), "excluded_derived_roles": tuple(sorted(excluded)),
             }
         edges = list(edge_set)
         return {
@@ -4620,6 +4622,8 @@ class Conjunctival:
         using the disjoint-branch critical-edge criterion (zero quadratic scan,
         zero duplicate emission, optional max_size pruning).
         """
+        if max_size is not None and max_size < 0:
+            raise ValueError("max_size must be nonnegative")
         clut = Conditional.minimal_antichain(conflict_sets)
         if not clut:
             yield frozenset()
@@ -4719,7 +4723,11 @@ class Conjunctival:
         max_size: int | None = None,
         max_sets: int | None = None,
     ) -> tuple[frozenset[Any], ...]:
-        """Minimal Berge hitting sets with optional `max_size` and `max_sets` bounds."""
+        """Minimal hitting sets with nonnegative size and output-count bounds."""
+        if max_size is not None and max_size < 0 or max_sets is not None and max_sets < 0:
+            raise ValueError("hitting-set bounds must be nonnegative")
+        if max_sets == 0:
+            return ()
         out: list[frozenset[Any]] = []
         for hs in Conjunctival.iter_minimal_hitting_sets(conflict_sets, max_size=max_size):
             out.append(hs)
@@ -4736,14 +4744,21 @@ class Conjunctival:
 
     @staticmethod
     def topological_consensus_and_profinite_witness(agent_states: Sequence[int]) -> dict[str, Any]:
-        """Topological XOR consensus (syndrome==0 iff unanimous, else dissenting axis) + cross-prime CRT non-factorization witness."""
-        comp = reduce(lambda a, b: a ^ b, (s & 0x7F for s in agent_states), 0)
+        """Distinguish the folded syndrome, actual agreement, and agreement of the low-seven-bit readings."""
+        words = tuple(agent_states)
+        readings = tuple(s & 0x7F for s in words)
+        comp = reduce(lambda a, b: a ^ b, readings, 0)
         syn = Spatial.hamming743_decode(comp)["syndrome"]
+        actual_agreement = len(set(words)) == 1 if words else None
+        reading_agreement = len(set(readings)) == 1 if readings else None
         # Profinite cleave witness: 0x09 and 0x49 share identical mod-2, mod-4, mod-8 CRT residues (== 1) yet have distinct syndromes!
         w1, w2 = 0x09, 0x49
         s1, s2 = Spatial.hamming743_decode(w1)["syndrome"], Spatial.hamming743_decode(w2)["syndrome"]
         return {
-            "composite_fold": comp, "consensus_syndrome": syn, "unanimous_codeword": syn == 0,
+            "composite_fold": comp, "fold_syndrome": syn, "fold_is_codeword": syn == 0,
+            "input_unanimous": actual_agreement, "low7_unanimous": reading_agreement,
+            "unanimous_codeword": (reading_agreement and Spatial.hamming743_decode(readings[0])["is_codeword"])
+                                  if readings else None,
             "profinite_same_crt_distinct_syndrome": (w1 % 8 == w2 % 8) and (s1 != s2),
         }
 

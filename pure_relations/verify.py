@@ -347,7 +347,28 @@ def run_verification() -> bool:
     check("F18_Cond_Perturb_Triality", psc["absorbed"] == ("s1",) and psc["no_neutralizer"] == ("s4",) and psc["distinct_displaced_horizon_count"] == 2 and trv["recovers_X"] and trv["recovers_Y"], "Perturbational site classification (distinct horizons) & mandatory triality recovery")
 
     tcw = Conjunctival.topological_consensus_and_profinite_witness([0x07, 0x07 ^ 0x08])
-    check("F19_Conj_Consensus_Profinite", (not tcw["unanimous_codeword"]) and tcw["consensus_syndrome"] == 4 and tcw["profinite_same_crt_distinct_syndrome"], "Topological consensus names dissenting bit 4 & same-CRT distinct-syndrome witness")
+    collective = Conjunctival.topological_consensus_and_profinite_witness
+    distinct_code = collective([0, 7])
+    identical_noncode = collective([8, 8, 8])
+    absent = collective([])
+    projected_agreement = collective([0, 128])
+    # Each syndrome occurs equally often among arbitrary two-report scenes.
+    fold_counts = [0] * 8
+    for w in range(128):
+        for v in range(128):
+            reading = collective([w, v])
+            fold_counts[reading["fold_syndrome"]] += 1
+            assert reading["input_unanimous"] == (w == v)
+            assert reading["unanimous_codeword"] == (w == v and Spatial.hamming743_decode(w)["is_codeword"])
+    check("F19_Conj_Consensus_Profinite",
+          not tcw["input_unanimous"] and tcw["fold_syndrome"] == 4
+          and tcw["profinite_same_crt_distinct_syndrome"]
+          and distinct_code["fold_is_codeword"] and not distinct_code["input_unanimous"]
+          and identical_noncode["input_unanimous"] and not identical_noncode["fold_is_codeword"]
+          and absent["fold_is_codeword"] and absent["input_unanimous"] is None
+          and projected_agreement["low7_unanimous"] and not projected_agreement["input_unanimous"]
+          and fold_counts == [2048] * 8,
+          "Fold syndrome, actual agreement, projected agreement and absence are distinct; exact 16,384 scenes")
 
     frob_ok = all(Horizonal.frobenius_root_incidence_exactify(q)["matches_totient_on_divisors"] and Horizonal.frobenius_root_incidence_exactify(q)["full_body_return_q"] for q in (2, 3, 5, 7, 8, 9, 11, 13, 16, 17, 25))
     check("F20_Horiz_FrobeniusRootIncidence", frob_ok, "Root-incidence X^q-X=X(X^{q-1}-1) Mobius exactification exact across 11 prime powers")
@@ -398,7 +419,10 @@ def run_verification() -> bool:
     hs_empty_edge = Conjunctival.minimal_hitting_sets([set(), {"a", "b"}])
     check(
         "S03_BoundedHittingSets_Iter",
-        len(hs5) == 5 and all(len(s) == 9 for s in hs5) and hs_too_small == () and hs_empty_edge == (),
+        len(hs5) == 5 and all(len(s) == 9 for s in hs5) and hs_too_small == () and hs_empty_edge == ()
+        and Conjunctival.minimal_hitting_sets(disj9, max_sets=0) == ()
+        and Conjunctival.minimal_hitting_sets([], max_sets=0) == ()
+        and Conjunctival.minimal_hitting_sets([], max_size=0) == (frozenset(),),
         "Lazy hitting-set iterator bounds 3^9 space to 5 sets; max_size<9 & empty edge return ()",
     )
 

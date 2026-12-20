@@ -247,6 +247,18 @@ Put through `SplitEpimorphism.hamming844()`, the library's own split:
    `0x09` and `0x49`: identical residues mod 2, 4 and 8, **distinct
    syndromes** (5 and 2). Arithmetic residue and syndrome are transverse, so
    neither implies the other and no single one implies the whole.
+
+   The collective XOR supplies a further distinction. The words `0x00`
+   and `0x07` disagree but their XOR has zero positional syndrome.
+   Three occurrences of `0x08` agree but their XOR has syndrome 4.
+   Indeed for any nonempty number $n$ of freely varying seven-bit reports,
+   each possible fold syndrome occurs $128^n/8$ times: fix every report
+   except one, and the remaining report has exactly 16 words giving the
+   required syndrome. Thus the collective syndrome alone does not disclose
+   the multiplicity or agreement of the actual reports. Agreement of the
+   low-seven-bit readings can itself conceal distinctions among the inputs
+   (for instance `0` and `128`). The implementation now reports these
+   distinctions explicitly rather than naming a zero syndrome unanimity.
 3. **`rd` is not the reader's phase simpliciter.** It is a residue, and
    `phase_winding_separated` proves residue and winding come apart: `2` and
    `18` share residue `2` modulo `8` at windings `0` and `2`. Without a
