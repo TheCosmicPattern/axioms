@@ -67,6 +67,8 @@ if w_large.defect_size(["sum", "y"], "x") != 0:
     raise ValueError("The sum and y together should identify x on these records")
 ```
 
+Now leave the middle record's `x` blank. Save the header `x,y,sum` and the three rows `-2,2,0`, `,1,0` and `1,1,2` in `sum.csv`. Run `pure-relations --audit-table sum.csv --known sum --target x`. The lookup holds on the two rows with both observations. The middle row has a known sum and an unread target. If the columns obey the additional equation `sum = x + y`, its missing value is −1. Enter it and run the same command: the two zero sums now reveal conflicting values of `x`. The table audit checks the records you supply; the inference of −1 uses the equation.
+
 ## Run the diagnostic cases
 
 The built-in suite exercises sixteen documented inference errors. Use the module command from the checkout or the console command from the installed environment.
