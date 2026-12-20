@@ -94,7 +94,7 @@ Requires Python `3.9+` standard library only (`0` external dependencies; `pure_r
 python3 -m pip install -e .                        # exposes `pure-relations` CLI (~7 ms lazy import)
 python3 -B -m pure_relations --verify              # 449/449 live engine checks
 python3 -B verification/probes.py                  # 32/32 adversarial probes
-python3 -B verification/self_audit_axioms.py       # 9/9 release & clean-room gates
+python3 -B verification/self_audit_axioms.py --check-manifest  # verify all nine gates against the shipped census
 python3 -B shipping_pack/verify_shipping_pack.py   # verifies every quickstart/lie snippet
 python3 -B -m pure_relations --list-tools          # lists all 48 CLI audit modes
 ```
