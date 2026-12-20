@@ -67,7 +67,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pure-relations without external dependencies and smoke-test CLI
         run: |
-          python3 -m pip install --no-deps -e .
+          python3 -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python3 -I -c 'from pathlib import Path; import pure_relations, sysconfig; Path(pure_relations.__file__).resolve().relative_to(Path(sysconfig.get_path("purelib")).resolve())'
           pure-relations --explain-misunderstandings whole > /dev/null
           pure-relations --audit-misunderstandings default > /dev/null
       - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
