@@ -1908,6 +1908,9 @@ def run_verification() -> bool:
     m13_nonh = FormalAnalysisAndGeometry.formal_laurent_residue_and_discrete_cr(
         [0, 1, 3], lambda x, y: x * x + y * y, lambda x, y: 0, grid_radius=2
     )
+    m13_alternating = FormalAnalysisAndGeometry.formal_laurent_residue_and_discrete_cr(
+        [1], lambda x, y: 1 - 2 * (x % 2), lambda x, y: 1 - 2 * (y % 2), grid_radius=2
+    )
     check(
         "M13_LaurentRes_DiscreteCR",
         m13_holo["logarithmic_residue"] == 3 and m13_holo["log_deriv_series_from_zm1"][:3] == (3, 2, 6)
@@ -1915,8 +1918,12 @@ def run_verification() -> bool:
         and m13_pole["logarithmic_residue"] == -2 and m13_pole["valuation"] == -2
         and m13_pole["log_deriv_series_from_zm1"][:3] == (-2, 3, -5)
         and m13_nonh["logarithmic_residue"] == 1 and (not m13_nonh["discrete_cr_exact"])
-        and (not m13_nonh["discrete_harmonic_u"]) and m13_nonh["max_abs_laplacian_u"] == 4,
-        "Formal Laurent Res(f'/f)==ord(f) on zero (+3) & pole (-2) + discrete CR => Delta==0 vs Delta(x^2+y^2)==4 twin",
+        and (not m13_nonh["discrete_harmonic_u"]) and m13_nonh["max_abs_laplacian_u"] == 4
+        and m13_nonh["max_abs_stride_two_laplacian_u"] == 16
+        and m13_alternating["discrete_cr_exact"]
+        and not m13_alternating["discrete_harmonic_u"] and not m13_alternating["discrete_harmonic_v"]
+        and m13_alternating["max_abs_stride_two_laplacian_u"] == m13_alternating["max_abs_stride_two_laplacian_v"] == 0,
+        "Laurent residues +3 and -2; centered CR permits alternating fields with unit-step defect 4 and stride-two defect 0",
     )
 
     # M14: Discrete harmonic maximum principle & exact positive path Green's kernel vs positive-source violation twin

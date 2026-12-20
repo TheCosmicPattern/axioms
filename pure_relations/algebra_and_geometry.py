@@ -739,8 +739,9 @@ class FormalAnalysisAndGeometry:
         1. Compute the exact formal Laurent series quotient q(z) = f'(z)/f(z) for
            f(z) = sum_{k>=0} c_k z^(min_power + k) (supporting zeros with valuation > 0 and poles
            with valuation < 0) and extract Res_{z=0}(f'/f) = [z^(-1)] q(z) directly over Q.
-        2. Verify central-difference discrete Cauchy-Riemann equations and 5-point discrete harmonicity
-           Delta u == Delta v == 0 across [-R, R]^2 over Q.
+        2. Test centered Cauchy-Riemann and unit-step harmonicity on [-R,R]^2.
+           Test their stride-two consequence on the inner square, where all
+           four neighboring equations were sampled. Laplacians are unscaled.
         """
         coeffs = [_Q(c) for c in series_coeffs]
         mp = _exact_int(min_power)
@@ -764,6 +765,7 @@ class FormalAnalysisAndGeometry:
         lap_u_zero = True
         lap_v_zero = True
         max_abs_lap_u = Fraction(0)
+        max_abs_stride_two = [Fraction(0), Fraction(0)]
         for x in range(-rad, rad + 1):
             for y in range(-rad, rad + 1):
                 ux_p, ux_m = _Q(u_fn(x + 1, y)), _Q(u_fn(x - 1, y))
@@ -782,6 +784,11 @@ class FormalAnalysisAndGeometry:
                         max_abs_lap_u = abs(lu)
                 if lv != 0:
                     lap_v_zero = False
+                if abs(x) < rad and abs(y) < rad:
+                    for i, (field, center) in enumerate(((u_fn, u0), (v_fn, v0))):
+                        lap = (_Q(field(x + 2, y)) + _Q(field(x - 2, y))
+                               + _Q(field(x, y + 2)) + _Q(field(x, y - 2)) - 4 * center)
+                        max_abs_stride_two[i] = max(max_abs_stride_two[i], abs(lap))
         return {
             "zero_order": m_val,
             "valuation": m_val,
@@ -791,6 +798,8 @@ class FormalAnalysisAndGeometry:
             "discrete_harmonic_u": lap_u_zero,
             "discrete_harmonic_v": lap_v_zero,
             "max_abs_laplacian_u": max_abs_lap_u,
+            "max_abs_stride_two_laplacian_u": max_abs_stride_two[0],
+            "max_abs_stride_two_laplacian_v": max_abs_stride_two[1],
         }
 
     @staticmethod
