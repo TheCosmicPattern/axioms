@@ -54,6 +54,21 @@ def run_verification() -> bool:
     mvj = w_par.marginal_vs_joint([["x", "y"], ["y", "z"], ["x", "z"]])
     check("W06_MarginalPhantomNOT_Ctrl", mvj["joint_support_size"] == 4 and mvj["marginal_join_size"] == 8 and mvj["phantom_count"] == 4, "2-way marginals hallucinate 4 phantom NOT tuples")
 
+    split = [("left", "source"), ("source", "right")]
+    roles = ("left", "source", "right")
+    partial = Whole.from_tuples(roles, [("a", 0, "x"), ("a", VOID, "y"), ("a", VOID, "y")])
+    missing = partial.marginal_vs_joint(split)
+    check("W06_MissingJoinKey", missing == {
+        "joint_support_size": 2, "marginal_join_size": 1, "phantom_count": 0,
+        "missing_count": 1, "is_lossless_decomposition": False,
+    }, "A recorded row with an unavailable key disappears even when no new row appears")
+    mixed = Whole.from_tuples(roles, [("a", 0, "x"), ("b", 0, "y"), ("a", VOID, "z"), ("b", VOID, "z")])
+    exchanged = mixed.marginal_vs_joint(split)
+    check("W06_EqualSizeJoin", exchanged["joint_support_size"] == exchanged["marginal_join_size"] == 4
+          and exchanged["missing_count"] == exchanged["phantom_count"] == 2
+          and not exchanged["is_lossless_decomposition"],
+          "Two invented combinations replace two missing rows at the same support size")
+
     w_g = Whole.from_epimorphisms([(g, a, b) for g in (0, 1) for a in (0, 1) for b in (0, 1)], {"obs1": lambda x: x[1], "obs2": lambda x: x[2], "gauge": lambda x: x[0]})
     mb, npp = w_g.mutual_blocking(["obs1", "obs2"], 0), w_g.null_place_profile("obs1", "obs2", 0)
     check("W07_MutualBlocking_GaugeSurvival", mb["all_de_morgan_exact"] and mb["all_conserved"] and mb["final_U"] == 0 and mb["H_omega_size"] == 2 and npp["archetype"] == "V_INTRINSIC_GAUGE_NULLSPACE", "U->0 conserves U+E==M while preserving |H_Omega|=2 gauge fiber")

@@ -1611,6 +1611,12 @@ class Whole:
         return Whole(j_occs, self.roles + tuple(o_only), j_rows, car)
 
     def marginal_vs_joint(self, role_groups: Sequence[Sequence[str]]) -> dict[str, Any]:
+        """Compare distinct recorded rows with the support recovered by the join.
+
+        An unavailable shared value cannot match, so a projection join may
+        lose recorded rows as well as introduce combinations. Repeated rows
+        count once on each side of this comparison.
+        """
         dedup = []
         for grp in role_groups:
             p = self.project(grp)
@@ -1621,8 +1627,14 @@ class Whole:
                     urows.append(p.rows[i])
             dedup.append(Whole.from_tuples(p.roles, urows, p.declared_carriers))
         joined = reduce(lambda a, b: a.natural_join(b), dedup).project(self.roles)
-        j_k, m_k = set(self._keys), set(joined._keys)
-        return {"joint_support_size": len(j_k), "marginal_join_size": len(m_k), "phantom_count": len(m_k - j_k), "is_lossless_decomposition": not (m_k - j_k)}
+        recorded, recovered = set(self._keys), set(joined._keys)
+        return {
+            "joint_support_size": len(recorded),
+            "marginal_join_size": len(recovered),
+            "phantom_count": len(recovered - recorded),
+            "missing_count": len(recorded - recovered),
+            "is_lossless_decomposition": recorded == recovered,
+        }
 
     def topology(self) -> dict[str, Any]:
         nodes = {(r, _typed_key(v)) for r, vals in self.declared_carriers.items() for v in vals}
