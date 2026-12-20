@@ -563,24 +563,34 @@ def gate_7_meta_whole_and_manifest(
 
     manifest_path = ROOT / "CENSUS_MANIFEST.tsv"
     header = "lineage\tsha16\tsize\tmtime\taxiom_hits\trule_hits\trel10_count\trel10_dims\tpath"
+    manifest_txt = manifest_path.read_text(encoding="utf-8") if manifest_path.is_file() else ""
+    lines = manifest_txt.splitlines()
+    def same_record(saved, current):
+        fields, expected = saved.split("\t"), current.split("\t")
+        return (len(fields) == len(expected) and re.fullmatch(r"-?[0-9]+", fields[3])
+                and fields[:3] == expected[:3] and fields[4:] == expected[4:])
+
     if check_manifest:
-        manifest_txt = manifest_path.read_text(encoding="utf-8") if manifest_path.is_file() else ""
-        lines = manifest_txt.splitlines()
         if lines[:1] != [header] or len(lines) != len(manifest_rows) + 1:
             errors.append("Census header or number of rows differs from the release inventory")
         for saved, current in zip(lines[1:], manifest_rows):
-            fields = saved.split("\t")
-            expected = current.split("\t")
             # A checkout has new file times. The published time records the
             # earlier observation; all content-derived fields must still agree.
-            if (len(fields) != len(expected) or not re.fullmatch(r"-?[0-9]+", fields[3])
-                    or fields[:3] != expected[:3] or fields[4:] != expected[4:]):
-                errors.append(f"Census mismatch for {expected[-1]}")
+            if not same_record(saved, current):
+                errors.append("Census mismatch for " + current.rsplit("\t", 1)[-1])
     else:
-        manifest_txt = "\n".join([header] + manifest_rows) + "\n"
-        tmp_path = ROOT / "CENSUS_MANIFEST.tsv.tmp"
-        tmp_path.write_text(manifest_txt, encoding="utf-8")
-        os.replace(tmp_path, manifest_path)
+        prior = {row.rsplit("\t", 1)[-1]: row for row in lines[1:]}
+        for i, current in enumerate(manifest_rows):
+            saved = prior.get(current.rsplit("\t", 1)[-1], "")
+            if same_record(saved, current):
+                manifest_rows[i] = saved
+        updated = "\n".join([header] + manifest_rows) + "\n"
+        if updated != manifest_txt:
+            with tempfile.TemporaryDirectory(dir=ROOT) as work:
+                tmp_path = Path(work) / manifest_path.name
+                tmp_path.write_text(updated, encoding="utf-8")
+                os.replace(tmp_path, manifest_path)
+        manifest_txt = updated
     user_prefix = "/" "Users/"
     path_leaks = sum(1 for row in manifest_rows if user_prefix in row or "~/" in row)
     if user_prefix in manifest_txt or "~/" in manifest_txt or len(manifest_rows) != len(rows):

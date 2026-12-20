@@ -25,6 +25,8 @@ python3 -B -W error verification/self_audit_axioms.py
 python3 -B -W error shipping_pack/verify_shipping_pack.py
 ```
 
+The self-audit updates `CENSUS_MANIFEST.tsv` for changed content and keeps the previous observation time on unchanged rows. Inspect the manifest diff alongside your edits. To check the recorded version without updating it, pass `--check-manifest`.
+
 If you add executable Python examples under `shipping_pack/`, verify they succeed under both `python3 -B` and `python3 -B -O`.
 
 ## Licensing

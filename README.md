@@ -10,7 +10,7 @@ A zero-dependency Python library and mathematical grammar for **what can occur t
 
 Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
 
-`AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `451` checks, `32` adversarial probes, and `9` release gates.
+`AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `453` checks, `32` adversarial probes, and `9` release gates.
 
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
 
@@ -77,7 +77,7 @@ No single axiom file acts as a fixed root. Across the six structural roles (**`V
 | Directory | Contents | Verified Scale | Hub Entry |
 | :--- | :--- | :--- | :--- |
 | **`shipping_pack/`** | Vanilla Python counterexamples, 5-utility quickstart & snippet verifier | `16` cards, `5` developer recipes | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
-| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags, `451/451` checks | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
+| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags, `453/453` checks | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
 | **`axioms/`** | **`15`** mutually transitive Core Axiom Faces covering relational equivalence, packing, continuum cascades, closure, cohomology & causal intervals | `15/15` faces (`120` symmetric links) | [`axioms/relational_whole.md`](axioms/relational_whole.md) |
 | **`relations/`** | **`23`** self-contained technical compendia grounded in Scene & Situation, exact `Z/Q` laws, `Reason:`, `Space Bridged:`, and `Failing Twin:` | `23` compendia | [`INDEX.md`](INDEX.md) |
 | **`terminology/`** | Cross-domain disambiguation tables preventing overloaded symbol and boundary errors | `165` object types, `200` transitions, `28` forbidden collapses | [`terminology/GLOSSARY.md`](terminology/GLOSSARY.md) |
@@ -92,7 +92,7 @@ Requires Python `3.9+` standard library only (`0` external dependencies; `pure_r
 
 ```bash
 python3 -m pip install -e .                        # exposes `pure-relations` CLI (~7 ms lazy import)
-python3 -B -m pure_relations --verify              # 451/451 live engine checks
+python3 -B -m pure_relations --verify              # expected: 453/453 live engine checks
 python3 -B verification/probes.py                  # 32/32 adversarial probes
 python3 -B verification/self_audit_axioms.py --check-manifest  # verify all nine gates against the shipped census
 python3 -B shipping_pack/verify_shipping_pack.py   # verifies every quickstart/lie snippet

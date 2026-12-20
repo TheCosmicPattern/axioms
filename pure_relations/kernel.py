@@ -691,8 +691,42 @@ class Whole:
                 )
         return Whole(pairs, self.roles, rows)
 
-    def object_free_core(self, max_lattice: int = 256) -> dict[str, Any]:
-        """Relabeling-invariant core [K; (E_j)] retaining multiplicity, partition lattice & O(n) dependencies."""
+    def _joint_incidence(self, role_sorts: Mapping[str, str]) -> dict[str, Any]:
+        """Record equality across all columns of each declared sort at fixed row positions."""
+        if set(role_sorts) != set(self.roles) or any(type(v) is not str for v in role_sorts.values()):
+            raise ValueError("Give exactly one sort name per role")
+        sorts = tuple(role_sorts[role] for role in self.roles)
+        codes = {sort: {} for sort in sorts}
+        ambient = {sort: {} for sort in sorts}
+        unresolved_carriers = []
+        for j, role in enumerate(self.roles):
+            for value in self.declared_carriers[role]:
+                if _is_non_equating(value):
+                    unresolved_carriers.append((j, value))
+                else:
+                    ambient[sorts[j]].setdefault(_typed_key(value), []).append(j)
+        rows, unresolved = [], []
+        for i, row in enumerate(self.rows):
+            encoded = []
+            for j, value in enumerate(row):
+                if _is_non_equating(value):
+                    unresolved.append((i, j, value))
+                    encoded.append(None)
+                else:
+                    table = codes[sorts[j]]
+                    encoded.append(table.setdefault(self._keys[i][j], len(table)))
+            rows.append(tuple(encoded))
+        used = {s: tuple(tuple(ambient[s][key]) for key in table) for s, table in codes.items()}
+        unused = {s: tuple(sorted(tuple(roles) for key, roles in ambient[s].items() if key not in codes[s]))
+                  for s in codes}
+        return {"sorts": sorts, "rows": tuple(rows), "used_in_roles": used, "unused_in_roles": unused,
+                "unresolved_cells": tuple(unresolved), "all_cells_exact": not unresolved,
+                "unresolved_carriers": tuple(unresolved_carriers)}
+
+    def object_free_core(self, max_lattice: int = 256, *,
+                         role_sorts: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """Column partitions, with shared incidence when a sort for each role is supplied."""
+        incidence = None if role_sorts is None else self._joint_incidence(role_sorts)
         n = len(self.occurrences)
         parts: dict[str, tuple[frozenset[int], ...]] = {}
         for j, r in enumerate(self.roles):
@@ -720,6 +754,8 @@ class Whole:
         return {
             "occurrence_count": n,
             "role_partitions": parts,
+            "joint_incidence": incidence,
+            "lattice_complete": not frontier,
             "lattice_size": len(lattice),
             "functional_dependencies": deps,
             "multiplicity_spectrum": tuple(sorted(mult.values())),
@@ -1549,41 +1585,79 @@ class Whole:
             "attained_zero_forms": zero_forms_seen,
         }
 
-    def scene_inward(self, exclusions: Mapping[str, Iterable[Any]]) -> tuple[Whole, frozenset[Any]]:
-        """Scene narrows K inward via carrier-relative NOT exclusions; Contain + NOT == K."""
-        occ_set = frozenset(self.occurrences)
-        kept = occ_set
-        for name, exc in exclusions.items():
-            es = frozenset(exc)
-            if not es.issubset(occ_set):
+    def scene_decisions(self, exclusions: Mapping[str, Iterable[Any]]) -> dict[str, Any]:
+        """Retain the original row indices and every applicable reason for exclusion."""
+        keys = tuple(map(_typed_key, self.occurrences))
+        carrier = set(keys)
+        cuts = {name: set(map(_typed_key, values)) for name, values in exclusions.items()}
+        for name, cut in cuts.items():
+            if not cut <= carrier:
                 raise ValueError(f"Exclusion {name!r} outside Whole carrier")
-            kept = kept & (occ_set - es)
-        keep_idx = [i for i, o in enumerate(self.occurrences) if o in kept]
-        return Whole([self.occurrences[i] for i in keep_idx], self.roles, [self.rows[i] for i in keep_idx], self.declared_carriers, self.derivation_graph), occ_set - kept
+        reasons = tuple(tuple(name for name, cut in cuts.items() if k in cut) for k in keys)
+        kept = tuple(i for i, why in enumerate(reasons) if not why)
+        removed = tuple(i for i, why in enumerate(reasons) if why)
+        return {"kept": Whole([self.occurrences[i] for i in kept], self.roles,
+                              [self.rows[i] for i in kept], self.declared_carriers, self.derivation_graph),
+                "kept_rows": kept, "excluded_rows": removed, "reasons_by_row": reasons}
+
+    def scene_inward(self, exclusions: Mapping[str, Iterable[Any]]) -> tuple[Whole, frozenset[Any]]:
+        """Compatibility view for labels representable by a Python set."""
+        decisions = self.scene_decisions(exclusions)
+        if len(set(self.occurrences)) != len(set(map(_typed_key, self.occurrences))):
+            raise ValueError("Ambiguous label set. Use scene_decisions for row positions.")
+        return decisions["kept"], frozenset(self.occurrences[i] for i in decisions["excluded_rows"])
 
     def actor_outward(
         self, actor_map: Mapping[Any, Any], insertion_slots: Iterable[Any], candidate_slots: Iterable[Any] | None = None
     ) -> dict[str, Any]:
-        """Actor acts outward on admitted sources; singleton-gated countercorollary inverse."""
-        adm = tuple(o for o in self.occurrences if o in actor_map)
-        graph = tuple((o, actor_map[o]) for o in adm)
-        inv_f: dict[Any, list[Any]] = defaultdict(list)
-        for o, y in graph:
-            inv_f[_typed_key(y)].append(o)
-        dict_k = {_typed_key(s) for s in insertion_slots}
-        tested = tuple(insertion_slots if candidate_slots is None else candidate_slots)
-        admitted_inv, rejected = {}, {}
+        """Certify an inverse for a permitted slot with one exact source and no unresolved outputs."""
+        actions = {_typed_key(o): y for o, y in actor_map.items()}
+        rows = tuple((i, o, actions[_typed_key(o)]) for i, o in enumerate(self.occurrences)
+                     if _typed_key(o) in actions)
+        graph = tuple((o, y) for i, o, y in rows)
+        inv_f: dict[Any, list[int]] = defaultdict(list)
+        unresolved = tuple((i, y) for i, o, y in rows if _is_non_equating(y))
+        for i, o, y in rows:
+            if not _is_non_equating(y):
+                inv_f[_typed_key(y)].append(i)
+        permitted = tuple(insertion_slots)
+        allowed = set(map(_typed_key, permitted))
+        tested = permitted if candidate_slots is None else tuple(candidate_slots)
+        plain = len(set(tested)) == len(set(map(_typed_key, tested)))
+        admitted_inv, rejected, decisions = {}, {}, []
         for slot in tested:
             sk = _typed_key(slot)
-            fib = tuple(inv_f.get(sk, ()))
-            if sk not in dict_k:
-                rejected[slot] = "not-scene-dictated-insertion-slot"
-            elif len(fib) != 1:
-                rejected[slot] = "non-singleton-countercorollary-fiber"
-            else:
-                admitted_inv[slot] = fib[0]
-        return {"admitted_sources": adm, "outward_graph": graph, "graph_converse": tuple((y, o) for o, y in graph),
-                "admitted_inverse_insertions": admitted_inv, "rejected_insertions": rejected}
+            hits = tuple(inv_f.get(sk, ()))
+            # A one-sided bound can rule a numerical candidate out. Equality
+            # at its boundary stays possible; the row still lacks an exact output.
+            unknown = tuple(i for i, bound in unresolved
+                            if not (type(slot) in (int, Fraction) and
+                                    (isinstance(bound, AtLeast) and slot < bound.bound or
+                                     isinstance(bound, AtMost) and slot > bound.bound)))
+            reasons = []
+            if sk not in allowed:
+                reasons.append("not-scene-dictated-insertion-slot")
+            if _is_non_equating(slot):
+                reasons.append("unavailable-slot")
+            elif len(hits) > 1:
+                reasons.append("non-singleton-countercorollary-fiber")
+            elif not hits and not unknown:
+                reasons.append("no-active-source")
+            if unknown:
+                reasons.append("incomplete-output-evidence")
+            decisions.append({"slot": slot, "permitted": sk in allowed, "source_rows": hits,
+                              "open_rows": unknown, "reasons": tuple(reasons),
+                              "inverse_row": None if reasons else hits[0]})
+            if plain:
+                if reasons:
+                    rejected[slot] = reasons[0]
+                else:
+                    admitted_inv[slot] = self.occurrences[hits[0]]
+        return {"admitted_sources": tuple(o for o, y in graph), "outward_graph": graph,
+                "graph_converse": tuple((y, o) for o, y in graph), "source_arrows": rows,
+                "slot_decisions": tuple(decisions),
+                "admitted_inverse_insertions": admitted_inv if plain else None,
+                "rejected_insertions": rejected if plain else None}
 
     # --- Projection, Join, Marginals, Topology, Bisimulation, Filtration, Involution, Flux, Dispersion ---
 
@@ -1839,9 +1913,10 @@ class Whole:
             "asymmetric": (P - A) != (A - P),
         }
 
-    def reveal_ten_dimensions(self, anchor_idx: int = 0) -> dict[str, Any]:
-        """Simultaneous O(n) all-roles projection of this Whole across all 10 relational dimensions."""
-        core = self.object_free_core()
+    def reveal_ten_dimensions(self, anchor_idx: int = 0, *,
+                              role_sorts: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """Report ten views of the same rows, using the supplied sorts for cross-column equality."""
+        core = self.object_free_core(role_sorts=role_sorts)
         ai = self.anti_incidence(materialize=False)
         defect_matrix = {(a, b): self.defect_size(a, b) for a in self.roles for b in self.roles if a != b}
         regime_matrix = {
@@ -1897,7 +1972,8 @@ class Whole:
         else:
             inspected_spec = self.infranegative_spectrum(inspected_pair[0], inspected_pair[1], anchor_idx)
         return {
-            "1_Nominal": {"occurrence_count": core["occurrence_count"], "distinct_tuples": core["distinct_tuple_count"]},
+            "1_Nominal": {"occurrence_count": core["occurrence_count"], "distinct_tuples": core["distinct_tuple_count"],
+                          "joint_incidence": core["joint_incidence"]},
             "2_Ordinal": {"functional_dependencies": core["functional_dependencies"], "lattice_size": core["lattice_size"]},
             "3_Temporal": {
                 "roles": self.roles,

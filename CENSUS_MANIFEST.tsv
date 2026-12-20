@@ -1,8 +1,8 @@
 lineage	sha16	size	mtime	axiom_hits	rule_hits	rel10_count	rel10_dims	path
-L8_AXIOMS_Current_Release	cf35bbfcb6c3b8f3	27799	1797796703	7	3	0		INDEX.md
+L8_AXIOMS_Current_Release	ed5a25404509698d	27820	1797798076	7	3	0		INDEX.md
 L8_AXIOMS_Current_Release	97a171783ce1c48d	10761	1797749214	0	0	0		LICENSE
 L8_AXIOMS_Current_Release	69d7b60d2426cee4	1520	1797749214	0	0	0		NOTICE
-L8_AXIOMS_Current_Release	cca5f3465aeb7fad	12419	1797796703	3	1	0		README.md
+L8_AXIOMS_Current_Release	7cb32489175119e5	12429	1797798076	3	1	0		README.md
 L8_AXIOMS_Current_Release	063e70ae419b9138	9275	1797749214	0	3	0		atlas/DISCIPLINE.md
 L8_AXIOMS_Current_Release	162e4f16223370d6	34332	1797749214	5	4	0		atlas/MISUNDERSTANDINGS.md
 L8_AXIOMS_Current_Release	722d456bfaab673e	25774	1797749214	2	2	0		atlas/OPEN_FRONTIERS.md
@@ -15,7 +15,7 @@ L8_AXIOMS_Current_Release	80a43248db8edfa5	12837	1797749214	4	1	0		axioms/inform
 L8_AXIOMS_Current_Release	bb861b907f593815	13449	1797749214	5	1	0		axioms/paired_evidence_and_exclusion.md
 L8_AXIOMS_Current_Release	877fcffe64e52e52	20922	1797749214	6	2	0		axioms/partial_offset_continuum.md
 L8_AXIOMS_Current_Release	f775af8cbdddeaab	14416	1797749214	5	2	0		axioms/refinement_holonomy_and_torsion.md
-L8_AXIOMS_Current_Release	315bbcec4652cff7	30556	1797749214	9	2	0		axioms/relational_whole.md
+L8_AXIOMS_Current_Release	e28e7dfa18caccf3	32179	1797798043	9	2	0		axioms/relational_whole.md
 L8_AXIOMS_Current_Release	c3dd5fb21a378d5a	69522	1797749214	6	3	0		axioms/residual_closure.md
 L8_AXIOMS_Current_Release	3a066e816b288957	15242	1797749214	5	1	0		axioms/sectioned_quotient_folds.md
 L8_AXIOMS_Current_Release	4b20c689cc676816	13217	1797749214	5	3	0		axioms/source_substantiation.md
@@ -32,14 +32,14 @@ L8_AXIOMS_Current_Release	596da9a469b5132c	36933	1797749214	0	0	0		pure_relation
 L8_AXIOMS_Current_Release	0477efd85f01c0e4	37220	1797749214	0	0	0		pure_relations/completion_info_and_logic.py
 L8_AXIOMS_Current_Release	f62a1e3774373b31	82889	1797749214	0	0	0		pure_relations/dynamics_and_holonomy.py
 L8_AXIOMS_Current_Release	3bc6db703fae8d4f	81087	1797749214	0	0	0		pure_relations/incidence_and_codes.py
-L8_AXIOMS_Current_Release	bfc16cf6a177cd6a	380088	1797796475	0	14	0		pure_relations/kernel.py
+L8_AXIOMS_Current_Release	5fa454268a36333a	384753	1797798010	0	14	0		pure_relations/kernel.py
 L8_AXIOMS_Current_Release	939b603438069ef8	44410	1797749214	3	1	0		pure_relations/misunderstandings.py
 L8_AXIOMS_Current_Release	169d478b4d06a5ab	15701	1797749214	0	0	0		pure_relations/physical_constants.py
 L8_AXIOMS_Current_Release	4dcf49cee5590ace	65008	1797749214	0	0	0		pure_relations/spectral_and_analysis.py
 L8_AXIOMS_Current_Release	2728bc6ae974c8b5	23914	1797749214	0	0	0		pure_relations/terminology.py
 L8_AXIOMS_Current_Release	21d86f5adc49f826	71935	1797749214	0	0	0		pure_relations/timing_rhythm_and_differentials.py
 L8_AXIOMS_Current_Release	bfba043110c6dda8	97216	1797749214	0	2	0		pure_relations/universal_transitions.py
-L8_AXIOMS_Current_Release	6611c2c538cc0349	433907	1797796475	5	2	0		pure_relations/verify.py
+L8_AXIOMS_Current_Release	55ff79b0ebaed879	437393	1797798010	5	2	0		pure_relations/verify.py
 L8_AXIOMS_Current_Release	a1ede2e50e341c65	26931	1797749214	0	8	0		relations/arithmetic_cyclotomy_and_transducers.md
 L8_AXIOMS_Current_Release	b13a0024aa7268fa	12799	1797749214	0	2	0		relations/ascii_sesscii_and_boundary_delimiters.md
 L8_AXIOMS_Current_Release	f76d282e6bfb9f8a	26390	1797749214	0	2	0		relations/codes_trace_algebra_and_combinatorics.md
@@ -68,4 +68,4 @@ L8_AXIOMS_Current_Release	8f022dd2bf0387ac	55753	1797749214	0	0	0		terminology/O
 L8_AXIOMS_Current_Release	6fc1e53933e0955a	29770	1797749214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
 L8_AXIOMS_Current_Release	1b09fb8d8deada69	27741	1797792459	0	0	0		verification/probes.py
-L8_AXIOMS_Current_Release	d4759cc640afa5d3	33860	1797789373	1	7	0		verification/self_audit_axioms.py
+L8_AXIOMS_Current_Release	933d7c249b3d4326	34343	1797798136	1	7	0		verification/self_audit_axioms.py

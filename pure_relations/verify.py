@@ -43,6 +43,32 @@ def run_verification() -> bool:
     core = w_mult.object_free_core()
     check("W03_NTWhole_CoreMultiplicity", len(w_mult.nt_whole().occurrences) == 20 and core["multiplicity_spectrum"] == (1, 1, 1, 2) and core["lattice_size"] >= 4, "Multiplicity (1,1,1,2) & lattice preserved; 20 ordered pairs in nt_whole")
 
+    # Independent column names can erase the difference between = and !=.
+    shared = {"left": "X", "right": "X"}
+    separate = {"left": "X", "right": "Y"}
+    diagonal = Whole.from_tuples(tuple(shared), [(0,0),(1,1)])
+    crossed = Whole.from_tuples(tuple(shared), [(0,1),(1,0)])
+    renamed = Whole.from_tuples(tuple(shared), [("a","b"),("b","a")])
+    typed_pair = Whole.from_tuples(tuple(shared), [(False,0),(False,0),(0,False)])
+    incomplete_pair = Whole.from_tuples(tuple(shared), [(VOID,0),(1,AtLeast(1))])
+    unoccupied = Whole.from_tuples(tuple(shared), [(0,0)],
+        {"left": (0, 7, 8, AtMost(2)), "right": (0, 7, 9)})
+    def shared_incidence(w, sorts=shared):
+        return w.object_free_core(role_sorts=sorts)["joint_incidence"]
+    check("W03a_SharedSortIncidence",
+          diagonal.object_free_core() == crossed.object_free_core()
+          and shared_incidence(diagonal, separate) == shared_incidence(crossed, separate)
+          and shared_incidence(diagonal) != shared_incidence(crossed) == shared_incidence(renamed)
+          and shared_incidence(typed_pair)["rows"] == ((0,1),(0,1),(1,0))
+          and not shared_incidence(incomplete_pair)["all_cells_exact"]
+          and len(shared_incidence(incomplete_pair)["unresolved_cells"]) == 2
+          and shared_incidence(unoccupied)["unused_in_roles"]["X"] == ((0,), (0, 1), (1,))
+          and shared_incidence(unoccupied)["all_cells_exact"]
+          and shared_incidence(unoccupied)["unresolved_carriers"] == ((0, AtMost(2)),)
+          and diagonal.reveal_ten_dimensions(role_sorts=shared)["1_Nominal"]["joint_incidence"] == shared_incidence(diagonal)
+          and not w_mult.object_free_core(1)["lattice_complete"],
+          "One common sort preserves equality across places and explicit gaps in evidence")
+
     w_mod = Whole.from_epimorphisms(range(12), {"m2": lambda x: x % 2, "m3": lambda x: x % 3, "m4": lambda x: x % 4, "m6": lambda x: x % 6})
     check("W04_MutualAvail_Acquisition", w_mod.availability("m4", "m2")["available"] and not w_mod.availability("m2", "m4")["available"]
           and w_mod.availability(["m2", "m3"], "m6")["mutually_available"] and w_mod.minimal_acquisition(["m2"], "m6")["minimal_role_sets"] == (frozenset({"m3"}),),
@@ -98,6 +124,31 @@ def run_verification() -> bool:
     ao = w_sa.actor_outward({"a": "s1", "b": "s2", "c": "s2", "d": "s3"}, ("s1", "s2"), ("s1", "s2", "s3"))
     check("W09_Bidirectional_SceneActor", set(w_sa.occurrences) == {"a", "b", "c"} and len(excl) == 2 and ao["admitted_inverse_insertions"] == {"s1": "a"}
           and ao["rejected_insertions"] == {"s2": "non-singleton-countercorollary-fiber", "s3": "not-scene-dictated-insertion-slot"}, "Scene inward + singleton countercorollary gate exact")
+
+    pair = Whole(("A", "B"), ("place",), [(3,), (4,)])
+    once = pair.actor_outward({"A": 3, "B": 4}, iter((3, 4)))
+    split = pair.actor_outward({"A": False, "B": 0}, (False, 0))
+    unsure = pair.actor_outward({"A": VOID, "B": 0}, (VOID, 0), (VOID, 0, 1))
+    absent = pair.actor_outward({"B": 0}, (0, 1), (1, 2))
+    above = pair.actor_outward({"A": 3, "B": AtLeast(4)}, (3, 4))
+    below = pair.actor_outward({"A": 3, "B": AtMost(2)}, (3, 2))
+    repeated = Whole(("A", "A"), ("place",), [(3,), (4,)]).actor_outward({"A": 0}, (0,))
+    cuts = Whole((False, 0, 0), ("x",), [(1,), (2,), (3,)]).scene_decisions({"p": [0], "q": iter((0,))})
+    check("W09a_ContactEvidence",
+          once["admitted_inverse_insertions"] == {3: "A", 4: "B"}
+          and split["admitted_inverse_insertions"] is None
+          and tuple(d["inverse_row"] for d in split["slot_decisions"]) == (0, 1)
+          and unsure["admitted_inverse_insertions"] == {}
+          and unsure["slot_decisions"][1]["open_rows"] == (0,)
+          and len(unsure["slot_decisions"][2]["reasons"]) == 2
+          and absent["slot_decisions"][0]["reasons"] == ("no-active-source",)
+          and all(r["admitted_inverse_insertions"] == {3: "A"}
+                  and r["slot_decisions"][1]["open_rows"] == (1,) for r in (above, below))
+          and len(absent["slot_decisions"][1]["reasons"]) == 2
+          and repeated["slot_decisions"][0]["source_rows"] == (0, 1)
+          and repeated["slot_decisions"][0]["inverse_row"] is None
+          and cuts["kept_rows"] == (0,) and cuts["reasons_by_row"] == ((), ("p","q"), ("p","q")),
+          "One-shot permissions, typed rows, missing observations and overlapping exclusions")
 
     ctx = Whole([0, 1, 2, 3], ["obs"], [("A",), ("B",), ("A",), ("B",)]).contextual_partition({"step": lambda s: {0: 1, 2: 1, 1: 0, 3: 3}[s]}, ["obs"])
     check("W10_ContextualBisim_SepWord", {frozenset(c) for c in ctx["classes"]} == {frozenset({0, 2}), frozenset({1}), frozenset({3})} and ctx["separating_words"][(1, 3)] == ("step",), "Exact bisimulation & shortest separating word")

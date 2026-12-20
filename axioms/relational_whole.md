@@ -40,6 +40,14 @@
 
 ---
 
+### Equality across places
+
+Supply the same sort name for columns that admit only a common renaming, for example `object_free_core(role_sorts={"left":"X","right":"X"})`. At fixed row and column positions, the first occurrence of each exact value assigns its code throughout that sort. The report also records which columns admit each used value, and the column memberships of every unused exact value. For exact carriers this characterizes renaming in both directions. Matching used codes identifies the corresponding values, and matching unused memberships permits a bijection on the rest. Any such renaming preserves all three records. The nominal view in `reveal_ten_dimensions` accepts the same sorts.
+
+For example, rows `(0,0),(1,1)` and `(0,1),(1,0)` have identical partitions in each column. A common renaming preserves equality within a row, so it cannot take the first table to the second. Independent column renamings can. A declared carrier may also contain a bound at a place no row occupies. The report lists these declarations separately from unresolved occupied cells. An exact table can still have an incompletely specified carrier.
+
+For the reverse lookup in `actor_outward`, an exact output of 3 and another output bounded below by 4 leave exactly one possible source for a permitted 3. At a lower bound of 3 the other row remains possible. Each candidate retains all reasons, source row indices and unresolved row indices. Repeating a source label creates separate rows. The row-by-row `scene_decisions` also retains overlapping exclusions and distinguishes the Boolean value `False` from the number 0.
+
 ## 2. Universal Laws (Derived With Reasons)
 
 1. **Active Exclusion Return, Blocker Involution, Dual Wholes & Mutual-Complement Covers:**

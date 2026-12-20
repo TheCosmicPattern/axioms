@@ -36,7 +36,7 @@ A footing is often a phrase built around one of those words rather than the bare
 
 | piece | what it is & where to open it | tier | footing | status | its check, and what it reports |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `A1-PURE-RELATIONS` | Zero-float exact-arithmetic Python library ([`pure_relations/`](pure_relations/), [`README.md`](README.md)) | I | **unconditional** | `READY` | `--verify 451/451, probes 32/32, self_audit 9/9` |
+| `A1-PURE-RELATIONS` | Zero-float exact-arithmetic Python library ([`pure_relations/`](pure_relations/), [`README.md`](README.md)) | I | **unconditional** | `READY` | `--verify 453/453, probes 32/32, self_audit 9/9` |
 | `A2-16-LIES` | 16 standalone vanilla-Python counterexamples ([`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md)) | I | **unconditional** | `READY` | `verify_shipping_pack.py (snippets run under -B and -B -O)` |
 
 The names in the first column are the author's filing labels; they carry no meaning beyond letting two documents refer to the same piece. The last column names the check and, where it was recorded, what a passing run prints: a figure such as `12/12` means *run that file and expect it to report that many of that many*, and a check whose run prints more than one such line lists each. `README.md` gives the exact command line, the interpreter it needs, and how long it takes.
