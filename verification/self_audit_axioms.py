@@ -596,6 +596,15 @@ def gate_7_meta_whole_and_manifest(
     }, errors
 
 
+def completed_suite_count(output: str, label: str, unit: str) -> int:
+    """Require one report in which every case ran and passed."""
+    rows = re.findall(rf"^{label}: +(\d+)/(\d+) +{unit} passed\b", output, re.MULTILINE)
+    if len(rows) != 1:
+        return 0
+    passed, total = map(int, rows[0])
+    return passed if passed == total else 0
+
+
 def gate_8_subprocess_suites() -> tuple[bool, int, int, list[str]]:
     errors: list[str] = []
     v_proc = subprocess.run(
@@ -605,12 +614,9 @@ def gate_8_subprocess_suites() -> tuple[bool, int, int, list[str]]:
         text=True,
         check=False,
     )
-    v_passed = 0
-    m_v = re.search(r"SUMMARY:\s*(\d+)/(\d+)\s+multi-epimorphic checks passed", v_proc.stdout)
-    if v_proc.returncode != 0 or not m_v or m_v.group(1) != m_v.group(2):
+    v_passed = completed_suite_count(v_proc.stdout, "SUMMARY", "multi-epimorphic checks")
+    if v_proc.returncode != 0 or not v_passed:
         errors.append(f"python3 -B -m pure_relations --verify failed (rc={v_proc.returncode})")
-    else:
-        v_passed = int(m_v.group(1))
 
     p_proc = subprocess.run(
         [sys.executable, "-B", str(ROOT / "verification" / "probes.py")],
@@ -619,12 +625,9 @@ def gate_8_subprocess_suites() -> tuple[bool, int, int, list[str]]:
         text=True,
         check=False,
     )
-    p_passed = 0
-    m_p = re.search(r"Summary:\s*(\d+)/(\d+)\s+probes passed", p_proc.stdout)
-    if p_proc.returncode != 0 or not m_p or m_p.group(1) != m_p.group(2):
+    p_passed = completed_suite_count(p_proc.stdout, "Summary", "probes")
+    if p_proc.returncode != 0 or not p_passed:
         errors.append(f"verification/probes.py failed (rc={p_proc.returncode})")
-    else:
-        p_passed = int(m_p.group(1))
 
     return len(errors) == 0, v_passed, p_passed, errors
 
@@ -641,8 +644,8 @@ def gate_9_cleanroom_isolation(expected_verify: int) -> tuple[bool, list[str]]:
             text=True,
             check=False,
         )
-        m_v = re.search(r"SUMMARY:\s*(\d+)/(\d+)\s+multi-epimorphic checks passed", v_proc.stdout)
-        if v_proc.returncode != 0 or not m_v or int(m_v.group(1)) != expected_verify:
+        isolated_count = completed_suite_count(v_proc.stdout, "SUMMARY", "multi-epimorphic checks")
+        if v_proc.returncode != 0 or not isolated_count or isolated_count != expected_verify:
             errors.append(f"Clean-room --verify failed in isolated tempdir (rc={v_proc.returncode})")
 
         for flag in (
