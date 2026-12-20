@@ -549,8 +549,13 @@ class ContinuousEquipoiseAndCavitationEngine:
 
     @classmethod
     def substance_relation_moment_det(cls, nodes: Sequence[Any], weights: Sequence[Any], order_n: int) -> dict[str, Any]:
-        """Compute shifted moment matrix H_n determinant over Q and verify exact
-        substance-times-relation minor expansion sum_{|S|=n} (prod w_j) prod_{i<j}(t_i - t_j)^2."""
+        """Compute the determinant of H[i,j] = sum(w*t**(i+j)) over Q.
+
+        A minor contributes its product of weights times its squared
+        Vandermonde determinant. With nonnegative weights every term is
+        nonnegative, and a term is positive exactly when its n locations
+        are distinct and occupied by positive weights. Signed weights may cancel.
+        """
         ts = [cls._to_Q(t) for t in nodes]
         ws = [cls._to_Q(w) for w in weights]
         n = _exact_int(order_n)

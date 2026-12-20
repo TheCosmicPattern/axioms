@@ -5466,14 +5466,25 @@ def run_verification() -> bool:
     # Q10: Substance-times-relation moment determinant det(H_n) & complex conjugate-pair sign-flip failing twin
     _q10_r2 = ContinuousEquipoiseAndCavitationEngine.substance_relation_moment_det([1, 3, 6, 10], [2, 5, 3, 7], 2)
     _q10_r3 = ContinuousEquipoiseAndCavitationEngine.substance_relation_moment_det([1, 3, 6, 10], [2, 5, 3, 7], 3)
+    # The same positive masses have the same first moment in these two
+    # arrangements. Strict positivity depends on distinct occupied locations.
+    _q10_weights = [31, 224]
+    _q10_common = [Fraction(1,16)] * 2
+    _q10_separate = [Fraction(1,2), Fraction(1,512)]
+    _q10_common_det = ContinuousEquipoiseAndCavitationEngine.substance_relation_moment_det(_q10_common, _q10_weights, 2)
+    _q10_separate_det = ContinuousEquipoiseAndCavitationEngine.substance_relation_moment_det(_q10_separate, _q10_weights, 2)
     # Conjugate pair t = 1 +/- 2i with equal weight 1 -> m0=2, m1=2, m2=1*(1-4+4i)+1*(1-4-4i)=-6 -> det(H_2) = 2*(-6) - 4 = -16 < 0!
     _q10_conj_det = det_Q([[Fraction(2), Fraction(2)], [Fraction(2), Fraction(-6)]])
     check(
         "Q10_SubstanceTimesRelationMomentDet",
         _q10_r2["exact_match"] and _q10_r2["strictly_positive"]
         and _q10_r3["exact_match"] and _q10_r3["strictly_positive"]
+        and sum(w*(a-b) for w,a,b in zip(_q10_weights,_q10_common,_q10_separate)) == 0
+        and _q10_common_det["det_moment"] == 0 and _q10_common_det["exact_match"]
+        and _q10_separate_det["det_moment"] == 31*224*(_q10_separate[0]-_q10_separate[1])**2
+        and _q10_separate_det["exact_match"]
         and _q10_conj_det == Fraction(-16) and _q10_conj_det < 0,
-        "Exact det(H_n) == sum (prod w_k) prod (t_i-t_j)^2 > 0 on real nodes vs conjugate-pair det = -16 < 0",
+        "For positive weights on real nodes, the order-n determinant is positive exactly when at least n locations are distinct. Repeated nodes can give zero; the conjugate example gives -16.",
     )
 
     # Q11: Constructive nested-void cavitation rank-1 positive-definite lift K_N >= 1 & 3-state out-of-scope character filter
