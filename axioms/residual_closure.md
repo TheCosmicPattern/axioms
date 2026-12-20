@@ -245,7 +245,7 @@ $|L\bmod m|=m^{n-r},\qquad |\ker(A\bmod m)|=m^{n-r}\prod_{i=1}^r\gcd(d_i,m).$
 
 These counts are exact: in the first scene the first $r$ coordinates of an integral solution are zero and the others are arbitrary; in the second each diagonal congruence has the stated number of residues. Their difference counts the residue patterns with no exact lift. At $A=(2,-2)$ and $m=2$, all four patterns satisfy the congruence but only (even, even) and (odd, odd) have exact lifts. Equations with nonzero integral right-hand sides admit the same lift description translated by a particular integral solution, when one exists. The Smith coordinates are an instrument; no change of basis is a change to the actual law.
 
-**Realign the exact relation and its reading.** Let $Ax=b$ be required over the integers and let $p$ be a reported residue modulo $m$ with $Ap\equiv b\pmod m$. At any representative $\widehat p$, form the integer residual
+**Realign the exact relation and its reading.** Let $Ax=b$ be required over the integers, with $s$ rows of $A$, and let $p$ be a reported residue modulo $m$ with $Ap\equiv b\pmod m$. At any representative $\widehat p$, form the integer residual
 
 $d=\frac{b-A\widehat p}{m},\qquad [d]\in\mathbb Z^r/A\mathbb Z^n$
 
