@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import json
+import re
 from pathlib import Path
 import sys
 from typing import Any, Mapping, Sequence
@@ -267,11 +268,16 @@ def _cli_audit_table(
             raise ValueError("max_rows must be >= 1")
 
     rows: list[dict[str, Any]] = []
-    with open(path, "r", encoding="utf-8", newline="") as fh:
+    # The text decoder may buffer bytes from later records. Validate UTF-8
+    # when a field participates so --max-rows also bounds input errors.
+    invalid_byte = re.compile(r"[\udc80-\udcff]")
+    with open(path, "r", encoding="utf-8", errors="surrogateescape", newline="") as fh:
         reader = csv.DictReader(fh, delimiter=delim)
         if not reader.fieldnames:
             raise ValueError("Table file has no header row")
         fieldnames = list(reader.fieldnames)
+        if any(invalid_byte.search(h) for h in fieldnames):
+            raise ValueError("Table header contains invalid UTF-8")
         if any(h is None or str(h).strip() == "" for h in fieldnames):
             raise ValueError("Table header contains an empty column name")
         if len(set(fieldnames)) != len(fieldnames):
@@ -280,13 +286,16 @@ def _cli_audit_table(
             raise ValueError(f"Table header contains duplicate column names: {dups}")
         if target not in fieldnames:
             raise ValueError(f"Target column '{target}' not found in headers: {fieldnames}")
-        for idx, raw_row in enumerate(reader):
-            if max_rows is not None and idx >= max_rows:
+        while max_rows is None or len(rows) < max_rows:
+            raw_row = next(reader, None)
+            if raw_row is None:
                 break
             if None in raw_row:
-                raise ValueError(f"Row {idx + 2} has extra columns beyond the {len(fieldnames)} headers")
+                raise ValueError(f"Record ending on line {reader.line_num} has extra columns beyond the {len(fieldnames)} headers")
             if any(raw_row[col] is None for col in fieldnames):
-                raise ValueError(f"Row {idx + 2} has fewer columns than the {len(fieldnames)} headers")
+                raise ValueError(f"Record ending on line {reader.line_num} has fewer columns than the {len(fieldnames)} headers")
+            if any(invalid_byte.search(v) for v in raw_row.values()):
+                raise ValueError(f"Record ending on line {reader.line_num} contains invalid UTF-8")
             rows.append({col: _cli_parse_cell(raw_row[col]) for col in fieldnames})
     if not rows:
         raise ValueError("Table contains zero data rows")

@@ -57,6 +57,15 @@ jobs:
               path.write_text("__extra__,out\n" + row + "\n", encoding="utf-8")
               refused = subprocess.run(command, capture_output=True, text=True)
               assert refused.returncode == 2 and reason in refused.stderr
+          # A prefix remains readable when a later record cannot be parsed.
+          import csv
+          for suffix, reason in ((b'x' * (csv.field_size_limit() + 1) + b',1\n', 'field limit'),
+                                 (b'\xff,1\n', 'invalid UTF-8'), (b'c\n', 'line 4')):
+              path.write_bytes(b'x,out\n"a\nb",0\n' + suffix)
+              prefix = json.loads(subprocess.check_output(command + ["--max-rows", "1"], text=True))
+              assert prefix["rows_audited"] == 1
+              refused = subprocess.run(command, capture_output=True, text=True)
+              assert refused.returncode == 2 and reason in refused.stderr
           # The observations coincide on one row. Completing the missing input
           # either way can change whether it distinguishes the two targets.
           for entry, expected in (("", "holds_on_joint_rows"), ("1", "contradicted"),

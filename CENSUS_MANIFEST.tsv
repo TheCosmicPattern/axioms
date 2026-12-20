@@ -27,7 +27,7 @@ L8_AXIOMS_Current_Release	62a4574b2c6ba3e9	185	1797749214	0	0	0		pure_relations/
 L8_AXIOMS_Current_Release	55d65542228b116f	29650	1797749214	0	0	0		pure_relations/_primitives.py
 L8_AXIOMS_Current_Release	a5613c2d547d227b	101322	1797792435	0	0	0		pure_relations/algebra_and_geometry.py
 L8_AXIOMS_Current_Release	72f082892e6b509d	44135	1797749214	0	0	0		pure_relations/ascii_sesscii_and_silicon.py
-L8_AXIOMS_Current_Release	01804bd7e4a3af17	80807	1797793399	2	0	0		pure_relations/cli.py
+L8_AXIOMS_Current_Release	7cc7fb1f0e6c920b	81415	1797794464	2	0	0		pure_relations/cli.py
 L8_AXIOMS_Current_Release	596da9a469b5132c	36933	1797749214	0	0	0		pure_relations/collatz_and_transport.py
 L8_AXIOMS_Current_Release	0477efd85f01c0e4	37220	1797749214	0	0	0		pure_relations/completion_info_and_logic.py
 L8_AXIOMS_Current_Release	f62a1e3774373b31	82889	1797749214	0	0	0		pure_relations/dynamics_and_holonomy.py
