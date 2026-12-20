@@ -27,7 +27,7 @@ L8_AXIOMS_Current_Release	62a4574b2c6ba3e9	185	1797749214	0	0	0		pure_relations/
 L8_AXIOMS_Current_Release	55d65542228b116f	29650	1797749214	0	0	0		pure_relations/_primitives.py
 L8_AXIOMS_Current_Release	a5613c2d547d227b	101322	1797792435	0	0	0		pure_relations/algebra_and_geometry.py
 L8_AXIOMS_Current_Release	72f082892e6b509d	44135	1797749214	0	0	0		pure_relations/ascii_sesscii_and_silicon.py
-L8_AXIOMS_Current_Release	8da0854f3fbcaa51	80673	1797792840	2	0	0		pure_relations/cli.py
+L8_AXIOMS_Current_Release	01804bd7e4a3af17	80807	1797793399	2	0	0		pure_relations/cli.py
 L8_AXIOMS_Current_Release	596da9a469b5132c	36933	1797749214	0	0	0		pure_relations/collatz_and_transport.py
 L8_AXIOMS_Current_Release	0477efd85f01c0e4	37220	1797749214	0	0	0		pure_relations/completion_info_and_logic.py
 L8_AXIOMS_Current_Release	f62a1e3774373b31	82889	1797749214	0	0	0		pure_relations/dynamics_and_holonomy.py
@@ -53,7 +53,7 @@ L8_AXIOMS_Current_Release	75a72270b6371877	13003	1797749214	0	5	0		relations/gal
 L8_AXIOMS_Current_Release	ab22534fdef41660	17871	1797749214	0	1	0		relations/grammar_scripts_and_operator_dissolution.md
 L8_AXIOMS_Current_Release	88d3da6aef666e34	11403	1797749214	0	3	0		relations/heat_flow_equipoise_and_cavitation.md
 L8_AXIOMS_Current_Release	025b234097c9d0fe	12852	1797749214	0	3	0		relations/logic_categories_games_and_optimization.md
-L8_AXIOMS_Current_Release	6921237497d6b3cf	13252	1797749214	2	2	0		relations/measure_probability_and_martingales.md
+L8_AXIOMS_Current_Release	4378da360426794e	13753	1797793420	2	2	0		relations/measure_probability_and_martingales.md
 L8_AXIOMS_Current_Release	b9cd5684a9290285	13370	1797749214	0	1	0		relations/physical_constants_and_dimensional_incidence.md
 L8_AXIOMS_Current_Release	eebdba32d03ed5f4	15912	1797749214	0	1	0		relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md
 L8_AXIOMS_Current_Release	19b063b02c100363	21338	1797749214	0	3	0		relations/residual_transport_and_compactification_walls.md

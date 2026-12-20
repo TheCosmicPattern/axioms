@@ -73,6 +73,21 @@ jobs:
           assert report["known_target_scope"] == "no_joint_rows"
           pairs = [item["columns"] for item in report["partial_comparisons"]]
           assert ["a,b", "c"] in pairs and ["a", "b,c"] in pairs
+          markov = ["pure-relations", "--audit-markov"]
+          dense = '[["1/2","1/2"],[0,1]]'
+          edges = '{"n":2,"transitions":[[0,0,"1/4"],[0,0,"1/4"],[0,1,"1/2"],[1,1,1]]}'
+          names = '{"n":2,"transitions":{"0":{"0":"1/4","00":"1/4"},"00":{"1":"1/2"},"1":{"1":1}}}'
+          reports = [json.loads(subprocess.check_output(markov + [entry], text=True))
+                     for entry in (dense, edges, names)]
+          assert reports[0] == reports[1] == reports[2]
+          assert reports[0]["hitting_times"] == [2]
+          for entry, reason in [
+              ('{"n":2,"transitions":{"0":{"0":1},"00":{"1":1},"1":{"1":1}}}', "does not sum to 1"),
+              ('{"n":2,"transitions":{"0":{"0":1,"0":0,"1":1},"1":{"1":1}}}', "Duplicate JSON member"),
+              ('{"n":1,"transitions":{"1":{},"0":{"0":1}}}', "out of range"),
+          ]:
+              result = subprocess.run(markov + [entry], capture_output=True, text=True)
+              assert result.returncode == 2 and reason in result.stderr
           PY
       - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
         run: |

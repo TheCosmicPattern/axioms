@@ -83,7 +83,15 @@ def _cli_load_json_exact(spec: str) -> Any:
             text = fh.read()
     else:
         text = spec
-    return json.loads(text, parse_float=Fraction)
+    def distinct_members(pairs):
+        members = {}
+        for name, value in pairs:
+            if name in members:
+                raise ValueError(f"Duplicate JSON member {name!r}")
+            members[name] = value
+        return members
+
+    return json.loads(text, parse_float=Fraction, object_pairs_hook=distinct_members)
 
 
 def _cli_parse_cell(raw: str) -> Any:
@@ -471,26 +479,24 @@ def _cli_audit_markov(spec: str) -> dict[str, Any]:
     if isinstance(raw, Mapping) and "transitions" in raw and "n" in raw:
         n_s = _exact_int(raw["n"])
         tr_raw = raw["transitions"]
+        tr_list: list[tuple[int, int, Fraction]] = []
         if isinstance(tr_raw, Mapping):
-            tr_map: dict[int, dict[int, Fraction]] = {}
             for u_s, targets in tr_raw.items():
                 if not isinstance(targets, Mapping):
                     raise ValueError(f"Transition targets for state {u_s!r} must be a JSON object")
-                u_i = _exact_int(int(u_s)) if isinstance(u_s, str) else _exact_int(u_s)
-                tr_map[u_i] = {
-                    (_exact_int(int(v_s)) if isinstance(v_s, str) else _exact_int(v_s)): _cli_parse_scalar_Q(p_s)
-                    for v_s, p_s in targets.items()
-                }
-            analyzer = ExactMarkovAnalyzer.from_sparse(n_s, tr_map)
+                u_i = int(u_s)
+                if not 0 <= u_i < n_s:
+                    raise ValueError(f"State {u_s!r} out of range 0..{n_s - 1}")
+                tr_list.extend((u_i, int(v_s), _cli_parse_scalar_Q(p_s))
+                               for v_s, p_s in targets.items())
         elif isinstance(tr_raw, list):
-            tr_list: list[tuple[int, int, Fraction]] = []
             for edge in tr_raw:
                 if not isinstance(edge, list) or len(edge) != 3:
                     raise ValueError("Each sparse transition entry must be a 3-element list [u, v, p]")
                 tr_list.append((_exact_int(edge[0]), _exact_int(edge[1]), _cli_parse_scalar_Q(edge[2])))
-            analyzer = ExactMarkovAnalyzer.from_sparse(n_s, tr_list)
         else:
             raise ValueError("Sparse 'transitions' must be a JSON object or list of [u, v, p] triples")
+        analyzer = ExactMarkovAnalyzer.from_sparse(n_s, tr_list)
     else:
         mat_raw = raw["matrix"] if isinstance(raw, Mapping) and "matrix" in raw else raw
         if not isinstance(mat_raw, list) or not mat_raw or any(not isinstance(row, list) for row in mat_raw):
