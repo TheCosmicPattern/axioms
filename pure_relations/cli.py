@@ -314,7 +314,7 @@ def _cli_audit_table(
 
     avail = whole.availability(known_roles, target)
     defect_n = whole.defect_size(known_roles, target)
-    domain = whole.epimorphic_regime(known_roles, target)["domain_rows"]
+    domain = whole.joint_domain_rows(known_roles, target)
     if defect_n:
         scope = "contradicted"
     elif not domain["both"]:
@@ -411,7 +411,12 @@ def _cli_audit_table(
         "obstruction_witness": avail.get("obstruction_pair"),
         "target_determined_by_all_columns": all_cands_determine,
         "basis_candidate_columns": cand_cols,
+        "all_candidate_joint_rows": whole.joint_domain_rows(cand_cols, target)["both"],
         "minimal_determining_bases": [list(b) for b in minimal_bases],
+        "minimal_basis_domains": [
+            {"columns": list(b), "joint_rows": whole.joint_domain_rows(b, target)["both"]}
+            for b in minimal_bases
+        ],
         "minimal_bases_exhaustive": minimal_bases_exhaustive,
         "minimal_basis_count_bound": (
             len(minimal_bases) if minimal_bases_exhaustive else AtLeast(len(minimal_bases))

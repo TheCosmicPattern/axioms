@@ -810,6 +810,15 @@ class Whole:
             "tautological_from_derivation": taut,
         }
 
+    def joint_domain_rows(self, roles_a: str | Sequence[str], roles_b: str | Sequence[str]) -> dict[str, tuple[int, ...]]:
+        """Index the occurrences where each collection of roles can be compared."""
+        ac, bc = self._cols(roles_a), self._cols(roles_b)
+        domains = [(not self._non_equating_in(i, ac), not self._non_equating_in(i, bc))
+                   for i in range(len(self.rows))]
+        return {name: tuple(i for i, state in enumerate(domains) if state == bits)
+                for name, bits in (("both", (True, True)), ("a_only", (True, False)),
+                                   ("b_only", (False, True)), ("neither", (False, False)))}
+
     def epimorphic_regime(self, roles_a: str | Sequence[str], roles_b: str | Sequence[str]) -> dict[str, Any]:
         """Classifies (q_A, q_B) into the 4 universal joint epimorphism regimes in O(n)."""
         a_to_b = self.defect_size(roles_a, roles_b) == 0
@@ -826,12 +835,7 @@ class Whole:
         )
         j_part = self.kernel_partition(joint_roles)
         joint_nt_count = sum(len(b) * (len(b) - 1) for b in j_part)
-        ac, bc = self._cols(roles_a), self._cols(roles_b)
-        domains = [(not self._non_equating_in(i, ac), not self._non_equating_in(i, bc))
-                   for i in range(len(self.rows))]
-        coverage = {name: tuple(i for i, state in enumerate(domains) if state == bits)
-                    for name, bits in (("both", (True, True)), ("a_only", (True, False)),
-                                       ("b_only", (False, True)), ("neither", (False, False)))}
+        coverage = self.joint_domain_rows(roles_a, roles_b)
         return {"domain_rows": coverage, "regime": regime, "a_determines_b": a_to_b, "b_determines_a": b_to_a, "joint_nt_count": joint_nt_count}
 
     def refinement_tower(self, role_chain: Sequence[str | Sequence[str]]) -> dict[str, Any]:

@@ -82,6 +82,15 @@ jobs:
           assert report["known_target_scope"] == "no_joint_rows"
           pairs = [item["columns"] for item in report["partial_comparisons"]]
           assert ["a,b", "c"] in pairs and ["a", "b,c"] in pairs
+          for y, joint in (("", []), ("0", [0])):
+              path.write_text(f"x,y,out\n0,{y},0\n,1,1\n")
+              report = json.loads(subprocess.check_output(command, text=True))
+              assert report["target_determined_by_all_columns"]
+              assert report["all_candidate_joint_rows"] == joint
+              assert report["minimal_basis_domains"] == [
+                  {"columns": ["x"], "joint_rows": [0]},
+                  {"columns": ["y"], "joint_rows": joint + [1]},
+              ]
           markov = ["pure-relations", "--audit-markov"]
           dense = '[["1/2","1/2"],[0,1]]'
           edges = '{"n":2,"transitions":[[0,0,"1/4"],[0,0,"1/4"],[0,1,"1/2"],[1,1,1]]}'
