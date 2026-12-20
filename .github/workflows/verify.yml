@@ -57,6 +57,22 @@ jobs:
               path.write_text("__extra__,out\n" + row + "\n", encoding="utf-8")
               refused = subprocess.run(command, capture_output=True, text=True)
               assert refused.returncode == 2 and reason in refused.stderr
+          # The observations coincide on one row. Completing the missing input
+          # either way can change whether it distinguishes the two targets.
+          for entry, expected in (("", "holds_on_joint_rows"), ("1", "contradicted"),
+                                  ("0", "holds_on_all_rows")):
+              path.write_text(f"x,y,out\n0,{entry},0\n0,1,1\n", encoding="utf-8")
+              report = json.loads(subprocess.check_output(command + ["--known", "y"], text=True))
+              assert report["known_target_scope"] == expected
+              if not entry:
+                  assert report["basis_candidate_columns"] == ["x", "y"]
+                  assert report["known_target_rows"] == {
+                      "both": [1], "known_only": [], "target_only": [0], "neither": []}
+          path.write_text('"a,b",c,a,"b,c",out\n1,,,,0\n,1,,,1\n,,1,,1\n,,,1,0\n')
+          report = json.loads(subprocess.check_output(command + ["--known", '"a,b",c'], text=True))
+          assert report["known_target_scope"] == "no_joint_rows"
+          pairs = [item["columns"] for item in report["partial_comparisons"]]
+          assert ["a,b", "c"] in pairs and ["a", "b,c"] in pairs
           PY
       - name: Run unit checks, regression probes, shipping snippets, and 9 release gates
         run: |

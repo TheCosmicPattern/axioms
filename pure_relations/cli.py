@@ -287,7 +287,8 @@ def _cli_audit_table(
     stripper = ArtifactStripper(whole)
     dedup = stripper.deduplicate_views()
     if known_spec:
-        known_roles = [c.strip() for c in known_spec.split(",") if c.strip()]
+        known_roles = [c if c in fieldnames else c.strip()
+                       for c in next(csv.reader([known_spec])) if c.strip()]
         for c in known_roles:
             if c not in fieldnames:
                 raise ValueError(f"Known column '{c}' not found in headers")
@@ -296,6 +297,15 @@ def _cli_audit_table(
 
     avail = whole.availability(known_roles, target)
     defect_n = whole.defect_size(known_roles, target)
+    domain = whole.epimorphic_regime(known_roles, target)["domain_rows"]
+    if defect_n:
+        scope = "contradicted"
+    elif not domain["both"]:
+        scope = "no_joint_rows"
+    elif len(domain["both"]) < len(rows):
+        scope = "holds_on_joint_rows"
+    else:
+        scope = "holds_on_all_rows"
 
     # Exact O(n)-per-subset minimal determining basis discovery over canonical non-target columns
     # Choose one observed input per class. A class represented by the target
@@ -371,6 +381,15 @@ def _cli_audit_table(
         "duplicate_redisplay_count": dedup["duplicate_redisplay_count"],
         "redundant_columns": redundant_columns,
         "target_determined_by_known": avail["available"],
+        "known_target_scope": scope,
+        "known_target_rows": {
+            "both": domain["both"], "known_only": domain["a_only"],
+            "target_only": domain["b_only"], "neither": domain["neither"],
+        },
+        "partial_comparisons": [
+            {"columns": [left, right], **comparison}
+            for (left, right), comparison in dedup["partial_comparisons"].items()
+        ],
         "defect_pair_count": defect_n,
         "obstruction_witness": avail.get("obstruction_pair"),
         "target_determined_by_all_columns": all_cands_determine,

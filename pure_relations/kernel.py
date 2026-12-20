@@ -691,7 +691,13 @@ class Whole:
         )
         j_part = self.kernel_partition(joint_roles)
         joint_nt_count = sum(len(b) * (len(b) - 1) for b in j_part)
-        return {"regime": regime, "a_determines_b": a_to_b, "b_determines_a": b_to_a, "joint_nt_count": joint_nt_count}
+        ac, bc = self._cols(roles_a), self._cols(roles_b)
+        domains = [(not self._non_equating_in(i, ac), not self._non_equating_in(i, bc))
+                   for i in range(len(self.rows))]
+        coverage = {name: tuple(i for i, state in enumerate(domains) if state == bits)
+                    for name, bits in (("both", (True, True)), ("a_only", (True, False)),
+                                       ("b_only", (False, True)), ("neither", (False, False)))}
+        return {"domain_rows": coverage, "regime": regime, "a_determines_b": a_to_b, "b_determines_a": b_to_a, "joint_nt_count": joint_nt_count}
 
     def refinement_tower(self, role_chain: Sequence[str | Sequence[str]]) -> dict[str, Any]:
         """
@@ -6915,7 +6921,12 @@ class ArtifactStripper:
         for r in roles:
             placed = False
             for rep in reps:
-                if self.whole.epimorphic_regime(r, rep)["regime"] == "MUTUAL_EQUIVALENCE":
+                comparison = self.whole.epimorphic_regime(r, rep)
+                domain = comparison["domain_rows"]
+                if (comparison["regime"] == "MUTUAL_EQUIVALENCE"
+                        and domain["both"] and not domain["a_only"] and not domain["b_only"]
+                        and all(self.whole._keys[i][self.whole._role_idx[r]] ==
+                                self.whole._keys[i][self.whole._role_idx[rep]] for i in domain["neither"])):
                     classes[rep].append(r)
                     placed = True
                     break
@@ -6924,16 +6935,24 @@ class ArtifactStripper:
                 classes[r] = [r]
         strict_edges: list[tuple[str, str]] = []
         transverse_pairs: list[tuple[str, str]] = []
+        partial_comparisons = {}
         for i, a in enumerate(reps):
             for j, b in enumerate(reps):
                 if i == j:
                     continue
-                reg = self.whole.epimorphic_regime(a, b)["regime"]
+                comparison = self.whole.epimorphic_regime(a, b)
+                domain = comparison["domain_rows"]
+                if len(domain["both"]) != len(self.whole.rows) or not domain["both"]:
+                    if i < j:
+                        partial_comparisons[(a, b)] = comparison
+                    continue
+                reg = comparison["regime"]
                 if reg == "STRICT_REFINEMENT":
                     strict_edges.append((a, b))
                 elif i < j and reg == "TRANSVERSE_COMPLEMENTARITY":
                     transverse_pairs.append((a, b))
         return {
+            "partial_comparisons": partial_comparisons,
             "canonical_roles": tuple(reps),
             "redisplay_classes": {k: tuple(v) for k, v in classes.items()},
             "duplicate_redisplay_count": len(roles) - len(reps),
@@ -6961,8 +6980,13 @@ class ArtifactStripper:
             tmp_name = f"__rechart_{idx_t}__"
             idx_t += 1
         w_ext = self.whole.with_added_role(tmp_name, recharted_values)
-        reg = w_ext.epimorphic_regime(tmp_name, role)["regime"]
-        if reg == "MUTUAL_EQUIVALENCE":
+        comparison = w_ext.epimorphic_regime(tmp_name, role)
+        reg = comparison["regime"]
+        domain = comparison["domain_rows"]
+        if not domain["both"] or domain["a_only"] or domain["b_only"] or domain["neither"]:
+            cls_name = "PARTIAL_COMPARISON"
+            witness = domain
+        elif reg == "MUTUAL_EQUIVALENCE":
             cls_name = "REDISPLAY"
             witness = None
         elif reg == "STRICT_REFINEMENT":
@@ -6981,7 +7005,8 @@ class ArtifactStripper:
             "role": role,
             "epimorphic_regime": reg,
             "classification": cls_name,
-            "preserves_source_kernel": reg == "MUTUAL_EQUIVALENCE",
+            "domain_rows": domain,
+            "preserves_source_kernel": None if cls_name == "PARTIAL_COMPARISON" else reg == "MUTUAL_EQUIVALENCE",
             "witness": witness,
         }
 

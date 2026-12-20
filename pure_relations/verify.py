@@ -1437,9 +1437,10 @@ def run_verification() -> bool:
     col_none = ArtifactStripper.audit_packet_coloops([1, 2, 4, 7], 3)
     check(
         "H12_ArtifactStripper_FullLoop",
-        disc["deduplication"]["duplicate_redisplay_count"] == 2
+        disc["deduplication"]["duplicate_redisplay_count"] == 1
         and disc["deduplication"]["redisplay_classes"]["x"] == ("x", "x_alias")
-        and disc["deduplication"]["redisplay_classes"]["target"] == ("target", "circ")
+        and disc["deduplication"]["redisplay_classes"]["target"] == ("target",)
+        and disc["deduplication"]["partial_comparisons"][("target","circ")]["domain_rows"]["b_only"] == (4,)
         and disc["chart_audits"]["x"]["classification"] == "REDISPLAY"
         and disc["chart_audits"]["y"]["classification"] == "CHART_ARTIFACT"
         and disc["chart_audits"]["y"]["witness"] is not None
