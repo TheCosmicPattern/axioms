@@ -1640,93 +1640,56 @@ class RefinementHolonomy:
         W_mask: Sequence[Sequence[int | Fraction]],
         x_vec: Sequence[int | Fraction],
     ) -> dict[str, Any]:
-        """
-        Universal exact rational cyclotomic-divisor prism resolution before lossy masking (Face VIII):
-        for every cyclic order n >= 2 and every divisor d | n, constructs the exact integer scaled
-        minimal rational idempotent
-            A_d = sum_{k=0}^{n-1} c_d(k) S^k,    c_d(k) = mu(d/g) * phi(d) / phi(d/g)  (g = gcd(d, k))
-        satisfying sum_{d|n} A_d == n*I_n and A_d * A_{d'} == delta_{d,d'} * n * A_d identically
-        (reproducing A1, A2, A3, A6 for n=6 and generalizing completely to every composite or prime n),
-        comparing W*x against W*A_d*x.
+        """Exact masked readings of each rational cyclic channel, and their joint ambiguity.
+        The mask may have any number of rows. Detection after cancellation is
+        not the same as distinguishing every source; return the actual kernel.
         """
         n = _exact_int(n_cycle)
         if n < 2:
             raise ValueError("n_cycle must be >= 2")
         W = [[_Q(v) for v in row] for row in W_mask]
-        x = [[_Q(v)] for v in x_vec]
-        if len(W) != n or any(len(r) != n for r in W) or len(x) != n:
-            raise ValueError("W_mask (n x n) and x_vec (n) dimension mismatch")
-
-        def mobius(m: int) -> int:
-            rem = m
-            p_cnt = 0
-            f = 2
-            while f * f <= rem:
-                if rem % f == 0:
-                    rem //= f
-                    if rem % f == 0:
-                        return 0
-                    p_cnt += 1
-                f += 1 if f == 2 else 2
-            if rem > 1:
-                p_cnt += 1
-            return -1 if (p_cnt & 1) else 1
-
-        def totient(m: int) -> int:
-            res = m
-            rem = m
-            f = 2
-            while f * f <= rem:
-                if rem % f == 0:
-                    while rem % f == 0:
-                        rem //= f
-                    res -= res // f
-                f += 1 if f == 2 else 2
-            if rem > 1:
-                res -= res // rem
-            return res
-
-        def ramanujan_sum(d: int, k: int) -> int:
-            g = math.gcd(d, k)
-            q = d // g
-            mu_q = mobius(q)
-            if mu_q == 0:
-                return 0
-            return mu_q * (totient(d) // totient(q))
-
-        I_n = [[Fraction(1 if i == j else 0) for j in range(n)] for i in range(n)]
-        S = [[Fraction(1 if i == (j + 1) % n else 0) for j in range(n)] for i in range(n)]
-        Sp = [I_n]
-        for _ in range(n - 1):
-            Sp.append(matmul_Q(Sp[-1], S))
-        def lin_comb(cs: Sequence[int]) -> list[list[Fraction]]:
-            return [[sum(Fraction(cs[k]) * Sp[k][i][j] for k in range(n)) for j in range(n)] for i in range(n)]
-
+        x = [_Q(v) for v in x_vec]
+        if any(len(r) != n for r in W) or len(x) != n:
+            raise ValueError("mask rows and input must have the cyclic length")
         divisors = tuple(d for d in range(1, n + 1) if n % d == 0)
-        prisms: dict[str, list[list[Fraction]]] = {
-            f"A{d}": lin_comb([ramanujan_sum(d, k) for k in range(n)]) for d in divisors
-        }
-        wx = matmul_Q(W, x)
-        masked_first_zero = all(row[0] == 0 for row in wx)
-        wa_vecs = {name: tuple(r[0] for r in matmul_Q(W, matmul_Q(A_op, x))) for name, A_op in prisms.items()}
-        detected_by = tuple(sorted(name for name, vec in wa_vecs.items() if any(v != 0 for v in vec)))
-        sum_ok = all(
-            sum(A_op[i][j] for A_op in prisms.values()) == (n if i == j else 0)
-            for i in range(n) for j in range(n)
-        )
-        # Verify exact pairwise orthogonality & scaled idempotence A_d * A_{d'} == delta_{d,d'} * n * A_d
-        orth_ok = True
-        p_items = list(prisms.items())
-        for idx_a, (na, Aa) in enumerate(p_items):
-            for idx_b in range(idx_a, len(p_items)):
-                nb, Ab = p_items[idx_b]
-                prod = matmul_Q(Aa, Ab)
-                if idx_a == idx_b:
-                    if any(prod[i][j] != n * Aa[i][j] for i in range(n) for j in range(n)):
-                        orth_ok = False
-                else:
-                    if any(prod[i][j] != 0 for i in range(n) for j in range(n)):
-                        orth_ok = False
+        terms = {d: [(e, e * _mobius_int(d // e)) for e in divisors if d % e == 0]
+                 for d in divisors}
+
+        # A_d has even Ramanujan coefficients. Acting on a vector or on a
+        # mask row uses the same attained phase sums, computed once per divisor.
+        def channels(row):
+            folds = {e: [Fraction(0)] * e for e in divisors}
+            for e, sums in folds.items():
+                for j, value in enumerate(row):
+                    sums[j % e] += value
+            return {d: [sum(weight * folds[e][o % e] for e, weight in terms[d] if weight)
+                        for o in range(d)] * (n // d) for d in divisors}
+
+        unit = [Fraction(1)] + [Fraction(0)] * (n - 1)
+        coeffs = channels(unit)
+        sum_ok = [sum(c[i] for c in coeffs.values()) for i in range(n)] == [n] + [0] * (n - 1)
+        orth_ok = all(c == ([n * v for v in coeffs[d]] if d == e else [0] * n)
+                      for d, row in coeffs.items() for e, c in channels(row).items())
+        # Circulant equality is determined by its first column; no dense
+        # shift powers or matrix products are needed to verify these laws.
+
+        resolved = {f"A{d}": [] for d in divisors}
+        for row in W:
+            for d, reading in channels(row).items():
+                resolved[f"A{d}"].append(reading)
+        def read(rows):
+            return tuple(sum(a * b for a, b in zip(row, x)) for row in rows)
+
+        masked_first_zero = not any(read(W))
+        wa_vecs = {name: read(rows) for name, rows in resolved.items()}
+        detected_by = tuple(sorted(name for name, vec in wa_vecs.items() if any(vec)))
+        ranks = {name: len(rref_Q(rows)[1]) for name, rows in resolved.items()}
+        stacked = [row for rows in resolved.values() for row in rows]
+        basis = nullspace_Q(stacked) if stacked else [
+            [Fraction(i == j) for j in range(n)] for i in range(n)
+        ]
+        joined_rank = n - len(basis)
+        raw_rank = len(rref_Q(W)[1])
         return {
             "divisors": divisors,
             "prism_sum_equals_nI": sum_ok,
@@ -1734,7 +1697,14 @@ class RefinementHolonomy:
             "masked_first_vanishes": masked_first_zero,
             "resolved_before_mask_outputs": wa_vecs,
             "detected_components": detected_by,
-            "resolve_before_mask_recovers_erased_signal": masked_first_zero and bool(detected_by),
+            "erased_reading_detected": masked_first_zero and bool(detected_by),
+            "raw_mask_rank": raw_rank,
+            "channel_ranks": ranks,
+            "joint_reading_rank": joined_rank,
+            "joint_rank_adds": joined_rank == sum(ranks.values()),
+            "ambiguity_basis": basis,
+            "strict_refinement": joined_rank > raw_rank,
+            "source_reconstructible": joined_rank == n,
         }
 
 

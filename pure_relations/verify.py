@@ -1082,6 +1082,31 @@ def run_verification() -> bool:
     W_mask6 = [[1 if (i == 0 and j == 0) else 0 for j in range(6)] for i in range(6)]
     pr6_hit = RefinementHolonomy.resolve_cyclic_prism_before_mask(6, W_mask6, [0, 1, -1, 0, 0, 0])
     pr6_inv = RefinementHolonomy.resolve_cyclic_prism_before_mask(6, W_mask6, [1, 1, 1, 1, 1, 1])
+    prism_read = RefinementHolonomy.resolve_cyclic_prism_before_mask
+    pr6_invisible = prism_read(6, [[1, 0, 0, 0, 0, 0]], [0, 1, 0, 0, 0, -1])
+    pr6_no_gain = prism_read(6, [[1] * 6], [0, 1, -1, 0, 0, 0])
+    pr2_full = prism_read(2, [[1, 0]], [3, -2])
+    pr_empty = prism_read(6, [], [1] * 6)
+    prism_direct_ok = True
+    # Independent direct Ramanujan matrix entries, not the phase-fold recurrence.
+    for nn in range(2, 12):
+        ds = [d for d in range(1, nn+1) if nn % d == 0]
+        As = {d: [[_mobius_int(d // math.gcd(d, i-j)) *
+                   (_euler_phi_int(d) // _euler_phi_int(d // math.gcd(d, i-j)))
+                   for j in range(nn)] for i in range(nn)] for d in ds}
+        xx = [Fraction(j*j - 3*j, j+1) for j in range(nn)]
+        for WW in ([[int(j==0) for j in range(nn)]],
+                   [[Fraction((i+2*j)%5-2, i+j+1) for j in range(nn)] for i in range(3)]):
+            rr = prism_read(nn, WW, xx)
+            rows = {f"A{d}": matmul_Q(WW, As[d]) for d in ds}
+            expected = {name: tuple(sum(a*b for a,b in zip(row, xx)) for row in mat)
+                        for name, mat in rows.items()}
+            stack = [row for mat in rows.values() for row in mat]
+            prism_direct_ok &= (rr["resolved_before_mask_outputs"] == expected
+                                and rr["joint_reading_rank"] == len(rref_Q(stack)[1])
+                                and rr["joint_rank_adds"]
+                                and all(not any(sum(a*b for a,b in zip(row, vec)) for row in stack)
+                                        for vec in rr["ambiguity_basis"]))
     check(
         "H02_PairedEvidence_PrismMask",
         ev_none.label == "NEITHER" and ev_both.label == "BOTH" and ev_none != ev_both
@@ -1090,9 +1115,17 @@ def run_verification() -> bool:
         and led_sum["conflicts"] == ("c_both",) and led_sum["untested"] == ("c_none",)
         and led_sum["buckets"]["OUT_OF_DOMAIN"] == ("c_ood",)
         and led_sum["scalar_zero_collides_neither_and_both"]
-        and pr6_hit["prism_sum_equals_nI"] and pr6_hit["resolve_before_mask_recovers_erased_signal"]
-        and ("A2" in pr6_hit["detected_components"]) and (not pr6_inv["masked_first_vanishes"]),
-        "PairedEvidence NEITHER!=BOTH + OUT_OF_DOMAIN; general prism resolves e1-e2 before mask",
+        and pr6_hit["prism_sum_equals_nI"] and pr6_hit["erased_reading_detected"]
+        and ("A2" in pr6_hit["detected_components"]) and (not pr6_inv["masked_first_vanishes"])
+        and pr6_hit["raw_mask_rank"] == 1 and pr6_hit["joint_reading_rank"] == 4
+        and pr6_hit["strict_refinement"] and not pr6_hit["source_reconstructible"]
+        and len(pr6_hit["ambiguity_basis"]) == 2
+        and not pr6_invisible["detected_components"]
+        and not pr6_no_gain["strict_refinement"] and pr6_no_gain["joint_reading_rank"] == 1
+        and pr2_full["source_reconstructible"] and pr2_full["ambiguity_basis"] == []
+        and pr_empty["joint_reading_rank"] == 0 and len(pr_empty["ambiguity_basis"]) == 6
+        and prism_direct_ok,
+        "Evidence remains typed; cyclic readings detect cancellations, with exact ambiguity and reconstruction criteria",
     )
 
     # H03: ExactMarkovAnalyzer & RationalSymplecticStepper (automatic quadratic invariant discovery + drift twin)
@@ -1426,7 +1459,7 @@ def run_verification() -> bool:
         and (not mk_red2["all_closed_classes_reversible"])
         and any((not ca["detailed_balance_reversible"]) and ca["current_divergence_free_and_skew"] for ca in mk_red2["closed_class_analyses"])
         and pr9["divisors"] == (1, 3, 9) and pr9["prism_sum_equals_nI"] and pr9["prism_orthogonal_exact"]
-        and pr9["resolve_before_mask_recovers_erased_signal"] and ("A3" in pr9["detected_components"])
+        and pr9["erased_reading_detected"] and ("A3" in pr9["detected_components"])
         and st_rt == st0 and symp_float_rej
         and h2_id1["identity_index"] == 1 and h2_id1["max_element_order"] == 2 and h2_nongrp_rej
         and w_dc1.declared_carriers["a"] == (0, 1, 2)
