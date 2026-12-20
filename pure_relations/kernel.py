@@ -7112,7 +7112,12 @@ class ArtifactStripper:
         self.whole = whole
 
     def deduplicate_views(self) -> dict[str, Any]:
-        """Group roles by MUTUAL_EQUIVALENCE and extract strict refinement Hasse edges."""
+        """Group roles with the same partition of the same readable rows.
+
+        At least one row must be readable. Each jointly unread row must have
+        the same missing-value marker in both roles. Strict refinement edges
+        compare representatives only where both cover the entire table.
+        """
         roles = self.whole.roles
         reps: list[str] = []
         classes: dict[str, list[str]] = {}
@@ -7164,9 +7169,13 @@ class ArtifactStripper:
         recharted_values: Sequence[Any],
     ) -> dict[str, Any]:
         """
-        Compare an original role against a re-charted reading on the same occurrences:
-        classifies REDISPLAY (identical kernel), GENUINE_REFINEMENT (strictly finer),
-        COARSENING (strictly coarser), or CHART_ARTIFACT (incomparable kernel with witness pair).
+        Compare the partitions of the occurrences before and after recharting.
+
+        PARTIAL_COMPARISON identifies the readable and unread rows when the
+        comparison lacks full coverage, including a row unread in both charts.
+        On a nonempty, fully readable table, the new partition can coincide
+        with the original (REDISPLAY), refine it (GENUINE_REFINEMENT), coarsen
+        it (COARSENING), or be incomparable with it (CHART_ARTIFACT).
         """
         if role not in self.whole._role_idx:
             raise KeyError(role)
