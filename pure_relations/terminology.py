@@ -16,7 +16,7 @@ class TerminologyTopologyEngine:
     """
     Constructive verification of context-sensitive terminology topology:
     set-map kernel relations vs algebraic kernels, pair defects vs subtractive defects,
-    151 object types, 180 reversible TSV transition bridges,
+    165 object types, 200 reversible TSV transition bridges,
     24 forbidden type collapses, 16 presentation residuals (R01..R16), and reversible TSV transition audits.
     """
 
