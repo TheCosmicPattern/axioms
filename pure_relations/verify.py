@@ -6499,7 +6499,9 @@ def run_verification() -> bool:
     check(
         "TopoGeo_ChristoffelAndDescartesGB",
         _u16["levi_civita_torsion_free"] and _u16["gamma_r"][1][1] == -3
-        and _u16["gamma_theta"][0][1] == Fraction(1, 3) and _u16["all_descartes_gauss_bonnet_exact"],
+        and _u16["gamma_theta"][0][1] == Fraction(1, 3) and _u16["all_descartes_gauss_bonnet_exact"]
+        and _u16["broken_sign_twin_breaks_symmetry"] and _u16["last_sign_torsion_free"]
+        and _u16["nabla_theta_g_r_theta"] == 0 and _u16["last_sign_nabla_theta_g_r_theta"] == -6,
         "Polar Levi-Civita symbols (-r, 1/r) & exact Descartes Gauss-Bonnet defects (2, 2, 0)",
     )
 
