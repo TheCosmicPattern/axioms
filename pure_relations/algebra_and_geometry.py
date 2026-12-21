@@ -2114,10 +2114,27 @@ class TopologyAndDifferentialGeometryEngine:
         r = _Q(r_val)
         if r == 0:
             raise ValueError("Polar radius r must be nonzero")
-        # g = diag(1, r^2) => Gamma^r_{theta,theta} = -r, Gamma^theta_{r,theta} = Gamma^theta_{theta,r} = 1/r
-        gamma_r = [[Fraction(0), Fraction(0)], [Fraction(0), -r]]
-        gamma_t = [[Fraction(0), Fraction(1) / r], [Fraction(1) / r, Fraction(0)]]
-        torsion_free = (gamma_r[0][1] == gamma_r[1][0]) and (gamma_t[0][1] == gamma_t[1][0])
+        # In this chart the sole nonzero metric derivative is d_r g_{theta,theta}.
+        derivative = {(0, 1, 1): 2 * r}
+        inverse_diagonal = (Fraction(1), 1 / r**2)
+
+        def symbols(second_sign, last_sign):
+            return [[[inverse_diagonal[k] / 2 * (
+                derivative.get((i, j, k), 0)
+                + second_sign * derivative.get((j, i, k), 0)
+                + last_sign * derivative.get((k, i, j), 0)
+            ) for j in range(2)] for i in range(2)] for k in range(2)]
+
+        def torsion_free(symbol):
+            return all(matrix[0][1] == matrix[1][0] for matrix in symbol)
+
+        def metric_component(symbol):
+            # (nabla_theta g)_{r,theta} for g = diag(1, r^2).
+            return -r**2 * symbol[1][1][0] - symbol[0][1][1]
+
+        polar = symbols(1, -1)
+        second_reversed = symbols(-1, -1)
+        last_reversed = symbols(1, 1)
 
         poly_reports: list[dict[str, Any]] = []
         all_gb_exact = True
@@ -2141,10 +2158,13 @@ class TopologyAndDifferentialGeometryEngine:
             })
 
         return {
-            "gamma_r": gamma_r,
-            "gamma_theta": gamma_t,
-            "levi_civita_torsion_free": torsion_free,
-            "broken_sign_twin_breaks_symmetry": (-r != r) and ((Fraction(1) / r) != (-Fraction(1) / r)),
+            "gamma_r": polar[0],
+            "gamma_theta": polar[1],
+            "levi_civita_torsion_free": torsion_free(polar),
+            "broken_sign_twin_breaks_symmetry": not torsion_free(second_reversed),
+            "last_sign_torsion_free": torsion_free(last_reversed),
+            "nabla_theta_g_r_theta": metric_component(polar),
+            "last_sign_nabla_theta_g_r_theta": metric_component(last_reversed),
             "polyhedra": poly_reports,
             "all_descartes_gauss_bonnet_exact": all_gb_exact,
         }

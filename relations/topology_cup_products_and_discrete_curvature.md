@@ -4,7 +4,7 @@
 
 ---
 
-Topology and discrete differential geometry invite one pervasive misconception: that additive rank counts such as Betti numbers ($\beta_0, \beta_1, \beta_2$) characterize a space completely. In truth, rational Betti numbers erase finite integral torsion ($\mathbb{Z}/2\mathbb{Z}$), erase multiplicative cohomology cup structure separating a torus from a wedge of spheres and circles, and omit sign-sensitive Christoffel symmetry and subdivision-invariant circulation. Each layer below restores those missing invariants in exact $\mathbb{Z}/\mathbb{Q}$ arithmetic.
+The torus and a sphere joined to two circles at one point have the same rational Betti numbers $(1,2,1)$. Their cup products distinguish them. Each example below asks what a particular observation can establish. Open sets detect separation, integral chains detect torsion, and a metric supplies information about a connection that symmetry alone leaves open.
 
 ## 1. Finite Alexandroff $T_0$ Topologies vs. Collapsed Preorders
 
@@ -48,9 +48,13 @@ Recall that $H_k(\mathbb{Q})$ captures only free rational Betti counts $\beta_k 
    $$\frac{1}{2\pi}\sum_{v \in V} \kappa_{\mathrm{poly}}(v) = V - E + F = \chi(M),$$
    yielding exact integers $\chi = 2$ on the regular tetrahedron and cube ($3$-valent / triangulated cube), $\chi = 1$ on $\mathbb{R}P^2$, and $\chi = 0$ on the $7$-vertex torus $T^2$ (`6(1 - k_v/6)` rational turn sums matching [`Face II`](../axioms/discrete_incidence.md) Law 6).
 
-- **Reason:** Because metric symmetry $g_{jl} = g_{lj}$ makes the $\partial_i g_{jl} + \partial_j g_{il}$ sum symmetric in $(i, j)$, $\Gamma^k_{ij}$ is torsion-free iff the subtracted term carries $-\partial_l g_{ij}$; summing vertex turn defects across $F$ polygonal faces counts $(E - F)$ full turns identically by face-degree incidence $2E = \sum k_f$.
-- **Space Bridged:** Bridges smooth Riemannian metric connections and discrete polyhedral vertex-defect sums over exact rational fractions, linking torsion-free Christoffel symmetry directly to Descartes Gauss–Bonnet $\chi(M)$.
-- **Failing Twin:** Flipping the sign on the second partial derivative ($\partial_i g_{jl} - \partial_j g_{il} - \partial_l g_{ij}$) breaks torsion symmetry $\Gamma^k_{ij} = \Gamma^k_{ji}$ immediately whenever metric components depend on multiple coordinates.
+**Failing twin. Which sign does symmetry detect?** Interchanging $i,j$ exchanges the first two derivatives and preserves the last one because $g_{ij}=g_{ji}$. Reversing the sign of the second derivative makes the polar coefficients $\Gamma^\theta_{r\theta}=1/r$ and $\Gamma^\theta_{\theta r}=-1/r$. Reversing only the final sign preserves symmetry throughout. Metric compatibility detects that change. For the displayed polar metric,
+$$
+(\nabla_\theta g)_{r\theta}=-r^2\Gamma^\theta_{\theta r}-\Gamma^r_{\theta\theta}.
+$$
+The Levi-Civita coefficients give zero. Changing the last sign makes $\Gamma^r_{\theta\theta}=+r$ and the same component becomes $-2r$. The chart requires $r\ne0$.
+
+**Reason for the total defect.** A flat polygon with $k$ sides has total interior angle $(k-2)/2$ turns. Each edge belongs to two faces on a closed polyhedral surface, so all face angles together occupy $E-F$ turns. Subtracting those angles from one turn at each vertex gives $V-E+F$.
 
 ---
 
