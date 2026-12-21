@@ -1,6 +1,6 @@
 # Working with the Axioms examples
 
-A partial sum of 1.01 has crossed 1. Has the full sum crossed it? If the remaining terms can change the sum by 0.1 in either direction, both answers are possible. If they can change it by at most 0.005, the full sum exceeds 1. The first example in the quickstart makes that distinction using exact fractions.
+A partial sum of 1.01 has crossed 1. Has the full sum crossed it? If the remaining terms can change the sum by 0.1 in either direction, both answers are possible. If they can change it by at most 0.005, the full sum exceeds 1. The first example in the quickstart makes that distinction using exact fractions. Try a partial sum of exactly 1 with zero remainder. The threshold calculation certifies equality and leaves its strict-comparison flag false.
 
 ---
 

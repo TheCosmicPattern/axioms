@@ -119,6 +119,10 @@ class CertifiedInterval:
         o = other if isinstance(other, CertifiedInterval) else CertifiedInterval(other, other)
         if o.contains(Fraction(0)):
             raise ZeroDivisionError(f"Interval division undefined when denominator {o!r} contains 0")
+        if o.lo == 0 or o.hi == 0:
+            if self.lo == self.hi == 0:
+                return CertifiedInterval(0, 0)
+            raise ZeroDivisionError(f"Denominator {o!r} approaches 0; the quotient has no finite enclosure")
         inv_o = CertifiedInterval(Fraction(1) / o.hi, Fraction(1) / o.lo, o.closed_hi, o.closed_lo)
         return self * inv_o
 
@@ -308,7 +312,7 @@ class CertifiedCompletionEngine:
             "enclosure": iv,
             "threshold": th,
             "separation_status": status,
-            "certified_strict": not uncertified,
+            "certified_strict": status in ("POSITIVE", "NEGATIVE"),
             "naive_truncation_claims_above": naive_above,
             "truncation_misleads": uncertified,
         }

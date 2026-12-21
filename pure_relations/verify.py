@@ -6042,6 +6042,13 @@ def run_verification() -> bool:
         _t01_unused = _t01_a / _t01_b
     except ZeroDivisionError:
         _t01_div_err = True
+    open_zero_denominators = (CertifiedInterval(0, 1, False, True), CertifiedInterval(-1, 0, True, False))
+    unbounded_quotients = []
+    for denominator in open_zero_denominators:
+        try:
+            _t01_a / denominator
+        except ZeroDivisionError as exc:
+            unbounded_quotients.append("no finite enclosure" in str(exc))
     _t01_neg_rej = False
     try:
         _t01_bad = CertifiedInterval(Fraction(5), Fraction(2))
@@ -6053,6 +6060,8 @@ def run_verification() -> bool:
         and (_t01_a * _t01_b) == CertifiedInterval(-3, 3)
         and (_t01_a / CertifiedInterval(Fraction(1, 2), Fraction(2))) == CertifiedInterval(Fraction(1), Fraction(6))
         and _t01_a.sign_status() == "POSITIVE" and _t01_b.sign_status() == "AMBIGUOUS"
+        and unbounded_quotients == [True, True]
+        and all(CertifiedInterval(0, 0) / d == CertifiedInterval(0, 0) for d in open_zero_denominators)
         and _t01_div_err and _t01_neg_rej,
         "CertifiedInterval +,-,*,/ over Q, AMBIGUOUS vs POSITIVE classification & zero-denominator guard",
     )
@@ -6064,6 +6073,15 @@ def run_verification() -> bool:
     _t02_l2 = CertifiedCompletionEngine.log2_bracket(Fraction(8))
     _t02_amb = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(101, 100), Fraction(1, 10), Fraction(1))
     _t02_sep = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(120, 100), Fraction(1, 10), Fraction(1))
+    threshold_cases = (
+        (1, 0, "ZERO", False),
+        (2, 1, "AMBIGUOUS", False),
+        (0, 1, "AMBIGUOUS", False),
+        (0, 0, "NEGATIVE", True),
+        (2, 0, "POSITIVE", True),
+    )
+    threshold_results = [CertifiedCompletionEngine.archimedean_truncation_audit(s, r, 1)
+                         for s, r, _, _ in threshold_cases]
     _t02_neg_sqrt = False
     try:
         CertifiedCompletionEngine.sqrt_bracket(-1)
@@ -6078,6 +6096,8 @@ def run_verification() -> bool:
         and _t02_el["ln1p"].lo > Fraction(2876, 10000) and _t02_el["ln1p"].hi < Fraction(2877, 10000)
         and _t02_l2.contains(Fraction(3)) and _t02_l2.width < Fraction(1, 10000)
         and _t02_amb["truncation_misleads"] and (not _t02_sep["truncation_misleads"])
+        and [(row["separation_status"], row["certified_strict"]) for row in threshold_results]
+        == [(status, strict) for _, _, status, strict in threshold_cases]
         and _t02_neg_sqrt,
         "Certified brackets for sqrt(2), pi, exp(1), ln(4/3), log2(8) + AMBIGUOUS truncation twin",
     )

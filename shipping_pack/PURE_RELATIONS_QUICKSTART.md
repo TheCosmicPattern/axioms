@@ -17,6 +17,9 @@ bad  = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(101, 100)
 good = CertifiedCompletionEngine.archimedean_truncation_audit(Fraction(101, 100), Fraction(1, 200), Fraction(1))
 if (bad["separation_status"], good["separation_status"]) != ("AMBIGUOUS", "POSITIVE"):
     raise ValueError("The two tail bounds should give different conclusions")
+equal = CertifiedCompletionEngine.archimedean_truncation_audit(1, 0, 1)
+if (equal["separation_status"], equal["certified_strict"]) != ("ZERO", False):
+    raise ValueError("An exact tie certifies equality")
 ```
 
 ## Can integer inputs produce the requested output?
