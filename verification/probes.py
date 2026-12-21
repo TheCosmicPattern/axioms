@@ -444,6 +444,7 @@ def main() -> int:
         "P29_GaugeInvariantSachsHolonomyAndPauliWitness",
         _ut_gauge["all_checks_passed"]
         and _ut_gauge["pauli_h2_nontrivial_with_pd_gram"]
+        and _ut_gauge["y_adjoint_and_transpose_diagonal"] == (1, -1)
         and _ut_gauge["general_k4_gauge_invariant"]
         and _ut_gauge["real_edge_freeze_misconfig_broken"]
         and _ut_gauge["refuted_1_over_sqrt3_at_4_over_7"] == Fraction(-121, 343),

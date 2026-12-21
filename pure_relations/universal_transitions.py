@@ -317,18 +317,19 @@ class UniversalTransitionBridgeEngine:
         DISPLACEABLE Pauli H^2 with PD Gram, INCOMPATIBLE Sylvester inertia) and the
         general gauge-invariant Sachs-Harary-Holonomy determinant over Q[i].
         """
-        # 1. Pauli X, Z representation of (Z/2Z)^2: nontrivial multiplier vs PD Hilbert-Schmidt Gram 2I.
-        # On basis e0..e1: I, X, Z, XZ (complex i*sigma_y = XZ avoids float, XZ = [[0,1],[-1,0]]).
+        # Real representatives I, X, Z, XZ. With this column convention XZ = -iY.
         pauli_mats = {
             (0, 0): [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(1)]],
             (1, 0): [[Fraction(0), Fraction(1)], [Fraction(1), Fraction(0)]],
             (0, 1): [[Fraction(1), Fraction(0)], [Fraction(0), Fraction(-1)]],
-            (1, 1): [[Fraction(0), Fraction(1)], [Fraction(-1), Fraction(0)]],
+            (1, 1): [[Fraction(0), Fraction(-1)], [Fraction(1), Fraction(0)]],
         }
         # Anti-commutator failure: XZ = -ZX confirms nontrivial U(1) multiplier (no abelian coboundary trivializes).
         XZ = matmul_Q(pauli_mats[(1, 0)], pauli_mats[(0, 1)])
         ZX = matmul_Q(pauli_mats[(0, 1)], pauli_mats[(1, 0)])
-        pauli_noncommuting_h2 = all(XZ[i][j] == -ZX[i][j] for i in range(2) for j in range(2))
+        pauli_noncommuting_h2 = pauli_mats[(1, 1)] == XZ and XZ != ZX and all(
+            XZ[i][j] == -ZX[i][j] for i in range(2) for j in range(2)
+        )
         # Normalized Hilbert-Schmidt Gram matrix <U_a, U_b> = (1/2) Tr(U_a^T U_b) == I_4 (strictly PD!).
         keys = [(0, 0), (1, 0), (0, 1), (1, 1)]
         gram_pauli = [
@@ -342,6 +343,11 @@ class UniversalTransitionBridgeEngine:
             gram_pauli == [[Fraction(1 if i == j else 0) for j in range(4)] for i in range(4)]
             and _sym_inertia_Q(gram_pauli) == (0, 0, 4)
         )
+        # Y = iXZ has the same Hilbert-Schmidt norm as XZ. Its bilinear
+        # self-product changes sign. Compute both on the actual entries of Y.
+        y_entries = [(Fraction(0), value) for row in XZ for value in row]
+        y_norm = sum(_qi_mul(_qi_conj(z), z)[0] for z in y_entries) / 2
+        y_transpose = sum(_qi_mul(z, z)[0] for z in y_entries) / 2
 
         # 2. General gauge-invariant Sachs-Harary-Holonomy over Q[i] (ZERO real-edge privilege!).
         units = [
@@ -462,6 +468,7 @@ class UniversalTransitionBridgeEngine:
         all_ok = (
             pauli_noncommuting_h2
             and pauli_gram_pd
+            and (y_norm, y_transpose) == (1, -1)
             and cn_exact
             and cn_gauge_invariant
             and k4_exact
@@ -476,6 +483,7 @@ class UniversalTransitionBridgeEngine:
         return {
             "all_checks_passed": all_ok,
             "pauli_h2_nontrivial_with_pd_gram": pauli_noncommuting_h2 and pauli_gram_pd,
+            "y_adjoint_and_transpose_diagonal": (y_norm, y_transpose),
             "general_cn_sachs_holonomy_exact": cn_exact and cn_gauge_invariant,
             "general_k4_all_complex_sachs_det": str(d4[0]),
             "general_k4_gauge_invariant": k4_exact and k4_gauge_invariant,
