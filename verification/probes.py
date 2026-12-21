@@ -1,4 +1,4 @@
-"""Regression & edge-case probes for `pure_relations` (`31` independent checks). Run: `python3 -B verification/probes.py`"""
+"""Regression & edge-case probes for `pure_relations` (`33` independent checks). Run: `python3 -B verification/probes.py`"""
 from __future__ import annotations
 
 import itertools
@@ -498,6 +498,22 @@ def main() -> int:
         and _ut_not["three_not_russell_dissolved"]
         and _ut_not["energy_changes_under_rotation_twin"] == (Fraction(40, 13), Fraction(36, 13)),
         "15/15 universal bridges: non-commuting settling, D(A,B)=1/36, Dalzell (-4)^n, Mersenne rotl-XOR, 3-NOT & Collatz rot",
+    )
+
+    # P33: comparison_rows & scoped_not keep unavailable/one-sided rows in `open`, never silently in `excluded`
+    w_cmp = P.Whole.from_tuples(
+        ("x", "y", "t"),
+        [(P.VOID, 0, 0), (1, 1, 1), (P.AtLeast(1), 1, 1), (2, P.VOID, 1)],
+    )
+    cmp_xy = w_cmp.comparison_rows(("x", "y"), (1, 1))
+    check(
+        "P33_comparison_rows_hit_excluded_open",
+        cmp_xy == {"hit": (1,), "excluded": (0, 3), "open": (2,)}
+        and w_cmp.scoped_not("x", 2) == (w_cmp.occurrences[1],)
+        and w_cmp.fiber_indices("x", 1) == (1,)
+        and _expect_exc(ValueError, lambda: w_cmp.comparison_rows("x", P.VOID))
+        and _expect_exc(ValueError, lambda: w_cmp.comparison_rows("x", P.AtLeast(1))),
+        "hit/excluded/open separated cleanly on VOID and AtLeast rows; non-equating targets rejected",
     )
 
     passed = sum(1 for _, ok, _ in results if ok)

@@ -500,15 +500,32 @@ class Whole:
     def fiber_indices(self, spec: str | Sequence[str], val: Any) -> tuple[int, ...]:
         cols = self._cols(spec)
         tk = (_typed_key(val),) if len(cols) == 1 else tuple(_typed_key(v) for v in val)
-        return tuple(i for i in range(len(self.occurrences)) if not self._void_in(i, cols) and self._tkey(i, cols) == tk)
+        return tuple(i for i in range(len(self.occurrences)) if not self._non_equating_in(i, cols) and self._tkey(i, cols) == tk)
 
     def fiber(self, spec: str | Sequence[str], val: Any) -> tuple[Any, ...]:
         return tuple(self.occurrences[i] for i in self.fiber_indices(spec, val))
 
+    def comparison_rows(self, spec: str | Sequence[str], val: Any) -> dict[str, tuple[int, ...]]:
+        """Separate exact witnesses, witnessed disagreements and unavailable comparisons."""
+        cols = self._cols(spec)
+        requested = (val,) if len(cols) == 1 else tuple(val)
+        if len(requested) != len(cols) or any(_is_non_equating(v) for v in requested):
+            raise ValueError("Expected one exact value per role")
+        groups = {"hit": [], "excluded": [], "open": []}
+        for i, row in enumerate(self.rows):
+            status = "hit"
+            for c, v in zip(cols, requested):
+                if _is_non_equating(row[c]):
+                    status = "open"
+                elif self._keys[i][c] != _typed_key(v):
+                    status = "excluded"
+                    break
+            groups[status].append(i)
+        return {k: tuple(indices) for k, indices in groups.items()}
+
     def scoped_not(self, spec: str | Sequence[str], val: Any) -> tuple[Any, ...]:
-        """Carrier-relative exterior complement K \\ q_S^-1(v); satisfies Contain + NOT == K."""
-        fset = set(self.fiber_indices(spec, val))
-        return tuple(self.occurrences[i] for i in range(len(self.occurrences)) if i not in fset)
+        """Witnessed exterior only. comparison_rows keeps unavailable positions separate."""
+        return tuple(self.occurrences[i] for i in self.comparison_rows(spec, val)["excluded"])
 
     def kernel_partition(self, spec: str | Sequence[str]) -> tuple[frozenset[int], ...]:
         """O(n) epimorphic kernel partition on equating occurrences (VOID & one-sided bounds never merge)."""

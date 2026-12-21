@@ -24,7 +24,7 @@ For a diagnostic, read the explanation labeled `Reason:` alongside the example l
 - **`relations/` (`23` Domain Compendia):** Self-contained technical modules spanning functional dependencies, `[7,4,3]` / `[8,4,4]` / `[24,12,8]` error-correcting codes, ASCII/Unicode bit seams, dimensional analysis, Schur memory kernels, Laguerre–Hankel spectral bounds, and scope-calibrated modularity.
 - **`terminology/` (`165` Typed Objects, `200` Reversible Transitions):** Disambiguates overloaded mathematical terms (`T, t`, `J`, zero vs. `False` vs. `VOID`) and tracks `28` forbidden type collapses across domains.
 - **`atlas/` (`16` Diagnostics, `36` Cross-Domain Theorems, Open Frontiers):** Explicitly separates proved finite theorems and certified intervals from infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) (including `RH`, `Yang–Mills`, `Navier–Stokes`, `P vs NP`, and the standard-verifier certificate tracked for `collatz` alongside its nonsymmetric closure at $n = 0$).
-- **`verification/` (`453/453` Engine Checks, `32/32` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
+- **`verification/` (`453/453` Engine Checks, `33/33` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
 
 ---
 

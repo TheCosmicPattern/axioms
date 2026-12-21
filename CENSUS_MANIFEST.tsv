@@ -1,8 +1,8 @@
 lineage	sha16	size	mtime	axiom_hits	rule_hits	rel10_count	rel10_dims	path
-L8_AXIOMS_Current_Release	442abe22f416e994	28039	1797837781	7	3	0		INDEX.md
+L8_AXIOMS_Current_Release	3e202b0ccf1a14e3	28039	1797854624	7	3	0		INDEX.md
 L8_AXIOMS_Current_Release	97a171783ce1c48d	10761	1797749214	0	0	0		LICENSE
 L8_AXIOMS_Current_Release	69d7b60d2426cee4	1520	1797749214	0	0	0		NOTICE
-L8_AXIOMS_Current_Release	0064d268d1696033	15231	1797851799	4	0	0		README.md
+L8_AXIOMS_Current_Release	8c75360ae7923231	15962	1797854623	4	0	0		README.md
 L8_AXIOMS_Current_Release	e2c6e0f104e1536e	9449	1797826158	0	3	0		atlas/DISCIPLINE.md
 L8_AXIOMS_Current_Release	162e4f16223370d6	34332	1797749214	5	4	0		atlas/MISUNDERSTANDINGS.md
 L8_AXIOMS_Current_Release	722d456bfaab673e	25774	1797749214	2	2	0		atlas/OPEN_FRONTIERS.md
@@ -32,7 +32,7 @@ L8_AXIOMS_Current_Release	596da9a469b5132c	36933	1797749214	0	0	0		pure_relation
 L8_AXIOMS_Current_Release	a7537c43a55ff0f7	37470	1797818058	0	0	0		pure_relations/completion_info_and_logic.py
 L8_AXIOMS_Current_Release	f62a1e3774373b31	82889	1797749214	0	0	0		pure_relations/dynamics_and_holonomy.py
 L8_AXIOMS_Current_Release	3bc6db703fae8d4f	81087	1797749214	0	0	0		pure_relations/incidence_and_codes.py
-L8_AXIOMS_Current_Release	0420f19b14618442	386536	1797826158	0	14	0		pure_relations/kernel.py
+L8_AXIOMS_Current_Release	2525984f48e78568	387408	1797854475	0	14	0		pure_relations/kernel.py
 L8_AXIOMS_Current_Release	939b603438069ef8	44410	1797749214	3	1	0		pure_relations/misunderstandings.py
 L8_AXIOMS_Current_Release	169d478b4d06a5ab	15701	1797749214	0	0	0		pure_relations/physical_constants.py
 L8_AXIOMS_Current_Release	5a883790b1ce9dd0	65207	1797802700	0	0	0		pure_relations/spectral_and_analysis.py
@@ -67,5 +67,5 @@ L8_AXIOMS_Current_Release	511f876fbb874d7a	31533	1797749214	0	1	0		terminology/G
 L8_AXIOMS_Current_Release	8f022dd2bf0387ac	55753	1797749214	0	0	0		terminology/OBJECT_TYPES.tsv
 L8_AXIOMS_Current_Release	6fc1e53933e0955a	29770	1797749214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
-L8_AXIOMS_Current_Release	4b0b165ce4f3a49d	27810	1797826060	0	0	0		verification/probes.py
+L8_AXIOMS_Current_Release	f253303d85d53567	28631	1797854476	0	0	0		verification/probes.py
 L8_AXIOMS_Current_Release	933d7c249b3d4326	34343	1797798136	1	7	0		verification/self_audit_axioms.py
