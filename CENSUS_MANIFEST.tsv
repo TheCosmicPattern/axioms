@@ -47,7 +47,7 @@ L8_AXIOMS_Current_Release	6c619cc11d28e0c8	20844	1797871260	0	2	0		relations/col
 L8_AXIOMS_Current_Release	46be0f8227002709	11617	1797871261	0	3	0		relations/complex_residues_and_harmonic_uncertainty.md
 L8_AXIOMS_Current_Release	6135333928fdf72c	23161	1797871262	0	1	0		relations/continuum_transfer_and_operational_routing.md
 L8_AXIOMS_Current_Release	2009608f586becec	19795	1797871263	0	3	0		relations/finite_geometry_and_cyclic_transfers.md
-L8_AXIOMS_Current_Release	f3914189faa402df	18963	1797871264	1	1	0		relations/foundational_constructs_and_operators.md
+L8_AXIOMS_Current_Release	5f372c6c3992f613	22479	1797872006	1	1	0		relations/foundational_constructs_and_operators.md
 L8_AXIOMS_Current_Release	7b7c089362d7da0d	12467	1797871294	0	1	0		relations/functional_operators_and_discrete_pdes.md
 L8_AXIOMS_Current_Release	e812a9ca7a5139c2	12943	1797871339	0	5	0		relations/galois_sheaves_lie_and_number_rings.md
 L8_AXIOMS_Current_Release	16d160a42f6636e9	17787	1797871296	0	1	0		relations/grammar_scripts_and_operator_dissolution.md
@@ -63,7 +63,7 @@ L8_AXIOMS_Current_Release	ae95ff6d799987c7	20775	1797871343	0	1	0		relations/spe
 L8_AXIOMS_Current_Release	11ffd9d67067a410	18733	1797871344	0	1	0		relations/time_timing_rhythm_and_coupled_choreography.md
 L8_AXIOMS_Current_Release	62c9f03990a072a6	12178	1797871345	0	7	0		relations/topology_cup_products_and_discrete_curvature.md
 L8_AXIOMS_Current_Release	0accc5978461bb6a	37760	1797871346	3	5	0		relations/universal_transition_connections_and_relative_offsets.md
-L8_AXIOMS_Current_Release	2be5562242247cd3	31521	1797871348	0	1	0		terminology/GLOSSARY.md
+L8_AXIOMS_Current_Release	f756748463aa2c67	32598	1797872005	0	1	0		terminology/GLOSSARY.md
 L8_AXIOMS_Current_Release	8f022dd2bf0387ac	55753	1797749214	0	0	0		terminology/OBJECT_TYPES.tsv
 L8_AXIOMS_Current_Release	6fc1e53933e0955a	29770	1797749214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
