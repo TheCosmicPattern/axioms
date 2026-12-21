@@ -7,7 +7,7 @@ L8_AXIOMS_Current_Release	063e70ae419b9138	9275	1797749214	0	3	0		atlas/DISCIPLI
 L8_AXIOMS_Current_Release	162e4f16223370d6	34332	1797749214	5	4	0		atlas/MISUNDERSTANDINGS.md
 L8_AXIOMS_Current_Release	722d456bfaab673e	25774	1797749214	2	2	0		atlas/OPEN_FRONTIERS.md
 L8_AXIOMS_Current_Release	07efbc9c76ff3dc5	82898	1797749214	4	40	0		atlas/THEOREM_ATLAS.md
-L8_AXIOMS_Current_Release	594fc9e4843f2812	10265	1797818058	4	1	0		axioms/certified_archimedean_completion.md
+L8_AXIOMS_Current_Release	e938f998001c8062	10232	1797818168	4	1	0		axioms/certified_archimedean_completion.md
 L8_AXIOMS_Current_Release	7fbd0406d06cd559	12398	1797749214	5	3	0		axioms/chiral_orientation_and_horizon.md
 L8_AXIOMS_Current_Release	b65eeb6d75805240	17186	1797792859	5	1	0		axioms/cohomology_and_fiber_separation.md
 L8_AXIOMS_Current_Release	ea2cbb33c76fade8	22720	1797749214	5	3	0		axioms/discrete_incidence.md
@@ -39,7 +39,7 @@ L8_AXIOMS_Current_Release	5a883790b1ce9dd0	65207	1797802700	0	0	0		pure_relation
 L8_AXIOMS_Current_Release	2728bc6ae974c8b5	23914	1797749214	0	0	0		pure_relations/terminology.py
 L8_AXIOMS_Current_Release	21d86f5adc49f826	71935	1797749214	0	0	0		pure_relations/timing_rhythm_and_differentials.py
 L8_AXIOMS_Current_Release	bfba043110c6dda8	97216	1797749214	0	2	0		pure_relations/universal_transitions.py
-L8_AXIOMS_Current_Release	551c0385f664006b	439832	1797818058	5	2	0		pure_relations/verify.py
+L8_AXIOMS_Current_Release	a920fa55b6184b7f	439941	1797818168	5	2	0		pure_relations/verify.py
 L8_AXIOMS_Current_Release	a1ede2e50e341c65	26931	1797749214	0	8	0		relations/arithmetic_cyclotomy_and_transducers.md
 L8_AXIOMS_Current_Release	b13a0024aa7268fa	12799	1797749214	0	2	0		relations/ascii_sesscii_and_boundary_delimiters.md
 L8_AXIOMS_Current_Release	f76d282e6bfb9f8a	26390	1797749214	0	2	0		relations/codes_trace_algebra_and_combinatorics.md

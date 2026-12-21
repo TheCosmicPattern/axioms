@@ -21,7 +21,7 @@
 ## 2. Universal Laws (Derived With Reasons)
 
 1. **Rational Square-Root Bisection Monotonicity & Exact Enclosure:**
-   - For rational $r \in \mathbb{Q}_{\ge 0}$ and step count $n \ge 0$, bisection starting on $[0, \max(1, r)]$ halves width each iteration to exact bracket width $\max(1, r)/2^n$ enclosing $\sqrt{r}$. *(Reason: testing rational midpoint $m^2 \le r \le u^2$ preserves bracket containment across $\mathbb{Q}_{\ge 0}$ without irrational arithmetic.)*
+   - For $r=0$ the bracket is $[0,0]$ at every nonnegative step count. For rational $r>0$, the initial bracket is $[0,\max(1,r)]$. After $n$ bisections its width is $\max(1,r)/2^n$. Comparing the square of the rational midpoint with $r$ selects a half containing $\sqrt r$, including when the midpoint is the root.
 2. **Alternating Machin Enclosure of $\pi$:**
    - Using $\pi = 16 \arctan(1/5) - 4 \arctan(1/239)$, consecutive partial sums $S_n, S_{n+1}$ of each decreasing alternating arctangent series bracket $\arctan(1/k)$ over $\mathbb{Q}$, yielding verified rational intervals enclosing $\pi$ for any truncation order $n \ge 2$. *(Reason: Leibniz alternating bounds bracket every true tail strictly between $S_n$ and $S_{n+1}$.)*
 3. **Dyadic Scaling & Remainder Enclosure for $\exp(x)$ and $\ln(1 + u)$:**

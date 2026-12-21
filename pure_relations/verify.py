@@ -6090,6 +6090,7 @@ def run_verification() -> bool:
     check(
         "CertInt_TranscendentalBracketsAndTruncation",
         (_t02_sq2.lo * _t02_sq2.lo <= 2 <= _t02_sq2.hi * _t02_sq2.hi) and _t02_sq2.width <= Fraction(1, 1 << 20)
+        and all(CertifiedCompletionEngine.sqrt_bracket(0, n) == CertifiedInterval(0, 0) for n in (0, 1, 20))
         and (Fraction(314159, 100000) < _t02_pi.lo < _t02_pi.hi < Fraction(314160, 100000))
         and _t02_el["exp"].lo > Fraction(2718, 1000) and _t02_el["exp"].hi < Fraction(2719, 1000)
         and _t02_el["exp"].width < Fraction(1, 1000000)
