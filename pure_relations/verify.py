@@ -423,7 +423,17 @@ def run_verification() -> bool:
 
     psc = Conditional.perturbational_site_classify(100, {"s1": lambda: 100, "s2": lambda: 201, "s3": lambda: 305, "s4": None})
     trv = Conditional.triality_reopen_verify(17, 29, lambda x, y: y - x, lambda y, d: y - d, lambda x, d: x + d)
-    check("F18_Cond_Perturb_Triality", psc["absorbed"] == ("s1",) and psc["no_neutralizer"] == ("s4",) and psc["distinct_displaced_horizon_count"] == 2 and trv["recovers_X"] and trv["recovers_Y"], "Perturbational site classification (distinct horizons) & mandatory triality recovery")
+    absolute_trials = [
+        Conditional.triality_reopen_verify(x, 29, lambda x, y: abs(y - x),
+                                           lambda y, d: y - d, lambda x, d: x + d)
+        for x in (17, 41)
+    ]
+    check("F18_Cond_Perturb_Triality",
+          psc["absorbed"] == ("s1",) and psc["no_neutralizer"] == ("s4",)
+          and psc["distinct_displaced_horizon_count"] == 2
+          and trv == {"D": 12, "recovers_X": True, "recovers_Y": True}
+          and absolute_trials == [trv, {"D": 12, "recovers_X": False, "recovers_Y": False}],
+          "Distinct perturbation outcomes and the two starts sharing an absolute difference")
 
     tcw = Conjunctival.topological_consensus_and_profinite_witness([0x07, 0x07 ^ 0x08])
     collective = Conjunctival.topological_consensus_and_profinite_witness

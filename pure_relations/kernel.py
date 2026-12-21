@@ -4727,7 +4727,7 @@ class Conditional:
         recover_X: Callable[[Any, Any], Any],
         recover_Y: Callable[[Any, Any], Any],
     ) -> dict[str, Any]:
-        """Mandatory triality reopening: derives native 3rd disruption coordinate D and verifies mutual recovery."""
+        """Check the supplied defect and both proposed reconstructions at this occurrence."""
         D = defect_fn(X, Y)
         return {"D": D, "recovers_X": recover_X(Y, D) == X, "recovers_Y": recover_Y(X, D) == Y}
 

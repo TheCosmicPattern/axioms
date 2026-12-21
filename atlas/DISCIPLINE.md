@@ -6,22 +6,22 @@
 
 > **Purpose**: Standing mathematical, epistemic, terminology, and software discipline for deriving, auditing, and executing exact relational, packing, rational-continuum, ASCII-boundary, physical-incidence, and residual-closure structures without floating-point drift, quadratic blowups, premature locality collapse, chronological bleed, or vacuous checks.
 
-1. **Bound-Free Proof Precedence Before Exhaustion.** Establish every universal claim by bound-free proof first (`Direct`, `Induction`, `Contradiction`, `Contraposition`, `Constructive`, `Non-constructive`, `Combinatorial`), with invariants and symmetries acting as lenses inside them. Exhaustive finite enumeration enters strictly *after* a bound-free proof names the finite quotient or cover, serving solely as post-proof transcription and regression confirmation.
+1. **Match the proof to its domain.** Exhaustion proves a finite claim when every admissible case is represented and the property is checked in each case. To extend it to a larger domain, prove coverage and preservation under the reduction, or give a proof there directly. A counterexample found while exploring a finite range can already refute an unrestricted claim.
 
 2. **Three-Value Epistemic Provenance Typing.** Tag every quantitative claim unambiguously as:
-   - `DERIVED` — a bound-free proof exists (remove finite horizon bounds once proved);
+   - `DERIVED` — a proof establishes the claim on the stated domain;
    - `MEASUREMENT` — an exact datum at stated arguments (never used as evidence for an unproved universal claim);
    - `UNRESOLVED` — an exact residual retained in the active frontier.
    Keep ordinary-language `CHART` expositions clearly distinct from formal `OBJECT` proofs.
 
-3. **Closure Admissibility, Persistence-Under-Repair & Mandatory Triality Reopening.**
-   - Admit a conservation or closure claim only through (a) an exact algebraic identity or factorization, or (b) an explicit pairing or involution — never an imposed modulus-wrap zero-sum.
+3. **What survives a change of representation?**
+   - Prove conservation or closure for the operations and domain in use. An identity, factorization or involution can supply a proof. A zero after modular reduction still permits a nonzero multiple of the modulus in the original sum.
    - Classify every active lead as `SUPPORTED-FORM`, `STRENGTHENED-FORM` (adapted by involution or plane relocation while preserving both forms), or `ACTIVE-RESIDUAL`.
    - Classify every formal obstruction by what it actually blocks under admissible re-sectioning:
      - `REPAIRABLE`: exact coboundary removed by shifting the section map (`SECTION_MAP`);
      - `DISPLACEABLE`: nonzero $H^2$ extension class still compatible with positive-definite Gram forms whenever homomorphic splitting is not mandated (witnessed by Pauli $XZ = -ZX$ with Hilbert–Schmidt Gram $I_4 \succ 0$);
-     - `INCOMPATIBLE`: strictly positive negative Sylvester inertia $n_-(H) > 0$, invariant under all invertible congruences $P^T H P$.
-   - Separate descriptor complements (excluded values) from capability kernels (morphism blindness), and reopen every two-coordinate opposition $(X, Y)$ by deriving its native third disruption coordinate $D$ (difference, coboundary, commutator, associator, or transport defect).
+     - `INCOMPATIBLE`: a negative eigenvalue blocks positive semidefiniteness. An invertible real congruence $P^T H P$ preserves the inertia of a real symmetric matrix. For Hermitian matrices over the complex numbers use $P^\dagger H P$. Already at $H=[1]$, $P=[i]$, plain transpose gives $[-1]$ and the adjoint gives $[1]$.
+   - Distinguish excluded values from values a map identifies. When a relation supplies a difference, coboundary, commutator, associator or transport defect, check which distinctions it retains. With $Y=29$ and signed $D=Y-X=12$, $X=17$. With only $|D|=12$, both $17$ and $41$ remain possible. A successful reconstruction at $17$ alone cannot distinguish these descriptions.
 
 4. **Target-Native Zero-Reflection & Non-Two-Valued Operator Guards.** Every sum, quotient, determinant, norm, spectrum, or syndrome is a local observation until its omitted fiber $N$ and whole-relative transport defect $\kappa_T = T\,S(Ox) - S'(O'Tx) = N' - TN$ are accounted for. A local zero, sign, or limit transfers back to attained sources only via a target-native reflection theorem. Outside a two-valued additive carrier, bitwise XOR is prohibited unless transported by a typed homomorphism.
 
