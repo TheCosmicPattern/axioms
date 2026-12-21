@@ -6437,6 +6437,25 @@ class Horizonal:
             if tuple(sum(1 for a in (i, j, k) if (a + d) % 10 in (i, j, k)) for d in range(10)) == target_n2
         ]
         orbit_ok = (target_n2 == (3, 0, 0, 2, 1, 0, 1, 2, 0, 0)) and (len(matching_triples) == 10)
+        # A fixed selection identifies the start if its ten columns are distinct.
+        # Every smaller success would extend to a four-offset success.
+        def identifying_selections(size: int) -> set[tuple[int, ...]]:
+            return {
+                offsets for offsets in itertools.combinations(range(10), size)
+                if len({tuple(c[(a + s) % 10] for s in offsets) for a in range(10)}) == 10
+            }
+
+        minimum_ok = not identifying_selections(4) and identifying_selections(5) == {
+            (0, 2, 4, 6, 8), (1, 3, 5, 7, 9)
+        }
+        next_offset = {"": 0, "0": 3, "00": 6, "1": 1, "10": 4,
+                       "100": 7, "11": 5, "110": 8, "111": 2}
+        transcripts = []
+        for start in range(10):
+            bits = ""
+            while bits in next_offset:
+                bits += str(c[(start + next_offset[bits]) % 10])
+            transcripts.append(bits)
         # Crossing byproduct z = (0,0,1,0,1,0,1) -> H(z) = 1 -> completed z^e1
         qs = [(10 * r) // 7 for r in range(8)]
         z = [qs[r + 1] - qs[r] - 1 for r in range(7)]
@@ -6490,6 +6509,10 @@ class Horizonal:
         )
         return {
             "tenfold_gram_det_inv_offdiag_orbit": gram_ok and det_ok and inv_ok and offdiag_ok and orbit_ok,
+            "minimum_fixed_synchronizations": minimum_ok,
+            "adaptive_start_transcripts": transcripts == [
+                "1111", "1100", "1000", "000", "1101", "1001", "001", "1110", "101", "01"
+            ],
             "crossing_substantiation_exact": subst_ok,
             "t10_coloops_32_bases_and_gradient": coloops_ok and (grad == (10, 7, 4, 2, 1, 0)),
         }

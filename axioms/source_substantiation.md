@@ -58,7 +58,19 @@
 2. **Consistency Redundancy Does Not Imply Error Correction:** Image $\operatorname{im}(T_{10}) \subset \mathbb{F}_2^{10}$ is a `[10, 7, 1]` code of distance `1` because null coloops `y_0, y_5` escape $K_{10}$ invisibly.
 3. **Origin Loss Under Translation-Invariant Correlation:** Traces $C(d)$ and $N_2(d)$ identify null placements up to cyclic translation (`10` shifts) and cannot recover absolute phase origin or winding $p + 10\mathbb{Z}$ without an external pin.
 4. **Equal Numerals & Metric Chains Never Merge Unequal Carriers:** Count matches (`10` roles vs. `10` packet coordinates vs. `10` $K_5$ edges) or triangle inequalities on cycles (`(2, 2, 4)` defect on the unit 4-cycle) establish no structural equivalence without valid cross-carrier morphisms.
-5. **Single-Bit Local Bounds Always Alias:** Single synchronization rows $L_s(a) = c(a + s)$ alias `7` occupied and `3` null shifts (`48` blind pairs); only full 10-synchronization signature $G(a)$ injects across the transversal.
+5. **Which shifts identify a starting place?** One fixed reading $L_s(a)=c(a+s)$ leaves seven starts with value one and three with value zero. That is 48 ordered comparisons of distinct starts that agree. Five fixed readings suffice, and four cannot. To see why, compare starts $a$ and $a+3$. At $a=0$ only offsets 9 and 0 distinguish them. As $a$ ranges over the period, these distinguishing offsets run through every adjacent pair modulo ten. A successful selection must meet every pair. Five offsets can do this only by alternating around the cycle. The even offsets $0,2,4,6,8$ give ten distinct signatures in start order:
+
+   `11101 10110 11011 01101 10111 11010 01111 10101 11110 01011`.
+
+   Shifting all five offsets by one permutes the starts, so the odd selection works too. These are the only minimum selections for this word when the offsets are fixed in advance and their readings stay labelled. They identify the start modulo ten. The integer winding remains free.
+
+   If the next offset may depend on the readings already obtained, four readings suffice in the worst case. Start at offset 0. After the following bit strings, read the indicated offset:
+
+   | Earlier readings | 0 | 00 | 1 | 10 | 100 | 11 | 110 | 111 |
+   |---|---|---|---|---|---|---|---|---|
+   | Next offset | 3 | 6 | 1 | 4 | 7 | 5 | 8 | 2 |
+
+   Stop when the string has no entry. Starts 0 through 9 finish respectively at `1111, 1100, 1000, 000, 1101, 1001, 001, 1110, 101, 01`. Three yes-or-no readings have at most eight possible leaves. The improvement from five to four uses the previous readings to choose a placement while the same start remains in effect.
 
 ---
 
