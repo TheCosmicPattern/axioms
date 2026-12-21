@@ -1,18 +1,25 @@
-# Axioms / pure-relations — exact joint consistency
+# Axioms / `pure-relations` — Exact Joint Consistency & Base-Free Grammar
 
-A zero-dependency Python library and mathematical grammar for **what can occur together**, what is excluded, and what a reading retains. Model typed absence, reconstruct wrapped arithmetic, and test entire source relations rather than only individual or pairwise readings.
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Unchanged addresses](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#can-an-unchanged-address-make-a-difference) › **`axioms`** · [`INDEX.md`](INDEX.md) · [`F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Peers: [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) · [`kernels`](https://github.com/TheCosmicPattern/kernels) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) · [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes)
 
-**Every pair of predictors can pass a positivity check at `+9/25` while the three together fail at `−7/25`.** Keeping the joint relation exposes the failure that all pairwise checks miss. The same library retains the carry needed to recover `+128` after an 8-bit wrap and distinguishes a measured zero, `False`, an empty tuple, and out-of-domain absence. What one representation merges remains available to the next.
-
-**One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation.
-
-**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) connects source-arity retention to the chain-rule defect and its discrete counterpart. In the fluid scene, it distinguishes a norm-preserving regular carrier from the original trajectory, and returns the moving weight to the conserved chiral difference.
-
-Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
-
-`AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `453` checks, `32` adversarial probes, and `9` release gates.
+**A zero-dependency, zero-float Python `3.9+` library (`pure-relations`) and 15-face symmetric $K_6$ relational grammar for what can occur together, what is excluded, and what a reading retains.** No fixed numeral base and no single root sits beneath the grammar: typed absence separates `0`, `False`, `()`, and out-of-domain `VOID`, and every law ships with both a passing witness and its smallest failing twin (`68` classes, `32/32` adversarial probes, `9/9` release gates).
 
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
+
+---
+
+## Outstanding Findings
+
+Every entry below is an exact, zero-float witness verified directly by `python3 -B -m pure_relations --verify` alongside an explicit failing twin:
+
+| Domain | Bottom-Line Verified Finding | Verification | Source |
+|---|---|---|---|
+| **16 Executable Silent Code Traps** | Collects **16 standalone Python counterexamples** where standard code silently lies — pairwise-valid / jointly-impossible Schur matrices (`+9/25` vs. `−7/25`), `{False: ..., 0: ...}` key erasure, 8-bit negation wrap (`−(-128) = −128`), Unicode bit-5 XOR jumps (`0x20 -> 0x60` at Greek `Π`), and uncertified finite-sum truncations. | Zero-dep executable Python snippets | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
+| **Arbitrary-Arity 1-Bit Retention & Signed-vs.-Metric Separations** | Proves the ordered-product obstruction for **every nontrivial finite group and every source count**: a single output bit can retain a genuine joint relation among arbitrarily many sources while every proper projection looks uniform; separates signed vs. absolute reconstruction (`17` vs. `41`, [`atlas/DISCIPLINE.md`](atlas/DISCIPLINE.md)) and polar torsion symmetry from metric compatibility (residual `-2r`). | Exact proof + Lean 4 (`arbitrary_arity_parity_bit_retention`, `axioms_signed_vs_absolute_reconstruction_41`, `axioms_polar_torsion_vs_metric_residual`) | [`axioms/residual_closure.md`](axioms/residual_closure.md#source-arity-and-retained-return) · [`relations/topology_cup_products_and_discrete_curvature.md`](relations/topology_cup_products_and_discrete_curvature.md) |
+| **15-Face Symmetric $K_6$ Grammar** | Organizes **`15` mutually inter-translatable Axiom Faces**, `165` object types, `200` transitions, `5` complements, `8` typed absences (`0`, `False`, `()`, `VOID`, `AtLeast`/`AtMost`), and `28` forbidden collapses with no single privileged base or root. | `453/453` exact checks · `32/32` probes · `9/9` gates | [`INDEX.md`](INDEX.md) · [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
+| **Exact Coding, Torsion & Causal Engine** | Ships exact zero-float `[7,4,3]`, `[8,4,4]`, and Golay `[24,12,8]` decoders (**`32,640/32,640`** transitions verified), integral Smith Normal Form over $\mathbb{Z}$, validated rational interval completion, and exact Simpson `do`-calculus in `~7 ms` lazy import. | `68` classes · `48` CLI audit flags | [`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md) · [`pure_relations/`](pure_relations/__init__.py) |
+
+**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) links source-arity retention to the chain-rule defect and its discrete counterpart — separating a norm-preserving regular fluid carrier from the original trajectory in [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes) and returning the moving weight to the conserved chiral difference. These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions without claiming all software bugs share one cause. In Python, `False == 0` is true while `0 == None` is false; the library keeps their source types separate.
 
 ---
 
@@ -43,45 +50,43 @@ python3 -B -m pure_relations --audit-misunderstandings default   # exact Z/Q JSO
 
 ---
 
-## 2. Find Your Wheelhouse & Proper Hub
+## 2. Find Your Wheelhouse & API Entrypoint
 
-| Audience | Concrete Problems Solved Here | Open This Hub |
+| Audience | Core Python Classes & Workflows | Open This Hub |
 | :--- | :--- | :--- |
-| **Software & Data Engineers** | Functional-dependency and alias-fiber auditing (`Whole`), schema join/pullback failure guards, lossless signed wrapping (`SectionedInt`), strict type separation (`False` / `0` / `()` / `VOID`), and ASCII/Unicode carry seams (`0x20 -> 0x60`) | **[`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md)** |
-| **ML, Causal & Scientific Computing** | Validated rational intervals (`CertifiedCompletionEngine`) blocking uncertified truncations, `2x2`-vs.-`3x3` Schur positivity checks, rank-1 boundary pseudoinverses, and exact rational Simpson causal `do`-calculus | **[`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md)** |
-| **Coding Theory, Crypto & Hardware** | Binary `[7,4,3]` / `[8,4,4]` / Golay `[24,12,8]` decoders (`32,640/32,640` transitions), 3-bit XOR character dithering, dual IEEE/Castagnoli CRC-32 pulses, integral Smith Normal Form (`smith_normal_form_Z`), and exact `Z/Q` modular tools | **[`relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md`](relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md)** |
-| **Mathematicians & Physicists** | `15` mutually inter-translatable Core Axiom Faces (`K_6` minimal contact alignment, nonsymmetrically open past any finite base), `23` domain compendia, `36` structural theorems, dimensional balance, Laguerre–Hankel barriers, and open infinite frontiers | **[`INDEX.md`](INDEX.md)** · **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** |
+| **Software & Data Engineers** | Functional-dependency and alias-fiber auditing (`Whole`), schema pullback failure guards, lossless signed wrapping (`SectionedInt`), and strict typed separation across booleans, integers, empties, and `VOID` | **[`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md)** |
+| **ML, Causal & Scientific Computing** | Validated rational intervals (`CertifiedCompletionEngine`) blocking uncertified truncations, multi-way Schur positivity checks, rank-1 boundary pseudoinverses, and exact rational Simpson `do`-calculus | **[`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md)** |
+| **Coding Theory, Crypto & Hardware** | Binary `[7,4,3]` / `[8,4,4]` / Golay `[24,12,8]` decoders, 3-bit XOR character dithering, dual IEEE/Castagnoli CRC-32 pulses, integral `smith_normal_form_Z`, and exact `Z/Q` modular tools | **[`relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md`](relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md)** |
+| **Mathematicians & Physicists** | `15` mutually inter-translatable Core Axiom Faces (`K_6` contact packing, nonsymmetrically open past any finite base), `23` domain compendia, `36` structural theorems, dimensional balance, and Laguerre–Hankel barriers | **[`INDEX.md`](INDEX.md)** · **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** |
 
 ---
 
-## 3. Five Boundary Laws & Six Core Misunderstandings (`M01–M06`)
+## 3. Five Boundary Laws & Sixteen Diagnostics (`M01–M16`)
 
-Every law here opens with its concrete **Scene & Situation** and supplies **two executable witnesses**: why the invariant holds (`Reason:`) and the smallest perturbation that breaks it (`Failing Twin:`). Five recurring distinctions in the implemented examples:
+Every law here opens with its concrete **Scene & Situation** and supplies **two executable witnesses**: why the invariant holds (`Reason:`) and the smallest perturbation that breaks it (`Failing Twin:`). Five recurring distinctions govern the implemented engines:
 
-1. **Presence & Structured Absence:** Zero (`0`), missing/empty (`()`), out-of-domain absence (`VOID`), one-sided resolution bounds (`AtLeast` / `AtMost`), and unattained possibilities carry distinct algebraic structure (distinct typed states, even where Python equality identifies `False` with `0`).
+1. **Presence & Structured Absence:** Zero (`0`), missing/empty (`()`), out-of-domain absence (`VOID`), one-sided resolution bounds (`AtLeast` / `AtMost`), and unattained possibilities carry distinct algebraic structure even where Python equality conflates `False` and `0`.
 2. **Local Agreement vs. Global Consistency:** Every $2\times 2$ minor, pairwise join filter, or closed-cycle curl check can look clean while the full multi-way tensor turns negative or the global join is empty.
 3. **Discrete Carries vs. Continuous Transfer:** Modular arithmetic without its winding quotient, $\mathbb{Q}$-division without integral Smith Normal Form over $\mathbb{Z}$, and Schur elimination without dynamic memory all drop real invariants.
 4. **Finite Verification vs. Infinite Closure:** Finite partial sums, Laguerre orders, or open slices never settle an infinite claim without an explicit remainder-vs.-threshold gap ($|S - \theta| > R$) or compactness on closed slices.
 5. **Scope, Stride & Contact Modulation:** Widening an observation scope ($K \hookrightarrow K'$) or modulating stride changes which contacts collide (`overflow aliases`) and which parity checks catch errors.
 
-See **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** for all `16` diagnostics (`M01–M16`), backed live by `MisunderstandingDiagnosticEngine`:
-
-The guide contains the individual witnesses and how to run them; for example, the finite-sum enclosure crosses its threshold even when the reported sum exceeds it. Its counterexamples also distinguish the arithmetic, physical and representational conditions that make each conclusion valid.
+All `16` diagnostics (`M01–M16`) live in **[`atlas/MISUNDERSTANDINGS.md`](atlas/MISUNDERSTANDINGS.md)** and run live inside `MisunderstandingDiagnosticEngine`, connecting directly to concrete sibling traps: uncertified finite-sum thresholds (`exact-residuals`), bit-5 Unicode XOR jumps (`mathlint`), signed 8-bit wraparound (`kernels`), and changing-carrier PDE decay (`navier-stokes`) — separating the arithmetic, physical, and representational hypotheses required for each conclusion.
 
 ---
 
 ## 4. Minimal $K_6$ Architecture & Directory Map
 
-No single axiom file acts as a fixed root. Across the six structural roles (**`V0`** Situated Occurrences $K$, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), pairwise contacts trace $K_6$: `15` Core Axiom Faces (each occurs in four triangles of the role graph and has eight adjacent faces), forming the current contact packing, not a prerequisite for other scenes. The [three-face and higher-arity incidence law](axioms/terminal_return_and_continuation.md#which-collections-actually-share-a-role) distinguishes 20 circular arrangements from 60 common-role triples; neither count proves compatibility of the mathematics assigned to the faces. For actual transition identities and countermodels, the `UniversalTransitionBridgeEngine` is exercised by `python3 -B -m pure_relations --audit-universal-transitions default`.
+No single axiom file acts as a fixed root. Across the six structural roles (**`V0`** Situated Occurrences $K$, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), pairwise contacts trace $K_6$: `15` Core Axiom Faces (each occurring in four triangles and adjacent to eight faces), forming the current contact packing rather than a prerequisite for other scenes. The [three-face and higher-arity incidence law](axioms/terminal_return_and_continuation.md#which-collections-actually-share-a-role) distinguishes `20` circular arrangements from `60` common-role triples; neither count proves compatibility of the mathematics assigned to those faces. Exercise actual transition identities and countermodels via `python3 -B -m pure_relations --audit-universal-transitions default` (`UniversalTransitionBridgeEngine`).
 
-| Directory | Contents | Verified Scale | Hub Entry |
+| Directory | Role & Contents | Verified Count | Hub Entry |
 | :--- | :--- | :--- | :--- |
 | **`shipping_pack/`** | Vanilla Python counterexamples, 5-utility quickstart & snippet verifier | `16` cards, `5` developer recipes | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
-| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags, `453/453` checks | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
-| **`axioms/`** | **`15`** mutually transitive Core Axiom Faces covering relational equivalence, packing, continuum cascades, closure, cohomology & causal intervals | `15/15` faces (`120` symmetric links) | [`axioms/relational_whole.md`](axioms/relational_whole.md) |
-| **`relations/`** | **`23`** self-contained technical compendia grounded in Scene & Situation, exact `Z/Q` laws, `Reason:`, `Space Bridged:`, and `Failing Twin:` | `23` compendia | [`INDEX.md`](INDEX.md) |
-| **`terminology/`** | Cross-domain disambiguation tables preventing overloaded symbol and boundary errors | `165` object types, `200` transitions, `28` forbidden collapses | [`terminology/GLOSSARY.md`](terminology/GLOSSARY.md) |
-| **`atlas/`** | Diagnostic walkthroughs (`M01–M16`), **`36`** cross-domain theorems, open infinite problems, refuted models & proof rules | `16` diagnostics, `36` theorems | [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
+| **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
+| **`axioms/`** | Mutually transitive Core Axiom Faces covering equivalence, packing, continuum cascades, closure, cohomology & causal intervals | `15/15` faces (`120` symmetric links) | [`axioms/relational_whole.md`](axioms/relational_whole.md) |
+| **`relations/`** | Self-contained technical compendia grounded in Scene & Situation, exact `Z/Q` laws, `Reason:`, `Space Bridged:`, and `Failing Twin:` | `23` compendia | [`INDEX.md`](INDEX.md) |
+| **`terminology/`** | Cross-domain disambiguation tables preventing overloaded symbol and boundary errors | `165` types, `200` transitions, `28` forbidden collapses | [`terminology/GLOSSARY.md`](terminology/GLOSSARY.md) |
+| **`atlas/`** | Diagnostic walkthroughs (`M01–M16`), cross-domain theorems, open infinite problems, refuted models & proof rules | `16` diagnostics, `36` theorems | [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
 | **`verification/`** | Independent adversarial probes & 9-gate release, AST purity, link, and clean-room verifier | `32/32` probes, `9/9` release gates | [`verification/self_audit_axioms.py`](verification/self_audit_axioms.py) |
 
 ---
@@ -91,22 +96,22 @@ No single axiom file acts as a fixed root. Across the six structural roles (**`V
 Requires Python `3.9+` standard library only (`0` external dependencies; `pure_relations/` also runs standalone in an isolated directory):
 
 ```bash
-python3 -m pip install -e .                        # exposes `pure-relations` CLI (~7 ms lazy import)
-python3 -B -m pure_relations --verify              # expected: 453/453 live engine checks
-python3 -B verification/probes.py                  # 32/32 adversarial probes
-python3 -B verification/self_audit_axioms.py --check-manifest  # verify all nine gates against the shipped census
-python3 -B shipping_pack/verify_shipping_pack.py   # verifies every quickstart/lie snippet
-python3 -B -m pure_relations --list-tools          # lists all 48 CLI audit modes
+python3 -m pip install -e .                                       # exposes `pure-relations` CLI (~7 ms lazy import)
+python3 -B -m pure_relations --verify                             # expected: 453/453 live engine checks
+python3 -B verification/probes.py                                 # 32/32 adversarial probes
+python3 -B verification/self_audit_axioms.py --check-manifest     # verify all nine gates against the shipped census
+python3 -B shipping_pack/verify_shipping_pack.py                  # verifies every quickstart/lie snippet
+python3 -B -m pure_relations --list-tools                         # lists all 48 CLI audit modes
 ```
 
 ---
 
-## 6. Finite Boundary & Workshop Neighbors
+## 6. Finite Boundary & Workshop Connections
 
-Everything `pure-relations` proves is **finite and exact**. Infinite statements and refuted models sit separately in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) — Collatz and the Riemann Hypothesis by their nonsymmetric scene closures (`collatz` and `relational-distinction` §§6–6A, §8.1, `Theorem 8A` under `S_V(u) = ‖P_- u‖²`, alongside their classical single-carrier scope limits), and Yang–Mills, Navier–Stokes, and P vs NP as open.
+Everything `pure-relations` proves is **finite and exact**. Infinite statements and refuted models sit separately in [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) — Collatz and the Riemann Hypothesis by their nonsymmetric scene closures (`collatz` and `relational-distinction` §§6–6A, §8.1 under `S_V(u) = ‖P_- u‖²`, alongside their classical single-carrier scope limits), and Yang–Mills, Navier–Stokes, and P vs NP as open.
 
-Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern): supplies the base-free grammar and `pure-relations` engine beside [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`147` zero-`sorry` Lean 4 theorems, `S_V(r) = ‖P_- r‖²`), [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz) (which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md)), [`kernels`](https://github.com/TheCosmicPattern/kernels), and [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) (chart check `C4`).
+Part of [`TheCosmicPattern`](https://github.com/TheCosmicPattern): supplies the base-free grammar and `pure-relations` engine beside [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`179` bare-`Init` Lean 4 theorems · [`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md)), [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz) (which cites [`axioms/discrete_incidence.md`](axioms/discrete_incidence.md)), [`kernels`](https://github.com/TheCosmicPattern/kernels), [`mathlint`](https://github.com/TheCosmicPattern/mathlint), and [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) (chart check `C4`).
 
 Licensed under **Apache-2.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for defensive public prior-art disclosure (35 U.S.C. § 102(a)(1) / EPC Art. 54(2)).
 
-[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#can-an-unchanged-address-make-a-difference) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#can-an-unchanged-address-make-a-difference) · [Workshop Root (`TheCosmicPattern`)](https://github.com/TheCosmicPattern/TheCosmicPattern)
