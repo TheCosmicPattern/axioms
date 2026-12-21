@@ -16,8 +16,8 @@
 - **Axiom V.2 (Unprivileged All-Synchronization Self-Return Deck):** Applying all $b$ cyclic synchronizations without fixing an origin forms the $b \times b$ support deck $X_{s, q} = c_{m, b}(q + s)$ and complementary null deck $Y = J_b - X$, retaining every cell $(c(a), c(a + d))$ across all $b^2$ pairs.
 - **Axiom V.3 (Cross-Carrier Morphism Law):** Distinct carriers sharing equal count (e.g. `10` movable interrogative roles, `10` placement synchronizations, `10` packet coordinates, `10` edges of $K_5$) remain distinct objects until bridged by an explicit morphism retaining kernel, cokernel, and dependent-coordinate transport.
 - **Axiom V.4 (Short-Exact Self-Checking Packet):** Every self-checking observation packet $T : V_{\mathrm{src}} \hookrightarrow V_{\mathrm{pkt}}$ induces an exact sequence
-  $$0 \longrightarrow V_{\mathrm{src}} \xrightarrow{\;T\;} V_{\mathrm{pkt}} \xrightarrow{\;K\;} V_{\mathrm{chk}} \longrightarrow 0, \qquad \operatorname{im}(T) = \ker(K),$$
-  where outer checks $K$ certify membership in $\operatorname{im}(T)$ while distinct coordinates sharing a check syndrome stay separated strictly via $T^{-1}$.
+  $$0 \longrightarrow V_{\mathrm{src}} \xrightarrow{\;T\;} V_{\mathrm{pkt}} \xrightarrow{\;K\;} V_{\mathrm{chk}} \longrightarrow 0, \qquad \mathrm{im}(T) = \ker(K),$$
+  where outer checks $K$ certify membership in $\mathrm{im}(T)$ while distinct coordinates sharing a check syndrome stay separated strictly via $T^{-1}$.
 
 ---
 
@@ -48,14 +48,14 @@
      - *Nonsymmetric locality gradient:* Successive null constraints ($K_{10} = 0 \to h_0 = 0 \to h_1 = 0 \to h_2 = 0 \to p = 0$) collapse state dimension asymmetrically along $10 \xrightarrow{-3} 7 \xrightarrow{-3} 4 \xrightarrow{-2} 2 \xrightarrow{-1} 1 \xrightarrow{-1} 0$ (`1024 -> 128 -> 16 -> 4 -> 2 -> 1`). *(Reason: a zero column of $K_{10}$ is a loop in the check matrix. Its coordinate is a coloop among the rows of $T_{10}$. Flipping that bit alone preserves every check. Exactness makes both packets attainable, and deleting the coordinate identifies them.)*
 
 6. **Exact Short-Exact `4 -> 7 -> 10` Compatibility Retraction & Cross-Carrier Partitions:**
-   - Overlap floor `4` ($k = 4$), active support `7` ($|S| = \operatorname{rank} T_{10}$), and tenfold deck `10` ($|S| + |N|$) form a mutually compatible tower $4 \hookrightarrow 7 \hookrightarrow 10$ across arbitrary synchronizations without a privileged root. Companion impartial-game XOR / golden Beatty partition laws and the Buneman four-point tree-metric criterion extend this incidence–partition discipline across optimization and finite graphs ([Logic & Games](../relations/logic_categories_games_and_optimization.md) §4, [Codes & Trace Algebra](../relations/codes_trace_algebra_and_combinatorics.md) §5). *(Reason: exact inclusion maps preserve fiber provenance across retractions while cross-carrier theorems separate tree metrics from unit 4-cycles.)*
+   - Overlap floor `4` ($k = 4$), active support `7` ($|S| = \mathrm{rank}\, T_{10}$), and tenfold deck `10` ($|S| + |N|$) form a mutually compatible tower $4 \hookrightarrow 7 \hookrightarrow 10$ across arbitrary synchronizations without a privileged root. Companion impartial-game XOR / golden Beatty partition laws and the Buneman four-point tree-metric criterion extend this incidence–partition discipline across optimization and finite graphs ([Logic & Games](../relations/logic_categories_games_and_optimization.md) §4, [Codes & Trace Algebra](../relations/codes_trace_algebra_and_combinatorics.md) §5). *(Reason: exact inclusion maps preserve fiber provenance across retractions while cross-carrier theorems separate tree metrics from unit 4-cycles.)*
 
 ---
 
 ## 3. Structural Obstructions & Impossibility Laws
 
 1. **Cross-Basis Completion Does Not Substantiate Placement:** Matching an external syndrome or weight-1 leader on a symmetric word never substantiates native placement without a source-emitted chain like Law 4.
-2. **Consistency Redundancy Does Not Imply Error Correction:** Image $\operatorname{im}(T_{10}) \subset \mathbb{F}_2^{10}$ is a `[10, 7, 1]` code of distance `1` because null coloops `y_0, y_5` escape $K_{10}$ invisibly.
+2. **Consistency Redundancy Does Not Imply Error Correction:** Image $\mathrm{im}(T_{10}) \subset \mathbb{F}_2^{10}$ is a `[10, 7, 1]` code of distance `1` because null coloops `y_0, y_5` escape $K_{10}$ invisibly.
 3. **Origin Loss Under Translation-Invariant Correlation:** Traces $C(d)$ and $N_2(d)$ identify null placements up to cyclic translation (`10` shifts) and cannot recover absolute phase origin or winding $p + 10\mathbb{Z}$ without an external pin.
 4. **Equal Numerals & Metric Chains Never Merge Unequal Carriers:** Count matches (`10` roles vs. `10` packet coordinates vs. `10` $K_5$ edges) or triangle inequalities on cycles (`(2, 2, 4)` defect on the unit 4-cycle) establish no structural equivalence without valid cross-carrier morphisms.
 5. **Which shifts identify a starting place?** One fixed reading $L_s(a)=c(a+s)$ leaves seven starts with value one and three with value zero. That is 48 ordered comparisons of distinct starts that agree. Five fixed readings suffice, and four cannot. To see why, compare starts $a$ and $a+3$. At $a=0$ only offsets 9 and 0 distinguish them. As $a$ ranges over the period, these distinguishing offsets run through every adjacent pair modulo ten. A successful selection must meet every pair. Five offsets can do this only by alternating around the cycle. The even offsets $0,2,4,6,8$ give ten distinct signatures in start order:
@@ -86,7 +86,7 @@
 1. **Extract a Source-Emitted Address Basis:** Given coprime aperture $(b, m)$, compute $c_{m,b}(a)$, quotient jumps $z_r = q_{r+1} - q_r - 1$, syndrome $H(z)$, and retained integer winding $b\mathbb{Z}$.
 2. **Reconstruct Null Placements From Support Overlap:** Subtract $2m - b$ to extract $N_2(d) = C(d) - (2m - b)$; invert difference multiplicities to obtain the translation orbit of $N$, adding one origin pin when absolute offset is needed.
 3. **Find indispensable packet coordinates.** Delete one output row of $T$ and recompute its rank. Here deleting row 0 or 5 lowers the rank from seven to six. In either case every surviving packet projection admits two source words. The corresponding column of $K$ is zero.
-4. **Build Cross-Carrier Transport Records:** Construct explicit map $\phi : C_1 \to C_2$ retaining $\ker(\phi), \operatorname{coker}(\phi)$ and verifying dependent-coordinate commutation prior to transfer.
+4. **Build Cross-Carrier Transport Records:** Construct explicit map $\phi : C_1 \to C_2$ retaining $\ker(\phi), \mathrm{coker}(\phi)$ and verifying dependent-coordinate commutation prior to transfer.
 5. **Compute Locality Gradients Across Nested Nulls:** Intersect constraint kernels $\ker(q_1) \supseteq \ker(q_1, q_2) \supseteq \dots$ sequentially to expose non-uniform bottlenecks (`3, 3, 2, 1, 1`).
 
 ---

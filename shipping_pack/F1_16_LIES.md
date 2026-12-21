@@ -6,7 +6,7 @@
 
 ## Lie #1 (`M01`): "Binary or Decimal Digit Summaries Preserve the Order Identity of Integers"
 
-Choosing one radix (base 2 or base 10) as a root representation feels neutral, yet digit-weight summaries collapse distinct integers many-to-one. On the first 128 odd integers $\{1, 3, \dots, 255\}$, binary popcount $s_2(x)$ collapses 128 numbers into `8` buckets and ternary digit sum $s_3(x)$ into `5` buckets (`27` joint pairs), whereas the pure downward inversion count under $f(x) = (3x + 1)/2$ (odd) / $x/2$ (even) is strictly 1-to-1 ($\operatorname{Inv}^{\mathrm{down}}(x) = x$, summing to $128^2 = 16{,}384$).
+Choosing one radix (base 2 or base 10) as a root representation feels neutral, yet digit-weight summaries collapse distinct integers many-to-one. On the first 128 odd integers $\{1, 3, \dots, 255\}$, binary popcount $s_2(x)$ collapses 128 numbers into `8` buckets and ternary digit sum $s_3(x)$ into `5` buckets (`27` joint pairs), whereas the pure downward inversion count under $f(x) = (3x + 1)/2$ (odd) / $x/2$ (even) is strictly 1-to-1 ($\mathrm{Inv}^{\mathrm{down}}(x) = x$, summing to $128^2 = 16{,}384$).
 
 ```python
 odds = range(1, 256, 2)
@@ -107,7 +107,7 @@ assert S > theta and status == "AMBIGUOUS"
 
 ## Lie #7 (`M07`): "Bitwise Complement `~x` and Arithmetic Negation `-x` Commute"
 
-Because two's-complement hardware uses `~x + 1 == -x`, programmers often treat complement and negation as interchangeable. On any $w$-bit integer ring $\mathbb{Z}/2^w\mathbb{Z}$, $\operatorname{Comp}(x) = -1 - x$ and $\operatorname{Neg}(x) = -x$ fail to commute by the exact constant **`+2`** at every single input $x$.
+Because two's-complement hardware uses `~x + 1 == -x`, programmers often treat complement and negation as interchangeable. On any $w$-bit integer ring $\mathbb{Z}/2^w\mathbb{Z}$, $\mathrm{Comp}(x) = -1 - x$ and $\mathrm{Neg}(x) = -x$ fail to commute by the exact constant **`+2`** at every single input $x$.
 
 ```python
 comp = lambda x: -1 - x
@@ -202,7 +202,7 @@ curl_012 = y[0] + y[1] + y[2]               # 100 + (-100) + 0 == 0
 assert curl_012 == 0 and max(abs(e) for e in y) == 100
 ```
 
-**Why it matters:** Closed-loop curl annihilates vertex potentials ($\ker(\operatorname{curl}) \supseteq \operatorname{im}(d_0)$); combine cycle checks with explicit per-edge bounds.
+**Why it matters:** Closed-loop curl annihilates vertex potentials ($\ker(\mathrm{curl}) \supseteq \mathrm{im}(d_0)$); combine cycle checks with explicit per-edge bounds.
 
 ---
 
@@ -237,7 +237,7 @@ det_H2 = s0 * s2 - s1 * s1                  # -9 < 0
 assert s0 >= 0 and s2 > 0 and det_H2 == -9
 ```
 
-**Why it matters:** Checking diagonal blocks separately overlooks cross-coupling into a singular boundary kernel; always verify column-space inclusion $\operatorname{im}(C) \subseteq \operatorname{im}(H_k)$ and the coupled Schur complement.
+**Why it matters:** Checking diagonal blocks separately overlooks cross-coupling into a singular boundary kernel; always verify column-space inclusion $\mathrm{im}(C) \subseteq \mathrm{im}(H_k)$ and the coupled Schur complement.
 
 ---
 

@@ -29,22 +29,22 @@ Let $\Omega$ be a finite carrier equipped with the full subset algebra $\mathcal
 
 **Generating Core Faces**: [`Relational Whole`](../axioms/relational_whole.md) (`Face I`), [`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md) (`Face III`), [`Certified Completion`](../axioms/certified_archimedean_completion.md) (`Face XIII`).
 
-Let $(K, w)$ be a finite weighted carrier with rational probabilities $w_\omega \in \mathbb{Q}_{>0}$ summing to $\sum_{\omega \in K} w_\omega = 1$, expectation operator $\mathbb{E}[X] = \sum_{\omega} w_\omega X(\omega) \in \mathbb{Q}$, and variance $\operatorname{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2]$.
+Let $(K, w)$ be a finite weighted carrier with rational probabilities $w_\omega \in \mathbb{Q}_{>0}$ summing to $\sum_{\omega \in K} w_\omega = 1$, expectation operator $\mathbb{E}[X] = \sum_{\omega} w_\omega X(\omega) \in \mathbb{Q}$, and variance $\mathrm{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2]$.
 
 1. **Zero-Root Rational Moment and Tail Inequalities:** Across all rational observables $X, U, V : K \to \mathbb{Q}$:
-   - *Jensen convexity*: $\mathbb{E}[X^2] \ge \mathbb{E}[X]^2$ with equality iff $X$ is constant on $\operatorname{supp}(w)$;
+   - *Jensen convexity*: $\mathbb{E}[X^2] \ge \mathbb{E}[X]^2$ with equality iff $X$ is constant on $\mathrm{supp}(w)$;
    - *Discrete Cauchy–Schwarz / squared Hölder*: $\langle |U|, |V| \rangle_w^2 \le \mathbb{E}[U^2]\,\mathbb{E}[V^2]$ strictly over $\mathbb{Q}$ with zero square-root extraction;
    - *Markov tail bound*: for $X \ge 0$ and threshold $a \in \mathbb{Q}_{>0}$, $\mathbb{P}(X \ge a) \le \mathbb{E}[X] / a$;
-   - *Chebyshev variance exclusion*: for deviation $t \in \mathbb{Q}_{>0}$, $\mathbb{P}(\lvert X - \mathbb{E}[X]\rvert \ge t) \le \operatorname{Var}(X) / t^2$;
-   - *Fourth-moment kurtosis lower bound*: setting $Y = (X - \mathbb{E}[X])^2$ in Jensen's inequality gives $\mathbb{E}[(X - \mathbb{E}[X])^4] \ge \operatorname{Var}(X)^2$, with equality iff $(X - \mathbb{E}[X])^2$ is constant.
+   - *Chebyshev variance exclusion*: for deviation $t \in \mathbb{Q}_{>0}$, $\mathbb{P}(\lvert X - \mathbb{E}[X]\rvert \ge t) \le \mathrm{Var}(X) / t^2$;
+   - *Fourth-moment kurtosis lower bound*: setting $Y = (X - \mathbb{E}[X])^2$ in Jensen's inequality gives $\mathbb{E}[(X - \mathbb{E}[X])^4] \ge \mathrm{Var}(X)^2$, with equality iff $(X - \mathbb{E}[X])^2$ is constant.
    When explicit square-root bounds are requested, square quantities over $\mathbb{Q}$ wrap into monotone rational interval brackets via [`CertifiedCompletionEngine`](../axioms/certified_archimedean_completion.md).
 2. **Orthogonal-Sum Total-Variance Fiber Partition:** For any subset of mutually constraining views $S \subseteq \Omega$ partitioning carrier $K$ into equivalence blocks $E(S)$ ([`Face I`](../axioms/relational_whole.md)), every rational observable $X : K \to \mathbb{Q}$ splits identically over $\mathbb{Q}$ into explained between-fiber variance plus remaining within-fiber alias variance:
-   $$\operatorname{Var}(X) = \operatorname{Var}\bigl(\mathbb{E}[X \mid S]\bigr) + \mathbb{E}\bigl[\operatorname{Var}(X \mid S)\bigr],$$
-   where $\mathbb{E}[\operatorname{Var}(X \mid S)] = 0$ **if and only if** the distinction defect vanishes ($D(S; X) = \varnothing$, so $S$ determines $X$ functionally). Treating a pooled coarse expectation $\mathbb{E}[X \mid S]$ as zero-residual overlooks the entire interior variance term $\mathbb{E}[\operatorname{Var}(X \mid S)]$.
+   $$\mathrm{Var}(X) = \mathrm{Var}\bigl(\mathbb{E}[X \mid S]\bigr) + \mathbb{E}\bigl[\mathrm{Var}(X \mid S)\bigr],$$
+   where $\mathbb{E}[\mathrm{Var}(X \mid S)] = 0$ **if and only if** the distinction defect vanishes ($D(S; X) = \varnothing$, so $S$ determines $X$ functionally). Treating a pooled coarse expectation $\mathbb{E}[X \mid S]$ as zero-residual overlooks the entire interior variance term $\mathbb{E}[\mathrm{Var}(X \mid S)]$.
 
 - **Reason:** Writing $X - \mathbb{E}[X] = (\mathbb{E}[X \mid S] - \mathbb{E}[X]) + (X - \mathbb{E}[X \mid S])$, the cross term sums to zero identically on every $E(S)$-block because $\mathbb{E}[X \mid S]$ is constant per block while $X - \mathbb{E}[X \mid S]$ has zero block conditional expectation; Jensen and Chebyshev follow from pointwise non-negativity weighted by $w_\omega > 0$.
-- **Space Bridged:** Bridges pooled between-fiber expectations $\mathbb{E}[X \mid S]$ and interior alias variance $\mathbb{E}[\operatorname{Var}(X \mid S)]$ alongside zero-root rational moment inequalities.
-- **Failing Twin:** Applying Jensen's inequality to a strictly concave function ($X \mapsto -X^2$) with reversed inequality sign fails whenever $\operatorname{Var}(X) > 0$, and omitting $\mathbb{E}[\operatorname{Var}(X \mid S)]$ equates two non-constant fibers sharing equal block means onto zero dispersion.
+- **Space Bridged:** Bridges pooled between-fiber expectations $\mathbb{E}[X \mid S]$ and interior alias variance $\mathbb{E}[\mathrm{Var}(X \mid S)]$ alongside zero-root rational moment inequalities.
+- **Failing Twin:** Applying Jensen's inequality to a strictly concave function ($X \mapsto -X^2$) with reversed inequality sign fails whenever $\mathrm{Var}(X) > 0$, and omitting $\mathbb{E}[\mathrm{Var}(X \mid S)]$ equates two non-constant fibers sharing equal block means onto zero dispersion.
 
 ---
 
