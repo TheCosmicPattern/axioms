@@ -1,6 +1,8 @@
 # Context-Sensitive Terminology Glossary & Type Registry
 
-> **Context Header** · Stratum: `GS Terminology` · Anchors: [Overview](../README.md) · [Master Index](../INDEX.md) · [Object Types](OBJECT_TYPES.tsv) (`165` types across `15` domains) · [Terminology Transitions](TERMINOLOGY_TRANSITIONS.tsv) (`200` bridges, `WCC = 1`, `orphans = 0`) · [Symbol Conventions](SYMBOL_CONVENTIONS.md) · [Theorem Atlas](../atlas/THEOREM_ATLAS.md)
+> **Context Header** · Stratum: `GS Terminology` · Anchors: [Overview](../README.md) · [Master Index](../INDEX.md) · [Workshop Scene Atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#workshop-indexes-glossaries-and-scene-maps) · [Object Types](OBJECT_TYPES.tsv) (`165` types across `15` domains) · [Terminology Transitions](TERMINOLOGY_TRANSITIONS.tsv) (`200` bridges, `WCC = 1`, `orphans = 0`) · [Symbol Conventions](SYMBOL_CONVENTIONS.md) · [Theorem Atlas](../atlas/THEOREM_ATLAS.md)
+
+**Quick Jump:** [1.1 Scenes & Apertures](#11-sets-maps-relations-scenes--contact-apertures) · [1.2 Residuals & Carries](#12-differences-residuals-carries-cocycles--defects) · [1.3 Negation, Zero & Bounds](#13-negation-zero-absence-bounds--support-splits-8-disjoint-categories--complements) · [1.4 Algebra & Torsion](#14-algebra-modules-linear-operators--integral-torsion) · [1.5 Codes & Serialization](#15-coding-theory-ascii-apertures-serialization--collision-guards) · [1.6 Physical Incidence](#16-physical-constants-dimensional-incidence--reciprocal-systems) · [1.7 Dynamics & Intervals](#17-dynamics-cohomology-topology--certified-intervals) · [1.8 Temporal Geometry](#18-non-newtonian-temporal-geometry-rhythms-epochs--registration-differentials) · [2. Forbidden Collapses](#2-twenty-eight-forbidden-type-collapses-object-type-violations) · [3. Residual Coordinates](#3-sixteen-presentation-residual-coordinates-r01r16)
 
 ---
 

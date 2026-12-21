@@ -99,3 +99,25 @@ Crucially, raw bitwise AND across positive codewords fabricates **`28`** out-of-
 
 - **Reason:** $\mathrm{GL}(3, 2)$ (order `168`) stabilizes binary kernels over $\mathbb{F}_2$ whereas only the $3! = 6$ row permutations fix the rational projector $P_\sigma$ over $\mathbb{Q}$; inverse rotations negate extracted axis vectors $u(R^{-1}) = -u(R)$ so commutator loops sum to `0` linearly while retaining curvature trace `0 != 3`.
 - **Failing Twin:** Dropping $\kappa(s, t)$ in two-hop composition misses coset agreement across all `42` nonzero distinct pairs, equating $5,040/168 = 30$ binary kernels with rational orthogonal projectors (`840 x 6`), or summing commutative axis vectors on $(R_x, R_y, R_x^{-1}, R_y^{-1})$ loses curvature trace `0 != 3`.
+
+---
+
+## 5. Nine Primordial Cleave Families & One Poly-Epimorphic Boundary
+
+**Generating Core Faces**: [`Relational Whole`](../axioms/relational_whole.md) (`Face I`), [`Discrete Incidence`](../axioms/discrete_incidence.md) (`Face II`), [`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md) (`Face III`), [`Residual Closure`](../axioms/residual_closure.md) (`Face IV`).
+**Space Bridged:** Between summary/quantization operators (`min`, `max`, `mean`, `median`, `round`, higher cumulants $k_r$) and the discrete boundaries already dissolved above (`Q`, `MOD`, `R`, `VOID`, `AtLeast`/`AtMost`, `[8,4,4]` packings), showing that `wall`, `ker`, `seam`, `blank`, and `void` are poly-epimorphic views of one relational boundary across layers, offsets, and pending coablements.
+
+| Family | Primordial boundary | Retained residual / obstruction | Cross-workshop anchor |
+|---|---|---|---|
+| **1. Extremal & summary** | `min`, `max`, `mean`, `median`, $k_r$ | Choosing one extreme or summary drops the joint kernel (e.g. $k_2, k_4$ rounding identically while joint $\widehat{\mathrm{Var}}(k_2)$ flips sign across `-, 0, +`) | [Atlas cleave compass](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves) |
+| **2. Rounding & quantization** | `up`, `down`, `in-out`, `out-in`, `this-that` | Rounding-cell walls $C_p(z) = \{u : \mathrm{RN}_p(u) = z\}$, midpoint ties, and exact zero (`+0`) vs. signed underflow (`-0`) | [Glossary §1.3](../terminology/GLOSSARY.md#13-negation-zero-absence-bounds--support-splits-8-disjoint-categories--complements) |
+| **3. Parity & exclusion** | `odd`, `even`, `not`, `blank` | Typed separation of `0`, `False`, `VOID`, and `()`; complement-polarized closure (`28/36 -> 0` hallucinations) | §3 above |
+| **4. Sign & presence** | `neg`, `pos`, `nil`, `blank` | Projective sign flips fixing all pairwise score differences while changing the whole sign across `-, 0, +`; exact zero with `100%` distinctive energy | [`Residual Closure`](../axioms/residual_closure.md) |
+| **5. Symmetry & chirality** | `sym`, `asym`, `nonsym`, `unsym`, `blank` | Non-commuting step order (`[A, B] != 0`) and chiral sign reversal | [`Chiral Orientation`](../axioms/chiral_orientation_and_horizon.md) |
+| **6. Carry & transport** | `over`, `under`, `in`, `out`, `thru` | Quotient carry defect $c(x, y)$, cyclic seam carry, and changing-width carrier bias | §1 above |
+| **7. `H`-tessellation** | Arbitrary-width `hInfFold` cylinders | Unattained cells (`3 nmid 4`) and complement-blind horizons | [`Discrete Incidence`](../axioms/discrete_incidence.md) |
+| **8. Prismatic primes** | Base, multiplicative order, cyclotomic blocks | Separate integral channel divisibility failing joint cyclic assembly (`333333` vs. `999999`) | [Arithmetic & Cyclotomy](arithmetic_cyclotomy_and_transducers.md) |
+| **9. Minimal packings** | `30` `[8,4,4]` affine planes, `105` 6-block exchanges | Two regular `14`-simplices spanning the $C_4 = 14$-dimensional triple-invisible kernel | §4 above |
+
+- **Reason:** Every row partitions one whole $X$ into an observed readout $q(X)$ and its retained fiber/residual; changing the scene, offset, or held-pending dependency shifts which boundary hides information without altering $X$ itself.
+- **Failing Twin:** Treating a summary (`min`, `mean`, or individually rounded $k_r$), a zero reading, or a single chart as exhaustive of the whole fails immediately on the witnesses linked across rows `1–9`.
