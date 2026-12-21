@@ -45,7 +45,7 @@
 5. **Ten-Bit Self-Checking Packet, Indispensable Null Coloops & Nonsymmetric Locality Gradient:**
    - Combining global parity $p(x)$ with three shifted 3-bit checks $h_0(x), h_1(x), h_2(x)$ on $\mathbb{F}_2^7$ yields injective 10-bit packet $T_{10}(x) = (p, h_0, h_1, h_2)$ ($0 \to \mathbb{F}_2^7 \xrightarrow{T_{10}} \mathbb{F}_2^{10} \xrightarrow{K_{10}} \mathbb{F}_2^3 \to 0$):
      - *Indispensable null coloops:* Coordinates $y_0 = p$ and $y_5 = h_{11}$ never appear in any check of $K_{10}$ (zero columns of $K_{10}$), yet removing either drops decoding rank `7 -> 6`; both appear in all `32` seven-coordinate bases.
-     - *Nonsymmetric locality gradient:* Successive null constraints ($K_{10} = 0 \to h_0 = 0 \to h_1 = 0 \to h_2 = 0 \to p = 0$) collapse state dimension asymmetrically along $10 \xrightarrow{-3} 7 \xrightarrow{-3} 4 \xrightarrow{-2} 2 \xrightarrow{-1} 1 \xrightarrow{-1} 0$ (`1024 -> 128 -> 16 -> 4 -> 2 -> 1`). *(Reason: zero columns of $K_{10}$ form matroid coloops essential to $T_{10}^{-1}$ while invisible to outer consistency equations.)*
+     - *Nonsymmetric locality gradient:* Successive null constraints ($K_{10} = 0 \to h_0 = 0 \to h_1 = 0 \to h_2 = 0 \to p = 0$) collapse state dimension asymmetrically along $10 \xrightarrow{-3} 7 \xrightarrow{-3} 4 \xrightarrow{-2} 2 \xrightarrow{-1} 1 \xrightarrow{-1} 0$ (`1024 -> 128 -> 16 -> 4 -> 2 -> 1`). *(Reason: a zero column of $K_{10}$ is a loop in the check matrix. Its coordinate is a coloop among the rows of $T_{10}$. Flipping that bit alone preserves every check. Exactness makes both packets attainable, and deleting the coordinate identifies them.)*
 
 6. **Exact Short-Exact `4 -> 7 -> 10` Compatibility Retraction & Cross-Carrier Partitions:**
    - Overlap floor `4` ($k = 4$), active support `7` ($|S| = \operatorname{rank} T_{10}$), and tenfold deck `10` ($|S| + |N|$) form a mutually compatible tower $4 \hookrightarrow 7 \hookrightarrow 10$ across arbitrary synchronizations without a privileged root. Companion impartial-game XOR / golden Beatty partition laws and the Buneman four-point tree-metric criterion extend this incidence–partition discipline across optimization and finite graphs ([Logic & Games](../relations/logic_categories_games_and_optimization.md) §4, [Codes & Trace Algebra](../relations/codes_trace_algebra_and_combinatorics.md) §5). *(Reason: exact inclusion maps preserve fiber provenance across retractions while cross-carrier theorems separate tree metrics from unit 4-cycles.)*
@@ -58,7 +58,19 @@
 2. **Consistency Redundancy Does Not Imply Error Correction:** Image $\operatorname{im}(T_{10}) \subset \mathbb{F}_2^{10}$ is a `[10, 7, 1]` code of distance `1` because null coloops `y_0, y_5` escape $K_{10}$ invisibly.
 3. **Origin Loss Under Translation-Invariant Correlation:** Traces $C(d)$ and $N_2(d)$ identify null placements up to cyclic translation (`10` shifts) and cannot recover absolute phase origin or winding $p + 10\mathbb{Z}$ without an external pin.
 4. **Equal Numerals & Metric Chains Never Merge Unequal Carriers:** Count matches (`10` roles vs. `10` packet coordinates vs. `10` $K_5$ edges) or triangle inequalities on cycles (`(2, 2, 4)` defect on the unit 4-cycle) establish no structural equivalence without valid cross-carrier morphisms.
-5. **Single-Bit Local Bounds Always Alias:** Single synchronization rows $L_s(a) = c(a + s)$ alias `7` occupied and `3` null shifts (`48` blind pairs); only full 10-synchronization signature $G(a)$ injects across the transversal.
+5. **Which shifts identify a starting place?** One fixed reading $L_s(a)=c(a+s)$ leaves seven starts with value one and three with value zero. That is 48 ordered comparisons of distinct starts that agree. Five fixed readings suffice, and four cannot. To see why, compare starts $a$ and $a+3$. At $a=0$ only offsets 9 and 0 distinguish them. As $a$ ranges over the period, these distinguishing offsets run through every adjacent pair modulo ten. A successful selection must meet every pair. Five offsets can do this only by alternating around the cycle. The even offsets $0,2,4,6,8$ give ten distinct signatures in start order:
+
+   `11101 10110 11011 01101 10111 11010 01111 10101 11110 01011`.
+
+   Shifting all five offsets by one permutes the starts, so the odd selection works too. These are the only minimum selections for this word when the offsets are fixed in advance and their readings stay labelled. They identify the start modulo ten. The integer winding remains free.
+
+   If the next offset may depend on the readings already obtained, four readings suffice in the worst case. Start at offset 0. After the following bit strings, read the indicated offset:
+
+   | Earlier readings | 0 | 00 | 1 | 10 | 100 | 11 | 110 | 111 |
+   |---|---|---|---|---|---|---|---|---|
+   | Next offset | 3 | 6 | 1 | 4 | 7 | 5 | 8 | 2 |
+
+   Stop when the string has no entry. Starts 0 through 9 finish respectively at `1111, 1100, 1000, 000, 1101, 1001, 001, 1110, 101, 01`. Three yes-or-no readings have at most eight possible leaves. The improvement from five to four uses the previous readings to choose a placement while the same start remains in effect.
 
 ---
 
@@ -73,7 +85,7 @@
 
 1. **Extract a Source-Emitted Address Basis:** Given coprime aperture $(b, m)$, compute $c_{m,b}(a)$, quotient jumps $z_r = q_{r+1} - q_r - 1$, syndrome $H(z)$, and retained integer winding $b\mathbb{Z}$.
 2. **Reconstruct Null Placements From Support Overlap:** Subtract $2m - b$ to extract $N_2(d) = C(d) - (2m - b)$; invert difference multiplicities to obtain the translation orbit of $N$, adding one origin pin when absolute offset is needed.
-3. **Audit Self-Checking Packets for Indispensable Nulls:** Compute leave-one-out ranks across columns of $T$ and preserve zero-column coloops of $K$ that are critical to reconstruction.
+3. **Find indispensable packet coordinates.** Delete one output row of $T$ and recompute its rank. Here deleting row 0 or 5 lowers the rank from seven to six. In either case every surviving packet projection admits two source words. The corresponding column of $K$ is zero.
 4. **Build Cross-Carrier Transport Records:** Construct explicit map $\phi : C_1 \to C_2$ retaining $\ker(\phi), \operatorname{coker}(\phi)$ and verifying dependent-coordinate commutation prior to transfer.
 5. **Compute Locality Gradients Across Nested Nulls:** Intersect constraint kernels $\ker(q_1) \supseteq \ker(q_1, q_2) \supseteq \dots$ sequentially to expose non-uniform bottlenecks (`3, 3, 2, 1, 1`).
 

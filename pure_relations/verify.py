@@ -1087,8 +1087,8 @@ def run_verification() -> bool:
     t01 = Horizonal.tenfold_deck_t10_coloops_and_gradient()
     check(
         "T01_TenfoldDeck_T10_Coloops",
-        all(t01.values()),
-        "Face V: X*X^T-4J==Y*Y^T, det(7,-3), 10/120 orbit, crossing H(z)=1, T10 coloops in 32 bases, 10->7->4->2->1->0",
+        t01["minimum_fixed_synchronizations"] and t01["adaptive_start_transcripts"] and all(t01.values()),
+        "Face V: five fixed shifts or at most four adaptive readings identify the start; Gram and determinant laws, crossing, packet bases and rank gradient",
     )
 
     t02 = Horizonal.sectioned_arithmetic_slide_seam_and_torvec()
