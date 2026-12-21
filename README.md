@@ -1,14 +1,14 @@
-# Axioms / `pure-relations` — Base-Free Relational Grammar & Zero-Float Engine
+# Axioms / `pure-relations` — Exact Joint Consistency & Base-Free Grammar
 
-> **Location:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › Scale III (Base-Free Grammar) › **`axioms`** · **Resolution:** `15`-Face Grammar & Zero-Float Engine · **Mode:** Prove & Audit · **Peers:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`147` Lean 4 theorems) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (CLI/CI workbench) · [`kernels`](https://github.com/TheCosmicPattern/kernels) (C99 headers) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) (`C4` chart) · [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes) (moving carriers)
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Unchanged addresses](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#can-an-unchanged-address-make-a-difference) › **`axioms`** · [`INDEX.md`](INDEX.md) · [`F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Peers: [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) · [`kernels`](https://github.com/TheCosmicPattern/kernels) · [`Rubicon`](https://github.com/TheCosmicPattern/Rubicon) · [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes)
 
-**Before choosing a numeral base, a float representation, or a solver, a relational structure already constrains what can coexist.** Inside [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern)'s 16-repository loop, `axioms` and its zero-float Python `3.9+` engine `pure-relations` (`68` classes, `453/453` exact checks, `32/32` adversarial probes, `9/9` release gates) supply the **15-face symmetric $K_6$ grammar** that classifies typed absence, joint incompatibility, and remainder closure across every sibling repository.
+**A zero-dependency, zero-float Python `3.9+` library (`pure-relations`) and 15-face symmetric $K_6$ relational grammar for what can occur together, what is excluded, and what a reading retains.** Every pair of predictors can pass a positivity check at `+9/25` while all three fail jointly at `−7/25`; one output bit can retain a joint relation among arbitrarily many sources; typed absence separates `0`, `False`, `()`, and out-of-domain `VOID` with no single privileged numeral base or fixed root (`68` classes, `453/453` exact checks, `32/32` adversarial probes, `9/9` release gates).
 
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
 
 ---
 
-## Headline Findings
+## Outstanding Findings
 
 Every entry below is an exact, zero-float witness verified directly by `python3 -B -m pure_relations --verify` alongside an explicit failing twin:
 
@@ -19,7 +19,7 @@ Every entry below is an exact, zero-float witness verified directly by `python3 
 | **15-Face Symmetric $K_6$ Grammar** | Organizes **`15` mutually inter-translatable Axiom Faces**, `165` object types, `200` transitions, `5` complements, `8` typed absences (`0`, `False`, `()`, `VOID`, `AtLeast`/`AtMost`), and `28` forbidden collapses with no single privileged base or root. | `453/453` exact checks · `32/32` probes · `9/9` gates | [`INDEX.md`](INDEX.md) · [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
 | **Exact Coding, Torsion & Causal Engine** | Ships exact zero-float `[7,4,3]`, `[8,4,4]`, and Golay `[24,12,8]` decoders (**`32,640/32,640`** transitions verified), integral Smith Normal Form over $\mathbb{Z}$, validated rational interval completion, and exact Simpson `do`-calculus in `~7 ms` lazy import. | `68` classes · `48` CLI audit flags | [`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md) · [`pure_relations/`](pure_relations/__init__.py) |
 
-**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) links source-arity retention to the chain-rule defect and its discrete counterpart — separating a norm-preserving regular fluid carrier from the original trajectory in [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes) and returning the moving weight to the conserved chiral difference. These are finite witnesses with explicit failing twins; they establish the stated distinctions without claiming all software bugs share one cause.
+**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) links source-arity retention to the chain-rule defect and its discrete counterpart — separating a norm-preserving regular fluid carrier from the original trajectory in [`navier-stokes`](https://github.com/TheCosmicPattern/navier-stokes) and returning the moving weight to the conserved chiral difference. These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions without claiming all software bugs share one cause. In Python, `False == 0` is true while `0 == None` is false; the library keeps their source types separate.
 
 ---
 
@@ -79,7 +79,7 @@ All `16` diagnostics (`M01–M16`) live in **[`atlas/MISUNDERSTANDINGS.md`](atla
 
 No single axiom file acts as a fixed root. Across the six structural roles (**`V0`** Situated Occurrences $K$, **`V1`** Shared Observations & Evidence, **`V2`** Discrete Parity & Packing, **`V3`** Continuum & Flow Transport, **`V4`** Residual Closure & Duality, **`V5`** Global Completion, Torsion & Functors), pairwise contacts trace $K_6$: `15` Core Axiom Faces (each occurring in four triangles and adjacent to eight faces), forming the current contact packing rather than a prerequisite for other scenes. The [three-face and higher-arity incidence law](axioms/terminal_return_and_continuation.md#which-collections-actually-share-a-role) distinguishes `20` circular arrangements from `60` common-role triples; neither count proves compatibility of the mathematics assigned to those faces. Exercise actual transition identities and countermodels via `python3 -B -m pure_relations --audit-universal-transitions default` (`UniversalTransitionBridgeEngine`).
 
-| Directory | Role & Contents | Scale | Hub Entry |
+| Directory | Role & Contents | Verified Count | Hub Entry |
 | :--- | :--- | :--- | :--- |
 | **`shipping_pack/`** | Vanilla Python counterexamples, 5-utility quickstart & snippet verifier | `16` cards, `5` developer recipes | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
 | **`pure_relations/`** | Zero-dependency, zero-float Python `3.9+` verification library & CLI (`pip install .`) | `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags | [`pure_relations/__init__.py`](pure_relations/__init__.py) |
