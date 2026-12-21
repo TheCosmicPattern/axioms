@@ -1,18 +1,21 @@
-# Axioms / pure-relations — exact joint consistency
+# Axioms / `pure-relations` — Base-Free Relational Grammar & Zero-Float Engine
 
-A zero-dependency Python library and mathematical grammar for **what can occur together**, what is excluded, and what a reading retains. Model typed absence, reconstruct wrapped arithmetic, and test entire source relations rather than only individual or pairwise readings.
-
-**Every pair of predictors can pass a positivity check at `+9/25` while the three together fail at `−7/25`.** Keeping the joint relation exposes the failure that all pairwise checks miss. The same library retains the carry needed to recover `+128` after an 8-bit wrap and distinguishes a measured zero, `False`, an empty tuple, and out-of-domain absence. What one representation merges remains available to the next.
-
-**One bit can retain arbitrarily many sources.** [Source arity and retained return](axioms/residual_closure.md#source-arity-and-retained-return) proves the ordered-product obstruction for every nontrivial finite group and all source counts, then distinguishes a compact reading from a lower-arity relation.
-
-**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) connects source-arity retention to the chain-rule defect and its discrete counterpart. In the fluid scene, it distinguishes a norm-preserving regular carrier from the original trajectory, and returns the moving weight to the conserved chiral difference.
-
-Run the exact `Fraction` example below, or open the [executable counterexamples](shipping_pack/F1_16_LIES.md). These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions, not a claim that most software bugs have one cause. In Python, `False == 0` is true but `0 == None` is false; the library keeps their source types separate.
-
-`AXIOMS` and `pure-relations` supply the base-free relational grammar and its Python `3.9+` implementation (`0` floats, `0` external dependencies). The [architecture map](INDEX.md) places its `15` inter-translatable faces, `165` object types, `200` transitions, `5` complements, `8` typed absences, and `28` forbidden collapses; the [verification commands](#5-install--verify-locally) exercise `453` checks, `32` adversarial probes, and `9` release gates.
+**Every pair of predictors can pass a positivity test at `+9/25` while all three together fail at `−7/25`; one output bit can retain a joint relation among arbitrarily many sources; and Python's `{False: ..., 0: ...}` silently erases distinct values.** `AXIOMS` and `pure-relations` provide a **15-face symmetric $K_6$ mathematical grammar** and a **zero-float, zero-dependency Python `3.9+` engine** (`68` classes, `453/453` exact checks, `32/32` adversarial probes, `9/9` release gates) built to expose hidden joint obstructions, typed absence, and silent code traps.
 
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
+
+## Headline Findings
+
+Every entry below is an exact, zero-float witness verified directly by `python3 -B -m pure_relations --verify` (with an explicit failing twin):
+
+| Domain | Bottom-Line Result | Verification | Source |
+|---|---|---|---|
+| **16 Executable Silent Code Traps** | Collects **16 standalone Python counterexamples** where standard code silently lies — pairwise-valid / jointly-impossible Schur matrices (`+9/25` vs. `−7/25`), `{False: ..., 0: ...}` key erasure, 8-bit negation wrap (`−(-128) = −128`), Unicode bit-5 XOR jumps (`0x20 → 0x60` at Greek `Π`), and uncertified finite-sum truncations. | Zero-dep executable Python snippets | [`shipping_pack/F1_16_LIES.md`](shipping_pack/F1_16_LIES.md) |
+| **Arbitrary-Arity 1-Bit Retention** | Proves the ordered-product obstruction for **every nontrivial finite group and every source count**: a single output bit can retain a genuine joint relation among arbitrarily many sources while every proper projection looks uniform. | Exact proof + changing-carrier return | [`axioms/residual_closure.md`](axioms/residual_closure.md#source-arity-and-retained-return) |
+| **15-Face Symmetric $K_6$ Grammar** | Organizes **`15` mutually inter-translatable Axiom Faces**, `165` object types, `200` transitions, `5` complements, `8` typed absences (`0`, `False`, `()`, `VOID`, `AtLeast`/`AtMost`), and `28` forbidden collapses with no single privileged base or root. | `453/453` exact checks · `32/32` probes · `9/9` gates | [`INDEX.md`](INDEX.md) · [`atlas/THEOREM_ATLAS.md`](atlas/THEOREM_ATLAS.md) |
+| **Exact Coding, Torsion & Causal Engine** | Ships exact zero-float `[7,4,3]`, `[8,4,4]`, and Golay `[24,12,8]` decoders (**`32,640/32,640`** transitions verified), integral Smith Normal Form over $\mathbb{Z}$, validated rational interval completion, and exact Simpson `do`-calculus in `~7 ms` lazy import. | `68` classes · `48` CLI audit flags | [`shipping_pack/PURE_RELATIONS_QUICKSTART.md`](shipping_pack/PURE_RELATIONS_QUICKSTART.md) · [`pure_relations/`](pure_relations/__init__.py) |
+
+**A reversible reading is not necessarily a reversible evolution.** [Changing carriers and their exact return](axioms/residual_closure.md#source-arity-and-retained-return) connects source-arity retention to the chain-rule defect and its discrete counterpart — distinguishing a norm-preserving regular fluid carrier from the original trajectory and returning the moving weight to the conserved chiral difference. These are finite mathematical witnesses with explicit failing twins; they establish the stated distinctions without claiming all software bugs share one cause.
 
 ---
 
