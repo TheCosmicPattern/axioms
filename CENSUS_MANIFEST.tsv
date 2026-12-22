@@ -36,7 +36,7 @@ L8_AXIOMS_Current_Release	2525984f48e78568	387408	1797854475	0	14	0		pure_relati
 L8_AXIOMS_Current_Release	939b603438069ef8	44410	1797749214	3	1	0		pure_relations/misunderstandings.py
 L8_AXIOMS_Current_Release	169d478b4d06a5ab	15701	1797749214	0	0	0		pure_relations/physical_constants.py
 L8_AXIOMS_Current_Release	5a883790b1ce9dd0	65207	1797802700	0	0	0		pure_relations/spectral_and_analysis.py
-L8_AXIOMS_Current_Release	2728bc6ae974c8b5	23914	1797749214	0	0	0		pure_relations/terminology.py
+L8_AXIOMS_Current_Release	95dbec2d1398b167	23914	1797870832	0	0	0		pure_relations/terminology.py
 L8_AXIOMS_Current_Release	21d86f5adc49f826	71935	1797749214	0	0	0		pure_relations/timing_rhythm_and_differentials.py
 L8_AXIOMS_Current_Release	6dfb048559029057	97641	1797826060	0	2	0		pure_relations/universal_transitions.py
 L8_AXIOMS_Current_Release	ba76f917de0c2621	440603	1797827980	5	2	0		pure_relations/verify.py
@@ -65,7 +65,7 @@ L8_AXIOMS_Current_Release	62c9f03990a072a6	12178	1797871345	0	7	0		relations/top
 L8_AXIOMS_Current_Release	0accc5978461bb6a	37760	1797871346	3	5	0		relations/universal_transition_connections_and_relative_offsets.md
 L8_AXIOMS_Current_Release	f756748463aa2c67	32598	1797872005	0	1	0		terminology/GLOSSARY.md
 L8_AXIOMS_Current_Release	8f022dd2bf0387ac	55753	1797749214	0	0	0		terminology/OBJECT_TYPES.tsv
-L8_AXIOMS_Current_Release	6fc1e53933e0955a	29770	1797749214	0	1	0		terminology/SYMBOL_CONVENTIONS.md
+L8_AXIOMS_Current_Release	8c98002794c4c847	14238	1797870831	0	1	0		terminology/SYMBOL_CONVENTIONS.md
 L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/TERMINOLOGY_TRANSITIONS.tsv
 L8_AXIOMS_Current_Release	f253303d85d53567	28631	1797854476	0	0	0		verification/probes.py
 L8_AXIOMS_Current_Release	933d7c249b3d4326	34343	1797798136	1	7	0		verification/self_audit_axioms.py
