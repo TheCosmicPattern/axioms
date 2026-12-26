@@ -6,6 +6,8 @@
 
 **A zero-dependency, zero-float Python `3.9+` library (`pure-relations`) and 15-face symmetric $K_6$ relational grammar for what can occur together, what is excluded, and what a reading retains.** No fixed numeral base and no single root sits beneath the grammar: typed absence separates `0`, `False`, `()`, and out-of-domain `VOID`, and every law ships with both a passing witness and its smallest failing twin (`68` classes, `33/33` adversarial probes, `9/9` release gates).
 
+[When local proofs return to their own premises](axioms/residual_closure.md#when-local-proofs-return-to-their-own-premises) gives a test that applies to this grammar itself. Two derivations may agree on every shared name while each depends on the other for its only premise. The proof determines which source withdrawals remove every justification and which leave another proof intact.
+
 > **Status: draft working form.** Scope & footing: [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md) · Open infinite frontiers & refuted models: [`atlas/OPEN_FRONTIERS.md`](atlas/OPEN_FRONTIERS.md) · Errata: [`ERRATA.md`](ERRATA.md) · Objections: [`OUTSIDE_REPORTS.md`](OUTSIDE_REPORTS.md).
 
 ---
