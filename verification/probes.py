@@ -1,4 +1,4 @@
-"""Regression & edge-case probes for `pure_relations` (`33` independent checks). Run: `python3 -B verification/probes.py`"""
+"""Regression & edge-case probes for `pure_relations` (`36` independent checks). Run: `python3 -B verification/probes.py`"""
 from __future__ import annotations
 
 import itertools
@@ -516,6 +516,11 @@ def main() -> int:
         "hit/excluded/open separated cleanly on VOID and AtLeast rows; non-equating targets rejected",
     )
 
+    from retained_conditions import spectral_check, confluence_check, feedback_check
+    check("P34_MovingNilpotentBlocks", spectral_check(), "finite Sylvester inverse and moving-family derivative")
+    check("P35_LocalAndGlobalJoining", confluence_check(), "local joins retain the nonterminating fork counterexample")
+    check("P36_FeasibleFeedbackOutput", feedback_check(), "all binary dimension-two feedback scenes retain existence")
+
     passed = sum(1 for _, ok, _ in results if ok)
     for name, ok, detail in results:
         print(f"[{'PASS' if ok else 'FAIL'}] {name:<44} | {detail}")
@@ -525,3 +530,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
