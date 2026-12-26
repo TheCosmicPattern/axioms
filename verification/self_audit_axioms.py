@@ -134,7 +134,7 @@ def _strip_code_and_math(md_text: str) -> str:
 def gate_1_ast_and_inventory() -> tuple[bool, dict[str, int], list[str]]:
     errors: list[str] = []
     pkg_files = sorted((ROOT / "pure_relations").glob("*.py"))
-    py_files = pkg_files + [ROOT / "verification" / "probes.py", Path(__file__).resolve()]
+    py_files = pkg_files + [ROOT / "verification" / "probes.py", ROOT / "verification" / "retained_conditions.py", Path(__file__).resolve()]
     class_count = 0
 
     for pf in py_files:
@@ -516,7 +516,7 @@ def gate_7_meta_whole_and_manifest(
             "NOTICE",
         ]
         + [str(p.relative_to(ROOT)) for p in sorted((ROOT / "pure_relations").glob("*.py"))]
-        + ["verification/probes.py", "verification/self_audit_axioms.py"]
+        + ["verification/probes.py", "verification/retained_conditions.py", "verification/self_audit_axioms.py"]
     )
     rows: list[tuple[Any, ...]] = []
     manifest_rows: list[str] = []
@@ -734,3 +734,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
