@@ -112,7 +112,11 @@ def run_verification() -> bool:
         and s8["3_NULL_balance"] == 0
         and s8["4_VOID"] == frozenset({"OUT"})
         and s8["one_sided_bounds"] == frozenset()
-        and s8["6_NIL_is_empty_tuple"]
+        and s8["6_NIL_is_empty_tuple"] is None
+        and s8["row_indices"]["aliases"] == {2,4} and s8["row_indices"]["joint"] == {0,4}
+        and s8["query_status"] == "INCOMPLETE" and s8["query_in_carrier"] is False
+        and s8["query_rows"] == () and s8["unavailable_query_rows"] == (6,)
+        and w_inf.infranegative_spectrum("m2","m4")["6_NIL_is_empty_tuple"] is None
         and s8["7_Npp_non_implication"]
         and s8["attained_zero_forms"] == ("0", "VOID")
         and s8_nv["one_sided_bounds"] == frozenset({"B"})
@@ -484,7 +488,7 @@ def run_verification() -> bool:
         "Floats rejected (TypeError); AtLeast/AtMost never merge in N'T; open vs strict bound regimes",
     )
 
-    # S02: Lazy O(n) anti_incidence on 40x8 (4.78M product) + O(n) kernel_partition & defect_size match
+    # S02: Test both a member and a missing tuple without expanding the product.
     w_40x8 = Whole.from_tuples(tuple("abcdefgh"), [tuple((i * j) % 9 for j in range(1, 9)) for i in range(40)])
     ai_lazy = w_40x8.anti_incidence()
     row0 = w_40x8.rows[0]
@@ -498,7 +502,7 @@ def run_verification() -> bool:
         (not ai_lazy["materialized"]) and ai_lazy["product_size"] == 9 ** 7
         and ai_lazy["not_count"] == (9 ** 7) - ai_lazy["attained_count"]
         and (not ai_lazy["is_not"](row0)) and ai_lazy["is_not"](not_sample) and on_match,
-        "O(n) lazy anti_incidence on 4.78M product + O(1) is_not oracle + O(n) defect_size match",
+        f"Lazy complement in {ai_lazy['product_size']} tuples, two membership tests and defect agreement",
     )
 
     # S03: Bounded lazy minimal hitting sets on 9 disjoint triples (3^9 = 19,683) + empty-edge rejecting twin
@@ -622,7 +626,7 @@ def run_verification() -> bool:
     gn = Conditional.not_nt_galois_adjunction(inc_asym, width_bits=8)
     check(
         "S10_NotNtGalois_CommPlus2",
-        all(gn.values()),
+        all(gn.values()) and all(Conditional.not_nt_galois_adjunction(inc_asym, width_bits=1).values()),
         "NOT o n't o NOT == NOT, n't o NOT o n't == n't & n't(NOT(x)) - NOT(n't(x)) == +2 (all 256)",
     )
 
@@ -990,7 +994,7 @@ def run_verification() -> bool:
     check(
         "A04_Asym_Homometric_Feedback_Skew",
         all(a04.values()),
-        "Homometric autocorr blind vs asymmetric cross-offset; hidden feedback unique iff B*ker(K)==0; skew 3-way split",
+        "Asymmetric cross-correlation separates the sets. For feasible feedback B kills the free direction in one case only.",
     )
 
     a05 = Horizonal.rest_selectors_excursion_and_phase_minima()
@@ -1158,6 +1162,13 @@ def run_verification() -> bool:
     check(
         "H01_SectionedInt_TotalRechart",
         si_neg4.value == -4 and si_pos4.value == 4 and k_neg4 == 1
+        and all(
+            h.value == x and h.rep() == x - n*((2*x+n-1)//(2*n))
+            and h.winding == low.winding - k and k == int(2*(x % n) == n)
+            for n in (7, 8) for x in range(-2*n, 2*n+1)
+            for low in (SectionedInt.from_int(x, n, "signed_low"),)
+            for h,k in (low.rechart("signed_high"),)
+        )
         and si_re.value == -4 and (si_neg4.winding - u_shift == si_re.winding)
         and si_sum.value == 6 and si_z7["cycle_length"] == 6 and si_z7["zipper_multiplier"] == 142857
         and si_z7["zipper_identity_exact"] and si_bad_sec and si_bad_mod,
@@ -2051,7 +2062,9 @@ def run_verification() -> bool:
     f01_u = (0, 1, 2, 3)
     f01_o = tuple(4 * ui - sum(f01_u) for ui in f01_u)
     f01_gP, f01_gQ = 0, 0
-    for mv in range(25):
+    # Degree plus one consecutive values determine the fixed divisor.
+    # One fewer here samples only roots of the first polynomial.
+    for mv in range(len(f01_u) + 1):
         pv, qv = 1, 1
         for ui, oi in zip(f01_u, f01_o):
             pv *= (mv - ui)
@@ -2102,7 +2115,7 @@ def run_verification() -> bool:
         "MOD: zero-mod 4-point stencil Xi, F_7 rotation field (q<b vs q=17 twin), T(n,k) cyclic/forbidden(0,1)/Sylow-2",
     )
 
-    # F03 (R): Affine cube K_m phase sum & cube total, exact apposed reflection m-d, barycentric eviction, centering precedence
+    # F03 (R): The two reflections differ in which multipliers they allow.
     f03_cube = True
     for m_c in (6, 7):
         tot = 0
@@ -2112,11 +2125,18 @@ def run_verification() -> bool:
                 if ps != d * x:
                     f03_cube = False
                 tot += ps
+                carries = 0
                 for h in range(m_c):
-                    if ((d * x + h) // m_c) + (((m_c - d) * x + (m_c - 1 - h)) // m_c) != x:
-                        f03_cube = False
-                    if ((d * x + h) % m_c) + (((m_c - d) * x + (m_c - 1 - h)) % m_c) != m_c - 1:
-                        f03_cube = False
+                    sheet, rem = divmod(d*x + h, m_c)
+                    partner = m_c - 1 - h
+                    outer = divmod((m_c-d)*x + partner, m_c)
+                    f03_cube &= outer == (x-sheet, m_c-1-rem)
+                    # Recombination alone accepts a carry at the wrong phase.
+                    inner = divmod((m_c-1-d)*x + partner, m_c)
+                    carry = int(rem + x >= m_c)
+                    f03_cube &= inner == (x-sheet-carry, m_c-1-rem-x+m_c*carry)
+                    carries += carry
+                f03_cube &= carries == x
         if tot != (m_c * (m_c - 1) // 2) ** 2:
             f03_cube = False
     f03_w = [Fraction(2), Fraction(3), Fraction(5), Fraction(7)]
@@ -2135,7 +2155,7 @@ def run_verification() -> bool:
     check(
         "F03_RelationBridge_Cube_Bary",
         f03_cube and f03_bary and f03_prec,
-        "R: affine cube K_m phase sum & apposed reflection (m-d), barycentric eviction sum=0, centering defect (a-1)*beta",
+        "R: both reflections at each phase, x carries inside the cube, eviction balance, centering defect",
     )
 
     # F04 (RESIDUAL): Section-change coboundary, transported O_s, exact Q block Mahalanobis Schur split
@@ -5441,18 +5461,38 @@ def run_verification() -> bool:
         "Exact closed-form binary-character transform of affine carry C(w) (L=4,6) & central modular contact",
     )
 
-    # Q07: Safeguard 17 — No forced midpoint symmetrization & width-wall equivariance uniquely at q=1
-    _q07_prod_ok = all(
-        Fraction(c * (q - c), 4) == (Fraction(c, 2) * Fraction(q - c, 2))
-        and ((c * (q - c) == 0) == (c in (0, q)))
-        for q in (1, 3, 5, 7) for c in range(q + 1)
-    )
+    # Q07: Keep the two starts and compare actual iterates. A vanishing
+    # product at -c alone need not give one commuting step at x.
+    _q07_prod_ok = True
+    starts = Whole.from_tuples(["x"], [(n,) for n in range(-16,17)])
+    for q in (-3,-1,1,3,5,7):
+        def advance(n):
+            return (3*n+q)//2 if n%2 else n//2
+        for c in (*range(-21,22), Fraction(q,2)):
+            reply = starts.involution_shift_regime("x", c, q)
+            _q07_prod_ok &= reply["defect_product"] == Fraction(c*(q-c), 4)
+            if isinstance(c, Fraction):
+                _q07_prod_ok &= reply["commuting_steps"] is None and not reply["sample_pairings"]
+                continue
+            _q07_prod_ok &= (reply["defect_product"] == 0) == (advance(-c) == -c)
+            _q07_prod_ok &= set(reply["commuting_steps"]) == set(range(-16,17))
+            for n, steps in reply["commuting_steps"].items():
+                u, v = n, c-n
+                if steps is None:
+                    # The infinite cases here are fixed or period two.
+                    _q07_prod_ok &= (advance(u)+advance(v) == c and
+                                     (advance(advance(u)),advance(advance(v))) == (u,v))
+                else:
+                    for _ in range(steps):
+                        u, v = advance(u), advance(v)
+                        _q07_prod_ok &= u+v == c
+                    _q07_prod_ok &= advance(u)+advance(v) != c
     _q07_wall_q1 = all((3 * (-1 - x) + 1) == (-1 - (3 * x + 1)) for x in range(-10, 11))
     _q07_wall_q5 = all((3 * (-1 - x) + 5) - (-1 - (3 * x + 5)) == 8 for x in range(-10, 11))
     check(
         "Q07_Safeguard17NoMidpointSymmetrization",
         _q07_prod_ok and _q07_wall_q1 and _q07_wall_q5,
-        "eps_odd(c)*eps_even(c) = c(q-c)/4 vanishes iff c in {0,q}; width-wall commutes iff q == 1 (q=5 offset +8)",
+        "Fixed points at -c, exact first disagreement or closed pair, and unhalved complement at q=1",
     )
 
     # Q08: Recursive 3-adic lift (mod 3^a -> 3^{a+1}) & all-scope two-face complement-transfer pairing (T(x) + T_dual(~x) == -1)
@@ -5601,9 +5641,10 @@ def run_verification() -> bool:
     check(
         "Q15_MutualComplementCoversAnd3x3Wall",
         _q15_peel_ok and _q15_push_ok
-        and (Fraction(1) - Fraction(16, 25) == Fraction(9, 25))
+        and [det_Q([[_q15_M[i][j] for j in p] for i in p])
+             for p in itertools.combinations(range(3), 2)] == [Fraction(9,25), Fraction(9,25), 1]
         and det_Q(_q15_M) == Fraction(-7, 25),
-        "W(r,n,k) inclusion-exclusion peel-away & pushout glue + 3x3 positive-2x2-minors matrix with det = -7/25 < 0",
+        "Mutual-complement covers. The principal 2x2 minors are positive but the full determinant is -7/25.",
     )
 
     # Q16: Quotient non-idempotence, verified off-diagonal Sigma histogram {2:8, 4:5, 6:1} & odd-m alternating telescoping
@@ -5630,8 +5671,31 @@ def run_verification() -> bool:
         "q(q(3))=5!=4 non-idempotence, verified 42=8(2)+5(4)+1(6) off-diagonal Sigma histogram & odd-m alternating telescope",
     )
 
-    # Q17: Prime-gap GLS whitening Sigma^{-1} = (1/3)[[2,1],[1,2]] & 169 x^2 + 9 y^2 = p geodesic vs void split
-    _q17_inv = inv_Q([[Fraction(2), Fraction(-1)], [Fraction(-1), Fraction(2)]])
+    # Q17: Precision weighting gives identity against the original
+    # gaps. Whitening requires identity against the transformed gaps.
+    gap_ok = Differential.gap_coordinates([])["coordinates"] == ()
+    for sites in range(2, 18):
+        incidence = [[int(j==i+1)-int(j==i) for j in range(sites)] for i in range(sites-1)]
+        cov = matmul_Q(incidence, _mat_T_exact(incidence))
+        precision = inv_Q(cov)
+        if sites == 3:
+            _q17_inv = precision
+            cross = matmul_Q(precision, cov)
+            gap_ok &= cross == [[1,0],[0,1]] and matmul_Q(cross, precision) == precision
+        # The columns determine both quadratic forms, including all
+        # mixed terms. Comparing their diagonal entries alone would not.
+        cols = [Differential.gap_coordinates([int(i==j) for i in range(sites-1)])
+                for j in range(sites-1)]
+        basis = [c["coordinates"] for c in cols]
+        square = math.isqrt(sites)**2 == sites
+        gap_ok &= det_Q(cov) == sites and matmul_Q(basis, _mat_T_exact(basis)) == precision
+        gap_ok &= all(c["sites"] == sites and c["identity_covariance"] == square and
+                      c["energy"] == precision[i][i] and len(c["coordinates"]) == sites-int(square)
+                      for i,c in enumerate(cols))
+        rows = _mat_T_exact(basis)
+        observed = matmul_Q(matmul_Q(rows, cov), basis)
+        gap_ok &= all(x == int(i==j) - (0 if square else Fraction(1, sites))
+                      for i,row in enumerate(observed) for j,x in enumerate(row))
     _q17_has = lambda p: any(
         (p - 169 * x * x) > 0 and (p - 169 * x * x) % 9 == 0
         and (math.isqrt((p - 169 * x * x) // 9) ** 2 == (p - 169 * x * x) // 9)
@@ -5639,10 +5703,10 @@ def run_verification() -> bool:
     )
     check(
         "Q17_GlsWhiteningAnd169_9GeodesicVsVoid",
-        _q17_inv == [[Fraction(2, 3), Fraction(1, 3)], [Fraction(1, 3), Fraction(2, 3)]]
+        gap_ok and _q17_inv == [[Fraction(2, 3), Fraction(1, 3)], [Fraction(1, 3), Fraction(2, 3)]]
         and (Fraction(169, 160) - Fraction(9, 160) == Fraction(1))
         and _q17_has(313) and _q17_has(757) and (not _q17_has(5)) and (not _q17_has(13)) and (not _q17_has(17)),
-        "GLS whitening (1/3)[[2,1],[1,2]], hyperbolic unitarity 169/160-9/160=1 & geodesic (313,757) vs void (5,13,17) primes",
+        "Precision differs from whitening at three sites. Rational gap coordinates, 169/160-9/160=1 and form witnesses",
     )
 
     # Q18: Five-field gap-genus g_NOT collision elimination (30 -> 0) & composite (57 = 3*19, 10) quadrature
@@ -6221,7 +6285,7 @@ def run_verification() -> bool:
         "Cantor anti-diagonal escapes table & Anti-Topography Gate preserves relational invariants vs coordinate shift",
     )
 
-    # T08: Whole.involution_shift_regime across c in {0, q, q/2}
+    # T08: The branch product and the represented fixed points use different evidence.
     _t08_w = Whole([0, 1, 2, 3], ["val"], [(0,), (1,), (2,), (3,)])
     _t08_q1 = _t08_w.involution_shift_regime("val", c=1, q=1)
     _t08_q3 = _t08_w.involution_shift_regime("val", c=1, q=3)
@@ -6232,7 +6296,7 @@ def run_verification() -> bool:
         and _t08_q3["formula_cq_product_exact"] and _t08_q3["defect_product"] == Fraction(1, 2)
         and _t08_c2["formula_cq_product_exact"] and _t08_c2["defect_product"] == Fraction(3, 2)
         and _t08_c2["fixed_points"] == (Fraction(1),),
-        "Involution shift defect c(q-c)/4 vanishes iff c in {0,q}, paired/fixed classification exact",
+        "The affine branch product vanishes at c=0 or q. Mirror pairs depend on the supplied values.",
     )
 
     # T09: Nominal apposition flat(x) & flat(S-x) == flat(x) & flat(S) across all 7 ASCII 127-pairs
@@ -6319,14 +6383,34 @@ def run_verification() -> bool:
     _t14_int = CollatzCarryMatrixEngine.carry_matrix_and_weight_law((1, 0))
     _t14_rat = CollatzCarryMatrixEngine.carry_matrix_and_weight_law((1, 0, 0, 1, 0))
     _t14_swp = CollatzCarryMatrixEngine.unscrambling_and_block_swap_invariance((1, 0, 1), (0, 0))
+
+    # Reconstruct the starts from parity alone. Reducing the first signed
+    # quotient modulo d would make both violations of the interval disappear.
+    def _repeated_lifts(bits):
+        point = CollatzCarryMatrixEngine.carry_matrix_and_weight_law(bits)["rational_cycle_x0"]
+        a, d = point.numerator, point.denominator
+        u, v, width, stride = 0, 0, 1, 1
+        lifts = []
+        for _ in range(2):
+            for bit in bits:
+                if v % 2 != bit:
+                    u += width
+                    v += stride
+                v = (3 * v + 1) // 2 if bit else v // 2
+                width *= 2
+                stride *= 3 if bit else 1
+            lifts.append((u, Fraction(d * u - a, width)))
+        return point, lifts
+
     check(
         "Collatz_CarryMatrixDetWeightAndBlockSwap",
         _t14_int["det_formula_exact"] and _t14_int["w_dot_r_equals_C_r"] and _t14_int["x0_is_integer"]
         and _t14_int["rational_cycle_x0"] == Fraction(1)
         and _t14_rat["det_formula_exact"] and _t14_rat["w_dot_r_equals_C_r"] and (not _t14_rat["x0_is_integer"])
         and _t14_swp["block_swap_det_invariant"] and _t14_swp["unscrambling_mod_mu_defined"]
-,
-        "Collatz A_r det, w^T r==C(r), block-swap det invariance & Q\\Z non-integer cycle witness ",
+        and _repeated_lifts((1, 0, 1, 0, 1)) == (Fraction(37, 5), [(1, -1), (417, 2)])
+        and _repeated_lifts((0, 1, 1, 1)) == (Fraction(-38, 11), [(14, 12), (206, 9)]),
+        "Carry determinant and weights, block swap, rational cycle and two signed repetition lifts",
     )
 
     # T15: PositionalFoldingAndOpticsEngine: reflected even/odd block RoPE, askew clip & Voyager H=Q*T non-commuting jet
@@ -6795,8 +6879,10 @@ def run_verification() -> bool:
     _tr_dm = TemporalRhythmAndChoreographyEngine.dispersive_delay_schur_memory_and_lag_cov_audit()
     check(
         "TimeRhythm_DispersiveHwSchurMemoryAndLagSkew",
-        _tr_dm["all_checks_passed"] and _tr_dm["schur_E1"] == _tr_dm["schur_E2"] == Fraction(5, 2),
-        "H_w dispersive separation, Schur aliasing E=5/2 vs M(0) (1/2 vs 2) & forward Lyapunov skew circulation J",
+        _tr_dm["all_checks_passed"] and _tr_dm["schur_E1"] == _tr_dm["schur_E2"] == Fraction(5, 2)
+        and _tr_dm["position_kernel_at_zero"] == (1, 16)
+        and _tr_dm["velocity_kernel_at_zero"] == (Fraction(1,2), 2),
+        "Equal stiffness 5/2, different position kernels (1,16) and velocity kernels (1/2,2) at zero lag",
     )
     _tr_pm = TemporalRhythmAndChoreographyEngine.phase_moment_rank_and_step_descent_audit()
     check(
@@ -6848,7 +6934,7 @@ def run_verification() -> bool:
         "DiffUpgrade_Schuchman16384AndSigmaDeltaBounds",
         _dr_sd["dither_all_16384_exact"] and _dr_sd["undithered_twin_collapses"]
         and _dr_sd["sigma_delta_bounded_exact"] and _dr_sd["open_loop_diverges"] and _dr_sd["pass_through_2x_bug_fails"],
-        "16,384-pair F_2^7 Schuchman dither & 1-bit SIGMA-then-DELTA (bipolar+unipolar) vs open-loop & 2x bug twin",
+        "16,384 reversible XOR pairs and three-level feedback with open-loop and doubled-output controls",
     )
     check(
         "DiffUpgrade_DelayedSignFlipFlushSylvester27",
@@ -7050,40 +7136,12 @@ def run_verification() -> bool:
     passed = sum(1 for _, ok, _ in results if ok)
     for name, ok, detail in results:
         print(f"[{'PASS' if ok else 'FAIL'}] {name:<34} | {detail}")
-    pub_names = (
-        "VOID", "AtLeast", "AtMost", "SplitEpimorphism", "CertifiedInterval", "Whole",
-        "Nominal", "Ordinal", "Temporal", "Spatial", "Causal",
-        "Cardinal", "Differential", "Conditional", "Conjunctival", "Horizonal",
-        "EpochJournal", "SectionedInt", "PairedEvidence", "EvidenceLedger",
-        "ExactMarkovAnalyzer", "RationalSymplecticStepper",
-        "RefinementHolonomy", "ArtifactStripper",
-        "AlgebraicStructures", "FormalAnalysisAndGeometry", "StochasticAndMetricSystems",
-        "QuotientPhaseAndDirichletEngine", "OperatorsAndNegativeField",
-        "HomologyStabilizerAndIdealEngine", "SymbolicDiscoveryEngine", "RationalJet", "EllipticCurveFp",
-        "FiniteGeometryAndCyclicTransfers", "SpectralResponseAndRoutingEngine",
-        "CyclotomicTransducerAndNumberEngine", "TraceAlgebraAndCombinatorialCodeEngine",
-        "BoundarySpectralAndPhysicalResponseEngine",
-        "SiliconBitRoutingAndCarrierEngine", "LingCodeScriptAndDissolutionEngine",
-        "AliasingGraphCographicAndPrimalityEngine",
-        "ContinuousEquipoiseAndCavitationEngine", "PureOrderCarryBounceAndWalshEngine",
-        "ScenePresentationAndStandardsEngine",
-        "AsciiSessciiAndBoundaryEngine", "PositionalFoldingAndOpticsEngine", "PhysicalConstantIncidenceEngine",
-        "CertifiedCompletionEngine", "InformationAndCausationEngine",
-        "FiniteCategory", "FunctorialityAndComputabilityEngine",
-        "NominalAppositionAndResidualWordEngine", "ConstructiveLoewnerAndJacobiEngine",
-        "CollatzCarryMatrixEngine", "CollatzAffineTransportEngine", "ResidualTransportAndObstructionEngine",
-        "HFieldAndTransportEngine",
-        "RealMeasureAndConcentrationEngine", "ComplexAndHarmonicAnalysisEngine",
-        "FunctionalAnalysisAndPDEEngine", "TopologyAndDifferentialGeometryEngine",
-        "GaloisSheafLieAndNumberTheoryEngine", "LogicCategoryAndMechanismEngine",
-        "TerminologyTopologyEngine",
-        "TemporalRhythmAndChoreographyEngine", "DifferentialSyndromeAndRetimingEngine",
-        "UniversalTransitionBridgeEngine",
-        "MisunderstandingDiagnosticEngine",
-        "rref_Q", "nullspace_Q", "matmul_Q", "inv_Q", "det_Q",
-        "smith_normal_form_Z", "solve_diophantine_Z", "integral_homology_Z",
-    )
-    print(f"\nPUBLIC API: {', '.join(pub_names)}")
-    print(f"SUMMARY: {passed}/{len(results)} multi-epimorphic checks passed (0 float ops, exact Z/Q/Whole algebra).")
+    # Query the installed package instead of printing a second copy of its export list.
+    from importlib import import_module
+    package = import_module(__package__)
+    for name in package.PUBLIC_API:
+        getattr(package, name)
+    print(f"\nPUBLIC API: {', '.join(package.PUBLIC_API)}")
+    print(f"SUMMARY: {passed}/{len(results)} multi-epimorphic checks passed (exact arithmetic and input guards).")
     return passed == len(results)
 

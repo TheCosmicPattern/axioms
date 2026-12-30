@@ -608,7 +608,7 @@ class FunctorialityAndComputabilityEngine:
             )
             for row in whole.rows
         ]
-        w_perm = Whole(whole.occurrences, whole.roles, new_rows, derivation_graph=whole.derivation_graph)
+        w_perm = Whole(whole.occurrences, whole.roles, new_rows)._inherit_rules(whole)
         d0 = whole.defect_size(rsub, target_role)
         d1 = w_perm.defect_size(rsub, target_role)
         reg0 = whole.epimorphic_regime(rsub, target_role)

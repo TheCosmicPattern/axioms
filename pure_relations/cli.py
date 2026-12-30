@@ -47,7 +47,7 @@ def _cli_json_sanitize(obj: Any) -> Any:
         return obj
     if isinstance(obj, (list, tuple)):
         return [_cli_json_sanitize(v) for v in obj]
-    if isinstance(obj, (set, frozenset)):
+    if isinstance(obj, (set, frozenset, Whole._ImageValues)):
         return sorted((_cli_json_sanitize(v) for v in obj), key=str)
     if isinstance(obj, Mapping):
         out: dict[str, Any] = {}
@@ -248,7 +248,10 @@ def _cli_audit_table(
     delimiter: str | None = None,
     known_spec: str | None = None,
     max_rows: int | None = None,
+    max_bases: int | None = None,
 ) -> dict[str, Any]:
+    if max_bases is not None and _exact_int(max_bases) < 0:
+        raise ValueError("max_bases must be nonnegative")
     if not os.path.isfile(path):
         raise FileNotFoundError(f"Table file not found: {path}")
     if delimiter is None:
@@ -303,7 +306,7 @@ def _cli_audit_table(
     whole = Whole.from_dicts(rows)
     stripper = ArtifactStripper(whole)
     dedup = stripper.deduplicate_views()
-    if known_spec:
+    if known_spec is not None:
         known_roles = [c if c in fieldnames else c.strip()
                        for c in next(csv.reader([known_spec])) if c.strip()]
         for c in known_roles:
@@ -313,7 +316,7 @@ def _cli_audit_table(
         known_roles = [c for c in fieldnames if c != target]
 
     avail = whole.availability(known_roles, target)
-    defect_n = whole.defect_size(known_roles, target)
+    defect_n = avail["defect_count"]
     domain = whole.joint_domain_rows(known_roles, target)
     if defect_n:
         scope = "contradicted"
@@ -324,7 +327,6 @@ def _cli_audit_table(
     else:
         scope = "holds_on_all_rows"
 
-    # Exact O(n)-per-subset minimal determining basis discovery over canonical non-target columns
     # Choose one observed input per class. A class represented by the target
     # can still contain a distinct input column with the same partition.
     cand_cols = []
@@ -332,45 +334,44 @@ def _cli_audit_table(
         inputs = [col for col in members if col != target]
         if inputs:
             cand_cols.append(inputs[0])
-    empty_determines = whole.defect_size([], target) == 0
-    all_cands_determine = empty_determines or (bool(cand_cols) and whole.defect_size(cand_cols, target) == 0)
-    minimal_bases: list[tuple[str, ...]] = []
+    # A conflicting pair fixes a necessary choice. Any valid lookup must
+    # separate the two records or lack a reading on at least one of them.
+    # The second possibility changes the domain. It is not evidence that
+    # the records differ, which is what minimal_acquisition requires.
+    joint_rows = whole.joint_domain_rows(cand_cols, target)["both"]
+    all_cands_determine = whole.defect_size(cand_cols, target) == 0 if joint_rows else None
+    minimal_bases = []
     minimal_bases_exhaustive = True
-    if empty_determines:
-        minimal_bases.append(())
-    elif all_cands_determine:
-        singletons = [c for c in cand_cols if whole.defect_size([c], target) == 0]
-        for s in singletons:
-            minimal_bases.append((s,))
-        rem = [c for c in cand_cols if c not in singletons]
-        if rem and whole.defect_size(rem, target) == 0:
-            found_sets: list[frozenset[str]] = [frozenset(b) for b in minimal_bases]
-            max_k = min(len(rem), 6)
-            hit_cap = len(rem) > 6
-            for k in range(2, max_k + 1):
-                if len(minimal_bases) >= 16:
-                    hit_cap = True
+    constraints = []
+    tested = set()
+    while True:
+        for choice in Conjunctival.iter_minimal_hitting_sets(constraints):
+            if choice in tested:
+                continue
+            basis = [name for name in cand_cols if name in choice]
+            left = whole.availability(basis, target)
+            if left["available"]:
+                tested.add(choice)
+                # With no joint row the lookup has never been tried.
+                # Adding columns cannot bring any of those rows back.
+                if not left["map"]:
+                    continue
+                if max_bases is not None and len(minimal_bases) == max_bases:
+                    minimal_bases_exhaustive = False
                     break
-                for comb in itertools.combinations(rem, k):
-                    cset = frozenset(comb)
-                    if any(fb.issubset(cset) for fb in found_sets):
-                        continue
-                    if whole.defect_size(comb, target) == 0:
-                        minimal_bases.append(comb)
-                        found_sets.append(cset)
-                        if len(minimal_bases) >= 16:
-                            hit_cap = True
-                            break
-            if hit_cap:
-                minimal_bases_exhaustive = False
-                if not minimal_bases:
-                    # Exact O(|rem|) backward pruning guarantees at least one true minimal basis of any order > 6
-                    pruned = list(rem)
-                    for col in list(rem):
-                        trial = [c for c in pruned if c != col]
-                        if whole.defect_size(trial, target) == 0:
-                            pruned = trial
-                    minimal_bases.append(tuple(pruned))
+                minimal_bases.append(basis)
+            else:
+                i, j = left["obstruction_pair"]  # from_dicts uses row indices
+                constraints.append({name for name in cand_cols
+                                    if rows[i][name] is VOID or rows[j][name] is VOID
+                                    or _typed_key(rows[i][name]) != _typed_key(rows[j][name])})
+                # A new constraint excludes this choice and cannot exclude
+                # an earlier success. Restart with the smaller search space.
+                break
+        else:
+            break
+        if not minimal_bases_exhaustive:
+            break
 
     redundant_columns = [
         {"canonical": rep, "redundant_aliases": list(members[1:])}
@@ -382,6 +383,10 @@ def _cli_audit_table(
         nc = stripper.emit_next_coordinate(known_roles, target)
         next_coord_summary = {
             "new_role_name": nc["new_role_name"],
+            # A conflict-free label built from the target describes
+            # what a measurement must separate. It used the answer.
+            "derived_from": nc["derived_from"],
+            "outside_exact_domain": nc["outside_exact_domain"],
             "unresolved_fiber_count": nc["unresolved_fiber_count"],
             "minimal_separator_cardinality": nc["minimal_separator_cardinality"],
             "defect_before": nc["defect_before"],
@@ -397,7 +402,7 @@ def _cli_audit_table(
         "canonical_roles": list(dedup["canonical_roles"]),
         "duplicate_redisplay_count": dedup["duplicate_redisplay_count"],
         "redundant_columns": redundant_columns,
-        "target_determined_by_known": avail["available"],
+        "target_determined_by_known": avail["available"] if domain["both"] else None,
         "known_target_scope": scope,
         "known_target_rows": {
             "both": domain["both"], "known_only": domain["a_only"],
@@ -411,7 +416,7 @@ def _cli_audit_table(
         "obstruction_witness": avail.get("obstruction_pair"),
         "target_determined_by_all_columns": all_cands_determine,
         "basis_candidate_columns": cand_cols,
-        "all_candidate_joint_rows": whole.joint_domain_rows(cand_cols, target)["both"],
+        "all_candidate_joint_rows": joint_rows,
         "minimal_determining_bases": [list(b) for b in minimal_bases],
         "minimal_basis_domains": [
             {"columns": list(b), "joint_rows": whole.joint_domain_rows(b, target)["both"]}
@@ -419,7 +424,7 @@ def _cli_audit_table(
         ],
         "minimal_bases_exhaustive": minimal_bases_exhaustive,
         "minimal_basis_count_bound": (
-            len(minimal_bases) if minimal_bases_exhaustive else AtLeast(len(minimal_bases))
+            len(minimal_bases) if minimal_bases_exhaustive else AtLeast(len(minimal_bases) + 1)
         ),
         "next_coordinate_synthesis": next_coord_summary,
     }
@@ -1270,7 +1275,7 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
         nargs="?",
         const="default",
         metavar="JSON_OR_FILE",
-        help="Audit Collatz offset valuation decoder (K<=50), two-semigroup/coset, semijoin & retraction walls.",
+        help="Check Collatz crossings through K odd steps (default 50), semigroups, cosets and joins.",
     )
     mode.add_argument(
         "--audit-obstructions-and-fibers",
@@ -1347,7 +1352,8 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--target", help="Target column name for --audit-table.")
     parser.add_argument("--delimiter", help="Delimiter for --audit-table ('tab', 'comma', or single char).")
     parser.add_argument("--known", help="Comma-separated known columns for --audit-table (default: all non-target).")
-    parser.add_argument("--max-rows", type=int, default=None, help="Optional maximum data rows to read in --audit-table.")
+    parser.add_argument("--max-rows", type=int, help="Read at most this many data rows for --audit-table.")
+    parser.add_argument("--max-bases", type=int, help="Limit returned bases for --audit-table. The full list can grow exponentially.")
     parser.add_argument("--steps", type=int, default=10, help="Evolution step count for --audit-symplectic (default: 10).")
     parser.add_argument("--dt", default=None, help="Exact rational time step p/q (builds symplectic Euler matrix from K).")
     parser.add_argument("--q0", default=None, help="Initial position vector (comma-separated or JSON list) for --audit-symplectic.")
@@ -1358,205 +1364,32 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
         if args.list_tools:
             _cli_list_tools()
             return 0
+        if args.explain_misunderstandings is not None:
+            print(_cli_explain_misunderstandings(args.explain_misunderstandings))
+            return 0
         if args.audit_table is not None:
             if not args.target:
                 parser.error("--audit-table requires --target <col>")
             report = _cli_audit_table(
-                args.audit_table,
-                target=args.target,
-                delimiter=args.delimiter,
-                known_spec=args.known,
-                max_rows=args.max_rows,
+                args.audit_table, target=args.target, delimiter=args.delimiter,
+                known_spec=args.known, max_rows=args.max_rows, max_bases=args.max_bases,
             )
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_snf is not None:
-            report = _cli_audit_snf(args.audit_snf)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_symplectic is not None:
+        elif args.audit_symplectic is not None:
             report = _cli_audit_symplectic(
-                args.audit_symplectic,
-                steps=args.steps,
-                dt_spec=args.dt,
-                q0_spec=args.q0,
-                p0_spec=args.p0,
+                args.audit_symplectic, steps=args.steps,
+                dt_spec=args.dt, q0_spec=args.q0, p0_spec=args.p0,
             )
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_markov is not None:
-            report = _cli_audit_markov(args.audit_markov)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.discover_recurrence is not None:
-            report = _cli_discover_recurrence(args.discover_recurrence)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.discover_lll is not None:
-            report = _cli_discover_lll(args.discover_lll)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_hodge is not None:
-            report = _cli_audit_hodge(args.audit_hodge)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_stabilizer is not None:
-            report = _cli_audit_stabilizer(args.audit_stabilizer)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_grobner is not None:
-            report = _cli_audit_grobner(args.audit_grobner)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_tree is not None:
-            report = _cli_audit_tree(args.audit_tree)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_greens is not None:
-            report = _cli_audit_greens(args.audit_greens)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_gram_leverage is not None:
-            report = _cli_audit_gram_leverage(args.audit_gram_leverage)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_formation is not None:
-            report = _cli_audit_formation(args.audit_formation)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_lumping is not None:
-            report = _cli_audit_lumping(args.audit_lumping)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_monotone_mask is not None:
-            report = _cli_audit_monotone_mask(args.audit_monotone_mask)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_cyclotomic is not None:
-            report = _cli_audit_cyclotomic(args.audit_cyclotomic)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_qary_code is not None:
-            report = _cli_audit_qary_code(args.audit_qary_code)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_lumping_refine is not None:
-            report = _cli_audit_lumping_refine(args.audit_lumping_refine)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_horizon8 is not None:
-            report = _cli_audit_horizon8(args.audit_horizon8)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_readhead is not None:
-            report = _cli_audit_readhead(args.audit_readhead)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_cographic_cut is not None:
-            report = _cli_audit_cographic_cut(args.audit_cographic_cut)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_primality_cl is not None:
-            report = _cli_audit_primality_cl(args.audit_primality_cl)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_equipoise is not None:
-            report = _cli_audit_equipoise(args.audit_equipoise)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_pure_order is not None:
-            report = _cli_audit_pure_order(args.audit_pure_order)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_walsh_carry is not None:
-            report = _cli_audit_walsh_carry(args.audit_walsh_carry)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_scene_contingency is not None:
-            report = _cli_audit_scene_contingency(args.audit_scene_contingency)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_interval is not None:
-            report = _cli_audit_interval(args.audit_interval)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_info_causal is not None:
-            report = _cli_audit_info_causal(args.audit_info_causal)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_category_topo is not None:
-            report = _cli_audit_category_topo(args.audit_category_topo)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_loewner_jacobi is not None:
-            report = _cli_audit_loewner_jacobi(args.audit_loewner_jacobi)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_collatz_matrix is not None:
-            report = _cli_audit_collatz_matrix(args.audit_collatz_matrix)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_analysis_and_pde is not None:
-            report = _cli_audit_analysis_and_pde(args.audit_analysis_and_pde)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_topology_and_curvature is not None:
-            report = _cli_audit_topology_and_curvature(args.audit_topology_and_curvature)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_galois_lie_and_rings is not None:
-            report = _cli_audit_galois_lie_and_rings(args.audit_galois_lie_and_rings)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_logic_and_mechanisms is not None:
-            report = _cli_audit_logic_and_mechanisms(args.audit_logic_and_mechanisms)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_collatz_transport is not None:
-            report = _cli_audit_collatz_transport(args.audit_collatz_transport)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_obstructions_and_fibers is not None:
-            report = _cli_audit_obstructions_and_fibers(args.audit_obstructions_and_fibers)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_terminology is not None:
-            report = _cli_audit_terminology(args.audit_terminology)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_ascii_sesscii is not None:
-            report = _cli_audit_ascii_sesscii(args.audit_ascii_sesscii)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_physical_constants is not None:
-            report = _cli_audit_physical_constants(args.audit_physical_constants)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_timing_rhythm is not None:
-            report = _cli_audit_timing_rhythm(args.audit_timing_rhythm)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_differential_upgrades is not None:
-            report = _cli_audit_differential_upgrades(args.audit_differential_upgrades)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_hfield_transport is not None:
-            report = _cli_audit_hfield_transport(args.audit_hfield_transport)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_universal_transitions is not None:
-            report = _cli_audit_universal_transitions(args.audit_universal_transitions)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.audit_misunderstandings is not None:
-            report = _cli_audit_misunderstandings(args.audit_misunderstandings)
-            print(json.dumps(_cli_json_sanitize(report), indent=2))
-            return 0
-        if args.explain_misunderstandings is not None:
-            print(_cli_explain_misunderstandings(args.explain_misunderstandings))
-            return 0
-        # Default / --verify
-        return 0 if run_verification() else 1
+        else:
+            # The parser declares mutually exclusive modes. Look up the
+            # declared destination, never a handler name from the input data.
+            for name, spec in vars(args).items():
+                if name.startswith(("audit_", "discover_")) and spec is not None:
+                    report = globals()["_cli_" + name](spec)
+                    break
+            else:
+                return 0 if run_verification() else 1
+        print(json.dumps(_cli_json_sanitize(report), indent=2))
+        return 0
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

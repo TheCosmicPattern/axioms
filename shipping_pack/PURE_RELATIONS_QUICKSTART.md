@@ -50,9 +50,9 @@ if (out["obs_P_y_given_x"], out["do_P_y_given_do_x"], out["confounding_gap"]) !=
 
 ## Does a lookup still work when another record arrives?
 
-In the first table each sum names one value of `x`. The larger table contains two records with sum zero, one with `x = -2` and one with `x = -1`. Looking up `x` by the sum alone is now ambiguous. Retaining `y` resolves the collision on these records.
+The sum once identified `x`. Now two records give zero. Suppose we can also measure `y`. Can we distinguish them? We could instead label the two cases 0 and 1 after seeing `x`. Both methods work on the table. Which can we use before we know `x`?
 ```python
-from pure_relations import Whole
+from pure_relations import Whole, ArtifactStripper
 
 w_small = Whole.from_dicts([
     {"x": -2, "y": 2, "sum": 0},
@@ -68,11 +68,21 @@ if (guard["defect_small"], guard["defect_enlarged"], guard["overflow_alias_occur
     raise ValueError("The added zero-sum record should break the original lookup")
 if w_large.defect_size(["sum", "y"], "x") != 0:
     raise ValueError("The sum and y together should identify x on these records")
+labels = ArtifactStripper(w_large).emit_next_coordinate(["sum"], "x")
+if labels["values"] != (0, 1, 0) or labels["defect_after"]:
+    raise ValueError("The zero sums need different labels. The sum 2 can reuse either.")
+options = labels["extended_whole"].minimal_acquisition(["sum"], "x")
+if options["minimal_role_sets"] != (frozenset({"y"}),):
+    raise ValueError("Only y is available here without using x")
 ```
 
 Now leave the middle record's `x` blank. Save the header `x,y,sum` and the three rows `-2,2,0`, `,1,0` and `1,1,2` in `sum.csv`. Run `pure-relations --audit-table sum.csv --known sum --target x`. The lookup holds on the two rows with both observations. The middle row has a known sum and an unread target. If the columns obey the additional equation `sum = x + y`, its missing value is −1. Enter it and run the same command: the two zero sums now reveal conflicting values of `x`. The table audit checks the records you supply; the inference of −1 uses the equation.
 
-For incomplete tables, the same command reports the row indices behind each minimal lookup in `minimal_basis_domains` (numbered from zero). Two columns can each have a conflict-free lookup on different rows. Check `all_candidate_joint_rows` to see where those columns and the target were observed together.
+After filling the blank, look at `next_coordinate_synthesis.derived_from`. It names `sum` and `x`. If you save the labels as another CSV column, the numbers alone cannot tell the next user that you needed `x`. Keep their [origin with the table](../axioms/cohomology_and_fiber_separation.md#which-observation-do-we-still-need).
+
+A lookup needs at least one row where all its columns and the target are known. If there is none, the command returns `null` for that determination. Take `x,y,t` with rows `1,,0` and `,2,1`. Each single column gives a lookup on its own row. Together they have no row in common. Inspect `minimal_basis_domains` before using an answer. The Python method `minimal_acquisition` asks a different question. Can an observed difference explain each original target disagreement?
+
+The command keeps one input per equivalent group and finds all inclusion-minimal choices. For example, a detector reports whether any switch is on. With the all-off and each single-on record, a second independent detector suffices alone. So does reading every switch. Each switch is needed in that alternative, however many switches there are. Try `--max-bases 1` to request just one choice. The count is a lower bound if another choice exists. Omitting this option asks for the full list, which can grow exponentially.
 
 ## Run the diagnostic cases
 

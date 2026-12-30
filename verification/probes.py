@@ -1,4 +1,4 @@
-"""Regression & edge-case probes for `pure_relations` (`33` independent checks). Run: `python3 -B verification/probes.py`"""
+"""Counterexamples for pure_relations. Run python3 -B verification/probes.py."""
 from __future__ import annotations
 
 import itertools
@@ -26,6 +26,218 @@ class _FloatSub(float):
 
 class _ComplexSub(complex):
     pass
+
+
+def return_maps():
+    """Read all addresses, then withhold everything except selected destinations."""
+    from collections import Counter
+
+    labels = range(4)
+    roles = ("left", "right", "out")
+    pairs = tuple(itertools.permutations(labels, 2))
+    first = tuple(labels)
+    query = tuple((a, b, j) for a, b in pairs for j in labels)
+
+    def tables(rows):
+        if len(rows) == len(labels):
+            yield rows
+            return
+        for row in itertools.permutations(labels):
+            if all(x != y for old in rows for x, y in zip(old, row)):
+                yield from tables(rows + (row,))
+
+    def table_for(law):
+        return tuple(tuple(law(a, j) for j in labels) for a in labels)
+
+    addition = table_for(lambda a, j: (a+j) % 4)
+    xor = table_for(lambda a, j: a ^ j)
+    reference, signatures, kinds = {}, {}, Counter()
+    sorts = (dict(zip(roles, roles)), dict.fromkeys(roles, "X"))
+    for table in tables((first,)):
+        # Fixing the first row removes only a common permutation of the
+        # output symbols. Compare the actual row memberships, not their sizes.
+        w = P.Whole.from_tuples(roles, [
+            (str(a), str(j), str(table[a][j])) for a, j in itertools.product(labels, repeat=2)
+        ])
+        if any(len(w.fiber_indices(pair, args)) != 1
+               for pair in itertools.combinations(roles, 2)
+               for args in itertools.product(map(str, labels), repeat=2)):
+            return False
+        for i in range(len(w.rows)):
+            report = w.reveal_ten_dimensions(i)
+            if reference.setdefault(i, report) != report:
+                return False
+        for setting in sorts:
+            record = w.reveal_ten_dimensions(role_sorts=setting)["1_Nominal"]["joint_incidence"]
+            if record["rows"] != tuple((a, j, table[a][j]) for a, j in itertools.product(labels, repeat=2)):
+                return False
+        blocks = w.object_free_core()["role_partitions"]["out"]
+        group = {i: block for block in blocks for i in block}
+        moves = {}
+        for a, b, j in query:
+            k, = (idx % 4 for idx in group[4*a+j] if idx // 4 == b)
+            idx, = w.fiber_indices(("left", "out"), (str(b), str(table[a][j])))
+            if idx != 4*b+k or k == j:
+                return False
+            moves[a, b, j] = k
+        signatures[table] = moves
+        if any(moves[b, a, k] != j for (a, b, j), k in moves.items()):
+            return False
+        cycles = []
+        for a, b in itertools.combinations(labels, 2):
+            unseen = set(labels)
+            while unseen:
+                start = j = min(unseen)
+                size = 0
+                while j in unseen:
+                    unseen.remove(j)
+                    size += 1
+                    j = moves[a, b, j]
+                if j != start:
+                    return False
+                cycles.append(size)
+        kinds[tuple(sorted(cycles))] += 1
+
+    if kinds != {(2,)*12: 6, (2,)*4+(4,)*4: 18}:
+        return False
+
+    def partitions(q=()):
+        if len(q) == len(labels):
+            yield q
+        else:
+            for i in range(max(q, default=-1)+2):
+                yield from partitions(q + (i,))
+
+    # Follow the whole permutation inside a returning class. A class
+    # total of zero survives even when its two contributions swap places.
+    for table in (addition, xor):
+        moves = signatures[table]
+        stable = []
+        for q in partitions():
+            if len(set(q)) in (1, len(labels)):
+                continue
+            if any(q[i] == q[j] and q[moves[a,b,i]] != q[moves[a,b,j]]
+                   for a,b in pairs for i,j in itertools.combinations(labels, 2)):
+                continue
+            stable.append(q)
+            for a,b,start in query:
+                j = moves[a,b,start]
+                period = 1
+                while q[j] != q[start]:
+                    period += 1
+                    j = moves[a,b,j]
+                if table == addition and (a-b) % 2:
+                    if period != 2 or j == start:
+                        return False
+                elif (period == 1) != (j != start):
+                    return False
+                for _ in range(period):
+                    j = moves[b,a,j]
+                if j != start:
+                    return False
+        expected = [(0,1,0,1)] if table == addition else [(0,0,1,1),(0,1,0,1),(0,1,1,0)]
+        if stable != expected:
+            return False
+        weights = [1,0,-1,0]
+        moved = weights
+        for _ in range(2):
+            moved = [moved[moves[1,0,k]] for k in labels]
+            if any(sum(moved[c::2]) for c in (0,1)):
+                return False
+        for k in labels:
+            pullback = sum(weights[j] for j in labels if moves[0,1,moves[0,1,j]] == k)
+            if moved[k] != pullback or moved[k] != (-1 if table == addition else 1)*weights[k]:
+                return False
+
+    def separates(plan):
+        replies = {tuple(m[x] for x in plan) for m in signatures.values()}
+        return len(replies) == len(signatures)
+
+    triangles = {frozenset(((a,b,j),(b,c,j),(c,a,j)))
+                 for a,b,c in itertools.permutations(labels, 3) for j in labels}
+    successful = {frozenset(plan) for plan in itertools.combinations(query, 3) if separates(plan)}
+    if successful != triangles or not separates(((0,1,0),(0,2,1),(0,2,2),(1,2,0))):
+        return False
+    # Forward-only visits. Choose the last start from the two actual replies.
+    traces = set()
+    for m in signatures.values():
+        x, y = m[0,1,0], m[1,2,0]
+        k = 0 if x == y else next(iter(set(labels) - {0,x,y}))
+        traces.add((x,y,m[0,2,k]))
+    return len(traces) == len(signatures)
+
+
+def joint_predictions():
+    """Recompute M03 after withdrawals, without the closed-form loss formula."""
+    def residual(g, c, omit):
+        keep = [i for i in range(len(c)) if i not in omit]
+        inv = P.inv_Q([[g[i][j] for j in keep] for i in keep])
+        return 1 - sum(c[i]*c[j]*inv[u][v] for u,i in enumerate(keep) for v,j in enumerate(keep))
+
+    goal = Fraction(9,25), Fraction(-7,25)
+    for k in range(1,13):
+        rho = Fraction(1-k,k*k+1)
+        square = Fraction(32,25*(k*k+1))
+        g = [[1 if i==j else rho for i in range(k+1)] for j in range(k+1)]
+        losses = [1-square*sum(map(sum,P.inv_Q([r[:m] for r in g[:m]]))) for m in (k,k+1)]
+        if tuple(losses) != goal:
+            return False
+
+    for m in range(1,6):
+        reference = None
+        pair_values = set()
+        a = Fraction(m,2*(m+1))
+        for h in range(2,8):
+            b = (h*(1+a)/2-1)/(h-1)
+            sites = range(m+h)
+            g = P.inv_Q([[1 if i==j else a if min(i,j)<m else b for j in sites] for i in sites])
+            c = [sum(row)*Fraction(4,5) for row in g]
+            named = [r[:m] for r in g[:m]], c[:m]
+            if reference is None:
+                reference = named
+            if named != reference or residual(g,c,()) != goal[1]:
+                return False
+            if any(residual(g,c,[i]) != goal[0] for i in sites):
+                return False
+            # Equal deletion counts and identical single losses do not say
+            # whether the two omitted sites both belong to the hidden block.
+            for i,j in itertools.combinations(sites,2):
+                outcome = residual(g,c,[i,j])
+                if outcome != goal[1] + Fraction(32,25)/(1+(a if i<m else b)):
+                    return False
+                if i >= m:
+                    pair_values.add(outcome)
+        if len(pair_values) != len(range(2,8)):
+            return False
+    return True
+
+
+def typed_support():
+    # Every subset is a possible report on this declared domain. Keep
+    # the same domain through both complements, including unused labels.
+    values = (False,0,True,1,(),(0,),(False,),None)
+    for mask in range(1 << len(values)):
+        rows = [(x,) for i,x in enumerate(values) if mask >> i & 1]
+        w = P.Whole.from_tuples(("x",), rows+rows, declared_carriers={"x":values})
+        report, lazy = w.anti_incidence(), w.anti_incidence(materialize=False)
+        opposite = w.not_whole()
+        restored = opposite.not_whole().rows
+        if (len(report["attained"]) != len(rows) or len(restored) != len(rows)
+                or len(report["not_set"]) != len(values)-len(rows)
+                or len(report["signed_contrast"]) != len(values) or lazy["materialized"]):
+            return False
+        for i,x in enumerate(values):
+            present = bool(mask >> i & 1)
+            if ((x,) in report["attained"]) != present or ((x,) in report["not_set"]) == present:
+                return False
+            if lazy["is_not"]((x,)) == present or report["signed_contrast"][x,] != (1 if present else -1):
+                return False
+            if sum(repr(v) == repr((x,)) for v in restored) != int(present):
+                return False
+    empty = P.Whole.from_tuples((), [])
+    return (empty.anti_incidence()["is_not"](()) and empty.not_whole().rows == ((),)
+            and not empty.not_whole().not_whole().rows
+            and P.Whole.from_tuples((),[(),()]).anti_incidence()["attained_count"] == 1)
 
 
 def main() -> int:
@@ -61,10 +273,30 @@ def main() -> int:
         for M in (3, 9, 27)
         for C in (-1, 5, 7)
     )
+    # A floor sum counts points on the diagonal too. Count the strict
+    # points from the individual columns before comparing the fifth field.
+    def signature(m):
+        pairs = [divmod(10*x, m) for x in range(m)]
+        q = [v for v,_ in pairs]
+        strict = sum(v - int(r == 0) for v,r in pairs[1:])
+        fields = (len(set(q)), max(q.count(v) for v in set(q)),
+                  sum(v==x for x,v in enumerate(q)),
+                  sum(m%d==0 for d in range(1,m+1)), strict)
+        return fields, sum(r==0 for _,r in pairs[1:])
+
+    seen, ties = {}, []
+    for m in range(2,191):
+        values, hits = signature(m)
+        if values[-1] != P.Cardinal.sylvester_genus_gap(m,10)["g_NOT"]:
+            tm_ok = False
+        if values in seen:
+            ties.append((seen[values],(m,hits)))
+        seen[values] = (m,hits)
+    wider = P.ScenePresentationAndStandardsEngine.five_field_g_not_and_999999_audit(190,10)
     check(
         "P3_three_modulus_reciprocity",
-        tm_ok,
-        "all_three_exact and mu == W - M hold across all coprime (W, M, C)",
+        tm_ok and ties == [((189,0),(190,9))] and wider["collisions_5field"] == 1,
+        "three moduli agree, widths 189 and 190 share five fields but differ on the diagonal",
     )
 
     # P4: signed_contact_response depends materially on coords and detects invalid scaling
@@ -86,26 +318,66 @@ def main() -> int:
         "raw float rejected with TypeError",
     )
 
-    # P6: anti_incidence(materialize=False) is O(n) / sub-second on 40 occ x 8 roles
+    # P6: A fast machine could enumerate the product within a time
+    # limit. Withhold enumeration itself while querying membership.
+    from unittest.mock import patch
     w9 = P.Whole.from_tuples(tuple("abcdefgh"), [tuple((i * j) % 9 for j in range(1, 9)) for i in range(40)])
-    t0 = time.monotonic()
-    ai = w9.anti_incidence(materialize=False)
-    dt = time.monotonic() - t0
+    with patch.object(w9, "_unoccupied", side_effect=AssertionError("enumerated the complement")):
+        t0 = time.monotonic_ns()
+        ai = w9.anti_incidence(materialize=False)
+        elapsed = time.monotonic_ns() - t0
+        member = ai["is_not"]((0,)*7 + (1,)) and not ai["is_not"](w9.rows[1])
     check(
         "P6_anti_incidence_lazy_fast",
-        ai["product_size"] == 4782969 and ai["attained_count"] == 9 and dt < 0.5,
-        f"product={ai['product_size']}, distinct={ai['attained_count']}, dt={dt:.4f}s",
+        typed_support() and member and not ai["materialized"]
+        and ai["product_size"] == 9**7 and ai["attained_count"] == 9,
+        f"product={ai['product_size']}, distinct={ai['attained_count']}, setup_ns={elapsed}",
     )
 
-    # P7: iter_minimal_hitting_sets yields minimum-cardinality sets first without full explosion
+    # P7: Disjoint triples give many answers but cannot test size order.
+    # Sharing a point gives a singleton and a larger minimal solution.
     edges9 = [{(i, 0), (i, 1), (i, 2)} for i in range(9)]
-    t0 = time.monotonic()
-    first5 = list(itertools.islice(P.Conjunctival.iter_minimal_hitting_sets(edges9), 5))
-    dt7 = time.monotonic() - t0
+    stream = P.Conjunctival.iter_minimal_hitting_sets
+    t0 = time.monotonic_ns()
+    prefix = list(itertools.islice(stream(edges9), 5))
+    elapsed = time.monotonic_ns() - t0
+    def limited(*args, **kwargs):
+        yield from prefix
+        raise AssertionError("consumed another answer after the requested prefix")
+
+    with patch.object(P.Conjunctival, "iter_minimal_hitting_sets", limited):
+        bounded = P.Conjunctival.minimal_hitting_sets(edges9, max_sets=len(prefix))
+
+    # The direct measurement and all the separate bits are two minimal
+    # answers. Knowing the first gives no reason to stop looking for the second.
+    from pure_relations.cli import _cli_audit_table
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as tmp:
+        table = Path(tmp) / "readings.csv"
+        bits = list("abcdefg")
+        rows = ["t,s," + ",".join(bits), "0,0," + ",".join("0" for _ in bits)]
+        rows.extend("1,1," + ",".join(str(int(i == j)) for j in bits) for i in bits)
+        table.write_text("\n".join(rows), encoding="utf-8")
+        def audit(**kwargs):
+            return _cli_audit_table(str(table), "t", **kwargs)
+
+        short = audit(max_bases=1)
+        full = audit(max_bases=2)
+        table.write_text("x,y,t\n1,,0\n,2,1\n", encoding="utf-8")
+        disjoint = audit()
+        table.write_text("x,t\n,0\n,1\n", encoding="utf-8")
+        unread = audit()
+    table_ok = (short["minimal_determining_bases"] == [["s"]] and not short["minimal_bases_exhaustive"]
+                and full["minimal_determining_bases"] == [["s"], bits] and full["minimal_bases_exhaustive"]
+                and disjoint["target_determined_by_all_columns"] is None
+                and {tuple(b["joint_rows"]) for b in disjoint["minimal_basis_domains"]} == {(0,), (1,)}
+                and unread["target_determined_by_known"] is None and not unread["minimal_determining_bases"])
     check(
         "P7_iter_hitting_sets_lazy_min_card",
-        len(first5) == 5 and all(len(s) == 9 for s in first5) and dt7 < 0.5,
-        f"first5 len=9 in {dt7:.4f}s",
+        table_ok and len(set(prefix)) == len(prefix) == 5 and tuple(prefix) == bounded
+        and all(len(s) == 9 and all(len(e & s) == 1 for e in edges9) for s in prefix)
+        and list(stream([{"a","b"}, {"b","c"}])) == [{"b"}, {"a","c"}],
+        f"one per triple, prefix_ns={elapsed}, shared point before separate hits",
     )
 
     # P8: derivation_graph blocks backward AND forward transitive tautologies
@@ -117,26 +389,76 @@ def main() -> int:
     acq = w_der.minimal_acquisition(["tau"], "top")
     avail_fwd = w_der.availability("lead", "top")
     avail_rev = w_der.availability("top", "lead")
+    # A label made from the answer clears every defect. A second
+    # measurement with the same values can have different ancestry.
+    roles = tuple("abcdef")
+    joint_ok = True
+    for width in range(1, len(roles)+1):
+        names = roles[:width]
+        joint = P.Whole.from_tuples(names + ("t",), [
+            bits + (sum(bits) % 2,) for bits in itertools.product(range(2), repeat=width)])
+        witness = P.ArtifactStripper(joint).emit_next_coordinate([], "t")
+        coded = witness["extended_whole"]
+        joint_ok &= witness["defect_after"] == 0 and witness["minimal_separator_cardinality"] == 2
+        for size in (width - 1, width):
+            result = coded.minimal_acquisition([], "t", max_size=size)
+            expected = () if size < width else (frozenset(names),)
+            joint_ok &= result["minimal_role_sets"] == expected
+            joint_ok &= result["excluded_derived_roles"] == ("next_coord",)
+            joint_ok &= result["status"] == ("NO_SET_WITHIN_SIZE_LIMIT" if size < width
+                                            else "SEPARATORS_ON_EXACT_DOMAIN")
+        joint_ok &= coded.minimal_acquisition([], "t", max_sets=0)["status"] == "OUTPUT_LIMIT"
+        joint_ok &= coded.minimal_acquisition([], "t", max_sets=1)["status"] == "SEPARATORS_ON_EXACT_DOMAIN"
+        observed = coded.with_added_role("sensor", witness["values"])
+        joint_ok &= set(observed.minimal_acquisition([], "t")["minimal_role_sets"]) == {
+            frozenset(names), frozenset({"sensor"})}
+
+    # Omit an intermediate result, then omit an independent premise.
+    # The first is still computable. Reusing the second name cannot
+    # supply the missing contact.
+    last = w_der.project(["top", "lead"])
+    joint_ok &= last.ancestors("lead") == {"top"} and last.is_circular("top", "lead")
+    rule = P.Whole.from_tuples(("x","y","t"), [(0,0,0),(0,1,1)], derivation_graph={"t": ("x","y")})
+    subset = rule.project(["x","t"]).with_added_role("y",[1,1])
+    joint_ok &= subset.ancestors("t") == {"x"} and not subset.is_circular(["x","y"], "t")
+    joined = subset.natural_join(last)
+    joint_ok &= joined.ancestors("t") == {"x"} and joined.ancestors("lead") == {"top"}
+    joint_ok &= joined.minimal_acquisition(["lead"],"top")["target_derived_known"] == ("lead",)
+
+    partial = P.Whole.from_tuples(("x","y","t"), [(0,P.VOID,0),(0,1,1)])
+    colliding = P.Whole.from_tuples(partial.roles, [*partial.rows,(0,1,0)])
+    empty = P.Whole.from_tuples(partial.roles, [])
+    numbers = P.ArtifactStripper(partial).emit_next_coordinate(["y"], "t")
+    partial_ok = (partial.minimal_acquisition(["x"], "t")["status"] == "OPEN_COMPARISON"
+                  and colliding.minimal_acquisition(["x"], "t")["witness_rows"] == (1,2)
+                  and colliding.minimal_acquisition(["x"], "t")["unresolvable"] is True
+                  and empty.minimal_acquisition([], "t")["status"] == "NO_EXACT_ROWS"
+                  and numbers["values"][0] is P.VOID and numbers["values"][1] == 0
+                  and P.ArtifactStripper(partial).deduplicate_views()["duplicate_redisplay_count"] == 0
+                  and P.ArtifactStripper(partial).audit_chart_invariance("y",[0,1])["classification"]
+                      == "PARTIAL_COMPARISON")
     check(
         "P8_derivation_blocks_fwd_and_bwd",
-        acq["minimal_role_sets"] == (frozenset({"s"}),)
+        joint_ok and partial_ok and acq["minimal_role_sets"] == (frozenset({"s"}),)
         and "lead" in acq["excluded_derived_roles"]
         and "mid" in acq["excluded_derived_roles"]
         and avail_fwd["tautological_from_derivation"]
         and avail_rev["tautological_from_derivation"],
-        "multi-hop backward/forward derivation excluded cleanly",
+        "target-derived labels, independent measurements and partial comparisons through projection",
     )
 
-    # P9: reveal_ten_dimensions computes all-pairs Causal, numeric order_regimes, and inspected_pair
+    # P9: retain the earlier numeric and conditional controls. An exact
+    # partition can distinguish continuations absent from the default report.
     r10 = w_der.reveal_ten_dimensions()
     check(
         "P9_reveal_ten_dimensions_complete",
-        len(r10["5_Causal"]["regime_matrix"]) == 20
+        return_maps()
+        and len(r10["5_Causal"]["regime_matrix"]) == 20
         and isinstance(r10["3_Temporal"]["order_regimes"], dict)
         and len(r10["3_Temporal"]["order_regimes"]) == 12
         and r10["8_Conditional"]["inspected_pair"] is not None
         and r10["7_Differential"]["defect_size_matrix"][r10["8_Conditional"]["inspected_pair"]] > 0,
-        "20 causal pairs, 12 numeric order_regimes, and nonzero-defect inspected_pair present",
+        "all role pairs, inspected defect, 24 return maps and every directed triple of questions",
     )
 
     # P10: exact scalar helper rejects float subclasses and complex/complex subclasses
@@ -357,6 +679,8 @@ def main() -> int:
     p24_aligned = P.TemporalRhythmAndChoreographyEngine.temporal_categories_and_rhythm_audit(
         m=8, b=4, tempo_num=120, tempo_den=60, meter_stride=4,
     )
+    p24_single = P.TemporalRhythmAndChoreographyEngine.temporal_categories_and_rhythm_audit(m=7,b=1)
+    p24_pairs = P.TemporalRhythmAndChoreographyEngine.phase_moment_rank_and_step_descent_audit()
     p24_ep = P.TemporalRhythmAndChoreographyEngine.four_epochs_and_open_tail_pigeonhole_audit()
     p24_ch = P.TemporalRhythmAndChoreographyEngine.coupled_choreography_and_moving_base_audit()
     p24_cw = P.TemporalRhythmAndChoreographyEngine.multi_clock_cocycle_and_cwr_obstruction_audit()
@@ -365,7 +689,11 @@ def main() -> int:
         "P24_temporal_rhythm_epochs_cwr_dispersive",
         p24_custom["all_checks_passed"] and p24_custom["gaps"] == (3, 3, 2, 3, 2)
         and p24_custom["tempo_rate"] == Fraction(5, 2)
-        and not p24_aligned["meter_vs_cycle_separated"]
+        and p24_aligned["all_checks_passed"] and not p24_aligned["meter_vs_cycle_separated"]
+        and p24_single["all_checks_passed"] and not p24_single["nonuniform_perturbation_breaks_ratio"]
+        and p24_pairs["step_determined_by_signed_pair"] and not p24_pairs["lex_descends_every_step"]
+        and p24_pairs["T_V_conflicts"] == [(7,-1),(7,1)]
+        and p24_ep["repeated_ninth_words"] == (0,1,2,4,8,16,32,64)
         and _expect_exc(TypeError, lambda: P.TemporalRhythmAndChoreographyEngine.temporal_categories_and_rhythm_audit(m=8.0))
         and p24_ep["all_checks_passed"] and p24_ep["pigeonhole_all_128_extensions_collide"]
         and p24_ch["all_checks_passed"] and p24_ch["pin_triples_checked"] == 11025
@@ -384,6 +712,10 @@ def main() -> int:
         p25_l5["all_checks_passed"] and p25_l5["layer2_h8_weight2_split"] == (7, 21)
         and p25_l5["law4_rescued"] == 32640 and p25_l5["syn_only_cw_missed"] == 1920
         and p25_l5["naive_leader_recon_missed"] == 30720
+        and p25_l5["syndrome_agreements_on_addition"] == 4480
+        and p25_l5["missed_internal_carries"] == 1564
+        and p25_pj["all_principal_pairs"] == (Fraction(9,25), Fraction(9,25), 1)
+        and not p25_pj["tikhonov_invents_null_energy"]
         and p25_tg["all_checks_passed"] and p25_tg["golay_min_nonzero_weight"] == 8 and p25_tg["same_code_twin_min_weight"] == 4
         and p25_pj["all_checks_passed"] and p25_pj["schur_bad_joint"] == Fraction(-7, 25)
         and p25_sd["all_checks_passed"] and p25_sd["int_flush_final_e"] == 0,
@@ -400,6 +732,7 @@ def main() -> int:
             Fraction(0), Fraction(0), Fraction(0), Fraction(0),
         )
         and p26_ch["xi_tumble_h1"] > 0 and p26_ch["xi_tumble_h4"] < 0
+        and p26_ch["xi_tumble_h3"] == Fraction(30921792,1953125)
         and p26_jp["all_checks_passed"]
         and p26_jp["j_closed_sample_2_to_13"] == (2, 2, 2, 6, 2, 8, 6, 8, 6, 18, 6, 16)
         and _expect_exc(TypeError, lambda: P.DifferentialSyndromeAndRetimingEngine.triad_jitter_identity_and_fiber_scope_audit(n_max=15.0))
@@ -440,9 +773,21 @@ def main() -> int:
 
     # P29: General gauge-invariant Sachs-Holonomy K_4 (all 6 edges complex) + Pauli H^2/Gram separation
     _ut_gauge = P.UniversalTransitionBridgeEngine.invariant_type_and_gauge_holonomy_audit()
+    # In characteristic two the difference of the two orders is
+    # unchanged by a symmetric addition. The squares can still change.
+    v4 = [[g ^ h for h in range(4)] for g in range(4)]
+    def lifts(diagonal):
+        omega = [[((g >> 1)*(h & 1) + diagonal*((g & 1)*(h & 1) + (g >> 1)*(h >> 1))) % 2
+                  for h in range(4)] for g in range(4)]
+        return P.RefinementHolonomy.finite_group_h2_extension(v4, 2, omega)
+    dihedral, quaternion = lifts(0), lifts(1)
     check(
         "P29_GaugeInvariantSachsHolonomyAndPauliWitness",
         _ut_gauge["all_checks_passed"]
+        and dihedral["commutator_antisym"] == quaternion["commutator_antisym"]
+        and dihedral["commutator_antisym"][1][2] == 1
+        and dihedral["order_spectrum"] == {1:1, 2:5, 4:2}
+        and quaternion["order_spectrum"] == {1:1, 2:1, 4:6}
         and _ut_gauge["pauli_h2_nontrivial_with_pd_gram"]
         and _ut_gauge["y_adjoint_and_transpose_diagonal"] == (1, -1)
         and _ut_gauge["general_k4_gauge_invariant"]
@@ -470,7 +815,7 @@ def main() -> int:
     _md_rep = P.MisunderstandingDiagnosticEngine.format_human_report("all")
     check(
         "P31_MisunderstandingDiagnosticWholeAndParts",
-        _md_all["all_checks_passed"]
+        joint_predictions() and _md_all["all_checks_passed"]
         and _md_all["passed_count"] == 16
         and _md_all["total_count"] == 16
         and _md_whole["passed_count"] == 6
@@ -515,6 +860,11 @@ def main() -> int:
         and _expect_exc(ValueError, lambda: w_cmp.comparison_rows("x", P.AtLeast(1))),
         "hit/excluded/open separated cleanly on VOID and AtLeast rows; non-equating targets rejected",
     )
+
+    from retained_conditions import spectral_check, confluence_check, feedback_check
+    check("P34_MovingNilpotentBlocks", spectral_check(), "finite Sylvester inverse and moving-family derivative")
+    check("P35_LocalAndGlobalJoining", confluence_check(), "local joins retain the nonterminating fork counterexample")
+    check("P36_FeasibleFeedbackOutput", feedback_check(), "one output needs feasibility and invariance")
 
     passed = sum(1 for _, ok, _ in results if ok)
     for name, ok, detail in results:

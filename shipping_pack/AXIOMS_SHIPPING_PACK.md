@@ -11,39 +11,34 @@ A partial sum of 1.01 has crossed 1. Has the full sum crossed it? If the remaini
 | Run the threshold example, then try an integer constraint, an adjusted rate or a lookup on changing data | [Python quickstart](PURE_RELATIONS_QUICKSTART.md) |
 | Find a concrete case where an inference fails | [Sixteen counterexamples](F1_16_LIES.md) |
 | Interpret an entry from `--explain-misunderstandings` | [Diagnostic reference](../atlas/MISUNDERSTANDINGS.md) |
-| Locate a particular argument among the 15 axiom faces, 23 relation compendia and 36 theorems | [Repository index](../INDEX.md) |
+| Keep the same two residuals but change how many signals are hidden | [Withdraw one, then two](F1_16_LIES.md#what-if-the-named-signals-stay-fixed) |
+| Locate an argument, the meaning of a symbol or the expected test results | [Repository index](../INDEX.md) · [Release evidence](../INDEX.md#release-evidence) |
 
 ---
 
 ## 2. Repository Structure & Verified Scope
 
-For a diagnostic, read the explanation labeled `Reason:` alongside the example labeled `Failing Twin:`. The release checks below cover different parts of that argument.
+Run a block from [the counterexamples](F1_16_LIES.md) with just the Python standard library. Inspect `witness`. Then compare the result at the same diagnostic with `python3 -B -m pure_relations --explain-misunderstandings M03`, replacing `M03` with the number on your example.
 
-- **`pure_relations/` (`18` stdlib modules, `68` classes, `76` `PUBLIC_API` exports, `48` CLI flags):** Exact integer (`Z`), rational (`Q`), and certified rational-interval verification engine. Rejects runtime floating-point values (`TypeError`) and avoids external dependencies and Python `3.10+`-only `.bit_count()`.
-- **`axioms/` (`15` Core Axiom Faces):** Fifteen mutually inter-translatable foundations arranged cleanly across pairwise contacts ($K_6$) without forcing one coordinate system as a permanent root.
-- **`relations/` (`23` Domain Compendia):** Self-contained technical modules spanning functional dependencies, `[7,4,3]` / `[8,4,4]` / `[24,12,8]` error-correcting codes, ASCII/Unicode bit seams, dimensional analysis, Schur memory kernels, Laguerre–Hankel spectral bounds, and scope-calibrated modularity.
-- **`terminology/` (`165` Typed Objects, `200` Reversible Transitions):** Disambiguates overloaded mathematical terms (`T, t`, `J`, zero vs. `False` vs. `VOID`) and tracks `28` forbidden type collapses across domains.
-- **`atlas/` (`16` Diagnostics, `36` Cross-Domain Theorems, Open Frontiers):** Explicitly separates proved finite theorems and certified intervals from infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md) (including `RH`, `Yang–Mills`, `Navier–Stokes`, `P vs NP`, and the standard-verifier certificate tracked for `collatz` alongside its nonsymmetric closure at $n = 0$).
-- **`verification/` (`453/453` Engine Checks, `33/33` Probes, `9/9` Release Gates):** Automated release verification ensuring AST purity (`0` float literals), terminology connectivity, link integrity, and isolated clean-room execution.
+Try changing the proposed target correlations while leaving the predictors alone. In M03 each matrix tested still includes the target. In M13 the two interior rates belong to different matrices with the same effective stiffness. [Follow the elimination](../relations/time_timing_rhythm_and_coupled_choreography.md#memory) to see why the initial response depends on whether you retain position or velocity history.
+
+The [package](../pure_relations/__init__.py) uses integer and rational arithmetic, including certified intervals. The [numerical comparison](../verification/verify_relational_arithmetic.py) and the [floating-point experiment](F1_16_LIES.md) intentionally study different numerical questions.
 
 ---
 
 ## 3. How `axioms` Connects to Companion Publications
 
-The `TheCosmicPattern` organization separates shared foundations from applied code and long-form papers:
-
-1. **`axioms` (This Repository):** Shared exact-arithmetic Python audit library (`pure-relations`), cross-domain mathematical grammar, and verified failure counterexamples.
-2. **[Relational Distinction](https://github.com/TheCosmicPattern/relational-distinction) and [Collatz](https://github.com/TheCosmicPattern/collatz):** The monograph’s worked addition example shows how two different integers can have the same last digit. Its results index gives each claim’s hypotheses and verification route. The Collatz repository applies related questions to actual parity sequences and the starting values that realize them.
-3. **`dossiers` (`TheCosmicPattern/dossiers`), `exact-residuals` (`TheCosmicPattern/exact-residuals`), `notes` (`TheCosmicPattern/notes`), & `kernels` (`TheCosmicPattern/kernels`):** Standalone zero-dependency domain demonstrators, applied Python/Lean workbench, engineering letters, and C99 exact-arithmetic weight kernels sharing the same integer and rational verification standards. Finite invariants verified in `axioms` remain strictly separated from the infinite-frontier items tracked in [`../atlas/OPEN_FRONTIERS.md`](../atlas/OPEN_FRONTIERS.md).
+* [Relational Distinction](https://github.com/TheCosmicPattern/relational-distinction) and [Collatz](https://github.com/TheCosmicPattern/collatz) compare a last digit with the starts and histories that can realize it.
+* [Dossiers](https://github.com/TheCosmicPattern/dossiers) and [Notes](https://github.com/TheCosmicPattern/notes) connect an operation to a worked example and a proof. [Exact Residuals](https://github.com/TheCosmicPattern/exact-residuals) and [Kernels](https://github.com/TheCosmicPattern/kernels) test which information survives a measurement or an arithmetic operation. Each supplies its own conditions. The [open problems](../atlas/OPEN_FRONTIERS.md) need further arguments.
 
 ---
 
 ## 4. Automated Verification for `shipping_pack/`
 
-From the checkout, run the [shipping verifier](verify_shipping_pack.py). It executes the Python examples in ordinary and optimized interpreters. In the quickstart it also checks that the examples actually call the documented operations in both modes. Replacing the adjusted-rate example with a second interval example preserves the count of snippets and still fails verification.
+The [shipping verifier](verify_shipping_pack.py) runs the examples in ordinary and optimized Python. It compares each card’s named results with the corresponding library calculation after the block has run. In the quickstart it also checks which documented operations ran. A second interval example cannot stand in for the adjusted-rate example even if every block exits successfully.
 
 ```bash
 python3 -B shipping_pack/verify_shipping_pack.py
 ```
 
-To verify the release inventory you downloaded, run `python3 -B verification/self_audit_axioms.py --check-manifest`. It compares each listed file with the published record and leaves that record intact. Modification times can change when Git checks out identical bytes. The release builder runs the audit without the flag to record a fresh inventory.
+To check the [census](../CENSUS_MANIFEST.tsv) use `python3 -B verification/self_audit_axioms.py --check-manifest`. This preserves the supplied observations. The census covers the core texts, terminology tables, license, notice, package metadata and code, verification programs and this pack. Its times record earlier observations. Contents must match even on a machine with different file times. The [release instructions](../CONTRIBUTING.md) distinguish checking an edition from recording an edited one.

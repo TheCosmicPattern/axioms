@@ -4,26 +4,20 @@
 
 ---
 
-Time in relational mathematics is derived downstream rather than assumed as an absolute root coordinate: situated occurrences yield normalization-free contacts, paired differential operators, timing registrations, and finally coordinate time charts (`SITUATED_OCCURRENCE` -> `NORMALIZATION_FREE_CONTACT` -> `PAIRED_DIFFERENTIAL_OPERATOR` -> `TIMING_REGISTRATION` -> `COORDINATE_TIME_CHART`; [`Object Types`](../terminology/OBJECT_TYPES.tsv)). Static identities hold in the **rest register**, whereas buffer advances, steps, carries, and frame transitions move in the **motion register**.
+A point visits $0,3,-1,0$ at clock readings $10,17,25,31$. It travels eight units, ends where it started and takes 21 clock units to do so. Remove the clock readings. The displacements still determine the distance traveled. What would supply the time?
 
 ## 1. Non-Newtonian Contact Origin & Splitting Time and Duration Roles
 
-Before imposing a clock coordinate or ruler metric, oriented pairwise contacts $\rho_e = (y_v, y_w; v, w)$ order occurrences directly. Once coordinates and norms are attached, four disjoint notions of time parameter and two disjoint notions of duration separate sharply:
+An oriented contact specifies which way to compare its ends. Several contacts can form a cycle. To put them on a common time axis needs additional information. The [terminology table](../terminology/OBJECT_TYPES.tsv) distinguishes a situated occurrence, a contact, a paired difference, a timing registration and a coordinate chart. The same event can participate in several roles.
 
-1. **Four Disjoint Time Roles:**
-   - **Coordinate Time Chart ($t$):** An arbitrary foliation gauge parameter whose global translation $t \mapsto t + t_0$ shifts numerical timestamps without physical change.
-   - **Proper Path Arc-Length ($\tau_{\mathrm{prop}}$):** A trajectory functional $\int_\gamma \sqrt{g}$; under Lorentzian squared interval $\Delta s^2 = \Delta t^2 - \Delta x^2$ along $(t, x)$, straight inertial path $(0,0) \to (5,0)$ carries squared interval $\Delta s^2 = 25$, strictly exceeding broken path $(0,0) \to (3,2) \to (5,4)$ ($\Delta s^2 = 5 + 0$), and $(0,0) \to (5,4) \to (10,0)$ yields proper legs $3 + 3 = 6 < 10$.
-   - **Irreversible Flow Parameter ($\tau_{\mathrm{th}}$):** A monotone Lyapunov descent ($4 \to 1 \to 0$) breaking inversion $t \mapsto -t$.
-   - **Autonomous Semigroup Parameter ($s \ge 0$):** A forward evolution parameter satisfying $S(a + b) = S(a) S(b)$ for non-negative shifts with no required negative-shift inverse $a < 0$.
-2. **Two Disjoint Duration Roles:**
-   - **Coordinate Interval Difference ($\Delta t = t_2 - t_1$):** An exact coboundary vanishing identically around every closed loop ($0 \to 3 \to -1 \to 0$ sums to zero).
-   - **Path-Integrated Extent ($\int_\gamma ds$):** A non-negative step accumulation strictly positive along non-trivial loops ($|3| + |-4| + |1| = 8$).
-3. **Timing Registration, Cut-Ruler Rhythms, Meter & Phase Winding:**
-   - Global translations preserve paired registration differences $r_k = a_k - e_k$ between actual instant $a_k$ and expected reference $e_k$. For coprime step ratio $b / m$ (default $5/8$), Sturmian beat cuts $q_h = \lfloor b h / m \rfloor$ fire $b$ active beats across inter-onset gaps drawn strictly from $\{\lfloor m/b \rfloor, \lceil m/b \rceil\}$, conserving $b + (m - b) = m$. Projective duration ratios $[\Delta_j]$ stay invariant under tempo doubling $\rho \mapsto 2\rho$ (while physical seconds halve) and remain decoupled from meter stride $M$, phase wrap period $P$, and output-word divisors of period $L$.
+* **Coordinate and path.** With light speed one, a straight future-directed causal segment has proper time $\sqrt{\Delta t^2-\Delta x^2}$. From $(0,0)$ to $(5,4)$ the straight path gives 3. Passing through $(3,2)$ gives $\sqrt5+0$. Compare at the same endpoints and add proper times, not squared intervals. From $(0,0)$ through $(5,4)$ to $(10,0)$ the two times sum to 6 against 10 on the direct path.
+* **Change and direction.** A Lyapunov value falling from 4 to 1 to 0 distinguishes the given direction. It need not identify the state. A semigroup with $S(a+b)=S(a)S(b)$ for $a,b\ge0$ specifies forward composition and need not supply a reverse. A translation group restricted to positive times still has an inverse on the larger domain.
+* **Registration.** For actual times $a_k$ and reference times $e_k$, put $r_k=a_k-e_k$. Shifting both by the same constant preserves $r_k$. Moving the pin from $i$ to $j$ adds $r_i-r_j$ to every pinned reading. The comparison between the two pins is $(a_j-a_i)-(e_j-e_i)$. The same coordinate difference can therefore represent different registration changes.
+* **Rhythm.** For integers $1\le b<m$, mark each increase in $\lfloor bh/m\rfloor$ from $h=1$ through $m$. Mark $j$ occurs at $\lceil jm/b\rceil$. Successive gaps starting at zero have lengths $\lfloor m/b\rfloor$ and possibly one more. Exactly $m\bmod b$ gaps have the greater length. Coprimality is unnecessary. For five marks in eight ticks the gaps are $2,2,1,2,1$. Doubling the tempo halves the seconds and preserves every gap ratio.
 
-- **Reason:** Because a chart coordinate is a gauge choice, proper arc-length integrates path geometry, Lyapunov flow is one-way, and closed coboundaries cancel, merging these into one scalar time parameter confuses zero net coordinate change with positive path extent ([`Relational Whole`](../axioms/relational_whole.md), [`Discrete Incidence`](../axioms/discrete_incidence.md), [`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md)).
-- **Space Bridged:** Bridges normalization-free occurrence contacts, four distinct time parameter roles, and coordinate coboundary differences vs. path-integrated duration alongside Sturmian cut-ruler rhythms.
-- **Failing Twin:** Measuring duration strictly by endpoint coordinates $t_2 - t_1$ assigns `0` extent to the oscillating loop $(0 \to 3 \to -1 \to 0)$ (`0 != 8`), equates bent twin worldlines with inertial chords (`6 != 10`), and merges $b = 5$ cut-ruler beats with $M = 4$ metric bars.
+- **Reason:** Coordinate increments telescope, while adding absolute increments retains reversals. On a periodic scale even the total displacement can disappear. Positions 2 and $2+2m$ agree modulo $m$. On a six-step cycle a parity observation returns every two steps.
+- **Space Bridged:** [Axioms on intervals](../axioms/partial_offset_continuum.md) and [the clock comparison](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md) keep the reference distinct from the differences.
+- **Failing Twin:** At $b=1$ a single gap has no ratio with another gap. At $m=8,b=4$ a meter stride of four gives two marks per bar. Equal numerals for stride and beat count leave their uses different. Both are valid inputs to `--audit-timing-rhythm`.
 
 ---
 
@@ -46,27 +40,27 @@ When coupled observation layers drop branch multiplicity or directional flow bal
 
 ## 3. Four Epoch Classes & Exhaustive Nine-Prefix Syndrome Pigeonhole
 
-Timing boundaries partition into four distinct mechanisms, enforcing explicit one-sided precision bounds whenever an observation truncates before return:
+These examples compare a return that has yet to occur, an observation repeated at another place, a date and a moving reference. Only the first comes with a waiting time.
 
 1. **Observation-Return Epoch (`OBSERVATION_RETURN_EPOCH`):** Bounded-horizon observation returns typed lower bound $\mathrm{AtLeast}(20)$ prior to closure (never conflated with exact `0` or completed `20`).
-2. **Nullspace-Fold Epoch (`NULLSPACE_FOLD_EPOCH`):** Variable-length folding returns upon zero syndrome inside `[7, 4, 3]_2`. Prefix set $\{0, e_0, \dots, e_6\} \subset \mathbb{F}_2^7$ fills all `8` 3-bit syndromes bijectively (`8/8`); appending *any* 7-bit word as a ninth prefix collides across all `128 / 128` extensions by pigeonhole, while retaining full 7-bit prefix words preserves lossless injectivity.
-3. **Capture-Snapshot Epoch (`CAPTURE_SNAPSHOT_EPOCH`):** Two-part exact rational date split $(\mathrm{jd}_1, \delta)$ preserves sub-nanosecond intervals ($\frac{1}{2 \cdot 86400 \cdot 10^9}$ days) lying far below the $2^{-31}$-day ULP floor of 53-bit IEEE significands at Julian magnitudes $\sim 2.46 \times 10^6$ days.
+2. **Nullspace fold (`NULLSPACE_FOLD_EPOCH`).** Zero and the seven single-bit words have all eight syndromes. Every ninth word therefore repeats a syndrome. Appending 7 gives a new word with the syndrome of zero. Of 128 choices, 120 can be distinguished by the full word. The other eight repeat a word already present. In those cases even all the bits leave the occurrence unidentified.
+3. **Snapshot (`CAPTURE_SNAPSHOT_EPOCH`).** At day 2,460,000 the next larger binary64 number is $2^{-31}$ days away. The integer day is represented exactly. Both one microsecond and half a nanosecond are below half this spacing. Store the day and an independent rational fraction to retain either change. The epoch test checks the former and the clock comparison the latter.
 4. **Moving-Frame Epoch (`MOVING_FRAME_EPOCH`):** Mass shift $(1,0,0,0) \mapsto (0, 1/2, 1/2, 0)$ over stationary coordinates $(0, 1, 2, 3)$ yields zero coordinate displacement ($\Delta x = 0$) yet displaces barycenter by exact weight derivative $\Delta \bar{x} = \sum x_i \Delta w_i = 3/2$.
 
 - **Reason:** Three syndrome bits partition $\mathbb{F}_2^7$ into eight cosets completely, forbidding a disjoint ninth syndrome class, while barycenter transport under stationary anchors moves purely via weight transfers $\Delta w_i$ ([`Discrete Incidence`](../axioms/discrete_incidence.md), [`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md)).
-- **Space Bridged:** Bridges the four disjoint epoch classes (observation-return lower bounds, `[7, 4, 3]_2` nullspace folds, two-part rational capture snapshots, and weight-transfer moving frames) so truncated horizons never alias completed returns.
-- **Failing Twin:** Substituting `0` for an incomplete return horizon, appending a 9th coset prefix onto `{0, e_0..e_6}`, or measuring moving-frame velocity via $\sum w_i \Delta x_i$ misses nonzero transport $\Delta \bar{x} = 3/2$.
+- **Space Bridged:** A reported lower bound, a repeated syndrome, a date and a change of weights refer to different observations even when reported at the same contact.
+- **Failing Twin:** Substituting zero for the pending return asserts an event. Computing only $\sum_i w_i\Delta x_i$ for fixed positions misses the displacement $3/2$ from the changing weights.
 
 ---
 
 ## 4. Centered Pin Conservation, Moving-Base Cocycles & Graded Dilations
 
 1. **Centered Modulo-7 Pin Conservation & Coprime Voice Cycles:**
-   - Splitting displacement $n - h$ into centered mod-7 residue $x_h = ((n - h + 3) \bmod 7) - 3 \in \{-3, \dots, 3\}$ and integer wrap $W_h = (n - h - x_h)/7$ obeys exact conservation $s + \Delta x_h + 7\,\Delta W_h = 0$ under arbitrary step advance $s$ across all `11,025` triples $(n, h, s) \in [-10, 10]^2 \times [-12, 12]$. Voice conjugation obeys $\overline{z_1} \cdot \overline{z_2} = \overline{z_1 z_2}$ with orientation bit $\sigma \in \{0, 1\}$, and coprime periodicity separates bijective $C_5 \times C_6$ (`30` states) from collapsed $C_4 \times C_6$ (`12` states).
+   - Write $n-h=x_h+7W_h$ with $-3\le x_h\le3$. Advancing the pin $h$ by $s$ (equivalently replacing $n$ by $n-s$) gives $s+\Delta x_h+7\Delta W_h=0$. The program tests $21^2\cdot25=11025$ triples in $[-10,10]^2\times[-12,12]$. Conjugation preserves complex multiplication and reverses oriented area. Simultaneously advancing two phases by one step visits all 30 pairs in $C_5\times C_6$. In $C_4\times C_6$ it visits only 12 of 24, since the parity difference never changes.
 2. **Multi-Step Moving-Base Fredholm Cancellations:**
    - Composing frame updates $L_1 = \bigl(\begin{smallmatrix} 1 & 0 \\ 1 & 1 \end{smallmatrix}\bigr)$ and $L_2 = \bigl(\begin{smallmatrix} 1 & 0 \\ -1/2 & 1/2 \end{smallmatrix}\bigr)$ gives return $M_b = L_2 L_1 = \mathrm{diag}(1, 1/2)$ and singular operator $A_b = I - M_b = \mathrm{diag}(0, 1/2)$ ($\ker A_b = \mathrm{span}(h)$, $h = (1, 0)^T$). Individually nonzero step errors $\varepsilon_1 = (1, 0)^T$ and $\varepsilon_2 = (-1, 1/2)^T$ cancel identically at period completion ($J_b = L_2 \varepsilon_1 + \varepsilon_2 = 0$), spawning a 1D family $k_1 + t h$ ($t \in \mathbb{Q}$) while blocking incompatible target $(1, 0)^T \notin \mathrm{im}(A_b)$ and counting pigeonholes $|B| > |K|$ between codomain $B$ and source $K$.
 3. **Graded Polynomial Dilation Obstruction & Scale-Clock Cocycle Lift:**
-   - Affine clock reparameterization $x \mapsto a_1(a_0 x + b_0) + b_1$ shifts intercept non-additively ($a_1 b_0 + b_1 \neq b_0 + b_1$). On $\mathbb{Q}[x]_{\le 5}$ under dilation $D(\lambda) = \mathrm{diag}(1, \lambda, \dots, \lambda^5)$, $H = \partial_x$ obeys $H D(\lambda) = \lambda D(\lambda) H$ whereas $A = \partial_x^2$ obeys $A D(\lambda) = \lambda^2 D(\lambda) A$; requiring $A J = J H$ alongside $J D(\lambda) = D(\lambda) J$ ($\lambda \in \{2, 3\}$) forces $J = 0$. Replacing $A$ by scale-clock Euler lift $A_{\mathrm{coc}} = \partial_x (x \partial_x)$ (`(A_coc)_{k-1,k} = k^2`) restores matching dilation weight and yields a unique 1D intertwiner family (`cocycle_lift_nullspace_dim == 1`) with invertible basis $J = \mathrm{diag}(1, 1, 1/2, 1/6, 1/24, 1/120)$ ($\det J = 1/34{,}560$).
+   - Composing $x\mapsto a_0x+b_0$ with $y\mapsto a_1y+b_1$ gives intercept $a_1 b_0+b_1$. Simple addition works exactly when $(a_1-1)b_0=0$. On $\mathbb Q[x]_{\le5}$, dilation by 2 has six distinct eigenvalues, so a commuting $J$ must be diagonal in the monomial basis. Requiring $\partial_x^2J=J\partial_x$ then forces $J=0$ by comparing degrees. For $A=\partial_x(x\partial_x)$ the equation $AJ=J\partial_x$ becomes $k^2J_{kk}=kJ_{k-1,k-1}$ at $k=1,\ldots,5$. Take $J_{00}=1$ and obtain $J_{kk}=1/k!$, determinant $1/34560$. These solutions commute with every dilation.
 
 - **Reason:** Weight mismatch between $\partial_x$ and $\partial_x^2$ under scale conjugation annihilates every dilation-equivariant intertwiner until Euler factor $x \partial_x$ restores degree homogeneity ([`Relational Whole`](../axioms/relational_whole.md), [`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md); see [`Spectral Boundary`](spectral_boundary_and_physical_responses.md)).
 - **Space Bridged:** Bridges centered mod-7 wrap conservation, multi-step Fredholm period cancellations, and graded polynomial dilations where the Euler scale-clock lift $x \partial_x$ restores an invertible 1D intertwiner.
@@ -81,9 +75,25 @@ Timing boundaries partition into four distinct mechanisms, enforcing explicit on
 2. **Schur Elimination Memory & Forward Lyapunov Circulation:**
    - Static Schur reduction aliases distinct stiffness blocks $K = \bigl(\begin{smallmatrix} a & C_{\mathrm{cpl}} \\ C_{\mathrm{cpl}}^T & E_{\mathrm{int}} \end{smallmatrix}\bigr)$:
      $$K_2 = \begin{pmatrix}3 & -1\\ -1 & 2\end{pmatrix}, \qquad K_8 = \begin{pmatrix}9/2 & -4\\ -4 & 8\end{pmatrix}$$
-     share identical effective stiffness $S = a - C_{\mathrm{cpl}} E_{\mathrm{int}}^{-1} C_{\mathrm{cpl}}^T = 5/2$ yet hold unequal interior modes (`2` vs. `8`) and unequal zero-lag memory $M(0) = C_{\mathrm{cpl}} E_{\mathrm{int}}^{-1} C_{\mathrm{cpl}}^T \in \{1/2, 2\}$. In driven linear system $A = \bigl(\begin{smallmatrix} -2 & 1 \\ -3 & -2 \end{smallmatrix}\bigr)$ with isotropic noise $Q = 4 I$, solving Lyapunov balance $A C_{\mathrm{cov}} + C_{\mathrm{cov}} A^T = -Q$ gives stationary covariance $C_{\mathrm{cov}} = \frac{1}{7}\bigl(\begin{smallmatrix} 6 & -2 \\ -2 & 10 \end{smallmatrix}\bigr)$ ($\det C_{\mathrm{cov}} = 8/7 > 0$) and extracts nonzero probability circulation $J = \frac{1}{2}(A C_{\mathrm{cov}} - (A C_{\mathrm{cov}})^T) = \bigl(\begin{smallmatrix} 0 & 2 \\ -2 & 0 \end{smallmatrix}\bigr)$, whereas detailed-balance $A_{\mathrm{eq}} = -2 I$ drives $J_{\mathrm{eq}} = 0$.
+   - Each has one interior coordinate with rate $d$ (2 or 8). Both have $S=a-c^2/d=5/2$ and $-c/d=1/2$, writing $c$ for the off-diagonal entry. For a centered Gaussian with precision $K$ the conditional mean is $-cx/d$ and variance $1/d$. The means agree and the variances differ.
 
-- **Reason:** Eliminating interior modes replaces instantaneous dimension with retarded memory kernel $M(t)$, and separating symmetric dissipation $-Q/2$ from antisymmetric $A C_{\mathrm{cov}}$ exposes circulating currents ([`Partial-Offset Continuum`](../axioms/partial_offset_continuum.md); see [`Continuum Transfer`](continuum_transfer_and_operational_routing.md) §2).
+<a id="memory"></a>
+
+**Which history do we integrate?** Give both coordinates unit mobility. Write $\dot x=-ax-cy$ and $\dot y=-cx-dy$, with $d>0$. For $(L*x)(t)=\int_0^t L(t-s)x(s)\,ds$, eliminating $y$ gives
+
+$$\dot x=-ax-ce^{-dt}y_0+(L*x)(t),\qquad L(t)=c^2e^{-dt}.$$
+
+Put $M(t)=c^2e^{-dt}/d$. Then $L=-M'$. Integration by parts gives the same evolution in terms of past velocities,
+
+$$\dot x=-Sx-ce^{-dt}\left(y_0+\frac cd x_0\right)-(M*\dot x)(t).$$
+
+For $K_2,K_8$, the **position** coefficients $L(0)$ are 1 and 16. The **velocity** coefficients $M(0)$ are $1/2$ and 2. These are also the integrals of $L$. Interchanging the kernels changes the prediction. Even at $t=0$, dropping the new initial term works only if $c=0$ or $y_0=-cx_0/d$.
+
+The two static answers $S$ and $r=-c/d$ leave every $d>0$ possible. Take $c=-rd$ and $a=S+r^2d$. If $r$ is nonzero, $M(0)=r^2d$ recovers the rate. If $r=0$, neither history contains the rate. Even a nonzero $r$ needs a dynamical assumption. Multiplying the interior equation by a positive mobility factor on the right changes the decay rate by that factor and preserves $M(0)$. [Compare the two examples](../shipping_pack/F1_16_LIES.md) and [replay the calculation](../pure_relations/timing_rhythm_and_differentials.py).
+
+**What can stationary covariance hide?** In the driven system $A=\bigl(\begin{smallmatrix}-2&1\\-3&-2\end{smallmatrix}\bigr)$ with isotropic noise $Q=4I$, solving $AC_{\rm cov}+C_{\rm cov}A^\top=-Q$ gives $C_{\rm cov}=\tfrac17\bigl(\begin{smallmatrix}6&-2\\-2&10\end{smallmatrix}\bigr)$, determinant $8/7$. The skew part $J$ of $AC_{\rm cov}$ has upper off-diagonal 2. Keeping this same covariance and noise, $A'=-QC_{\rm cov}^{-1}/2$ instead gives zero circulation. The simpler equilibrium $A_{\rm eq}=-2I$ also has zero circulation, at covariance $I$.
+
+- **Reason:** The symmetric part of $AC_{\rm cov}$ fixes dissipation while its skew part can change. The Schur calculation likewise needs the equation of motion to specify the kernel. See [Face III](../axioms/partial_offset_continuum.md) and [Continuum Transfer](continuum_transfer_and_operational_routing.md).
 - **Space Bridged:** Bridges phase vs. group dispersive jets, static Schur stiffness aliasing ($K_2$ vs. $K_8$), and non-equilibrium Lyapunov probability circulation $J$ erased by equilibrium dissipation balance.
 - **Failing Twin:** Equating dynamics from shared static Schur complement $S = 5/2$ conflates $K_2$ with $K_8$, and dropping skew $J$ collapses driven non-equilibrium steady states onto equilibrium.
 
@@ -93,8 +103,16 @@ Timing boundaries partition into four distinct mechanisms, enforcing explicit on
 
 1. **Denominator-Retaining Moment Hierarchy:** Across dyadic moment pairs $(T_{0,2m}, J_{0,2m}) = (1, 1/2^m)$ ($m = 1, \dots, 8$, terminal $J_{0,16} = 1/256$), normalized ratio $T_{0,2m}$ remains constant at `1` while exterior current halves per step, closing flux conservation $\Delta G_i + M_i = J$ (`G_i` gradient potential flux, `M_i` local memory increment, `J` conserved boundary current).
 2. **Exact 42-Cell $(7, 10)$ Quotient-Transition Descent:**
-   - Across all `42` ordered distinct mod-7 pairs $(u, v) \in \{0,\dots,6\}^2$ ($u \neq v$), write $10 u = 7 q_u + r_u$ and $10 v = 7 q_v + r_v$ ($0 \le r_u, r_v < 7$), with strictly local coordinate roles: height sum $T = q_u + q_v$, height difference $D = q_v - q_u$, remainder sum $S = r_u + r_v$, remainder difference $V = r_v - r_u$, and map $(u, v) \mapsto (r_u, r_v)$. Height sum $T$ (as well as $(T, S)$ or $(T, V)$) fails deterministic prediction at collisions $T \in \{5, 6, 7, 12\}$, whereas ordered $(T, D)$ recovers **`42/42`** deterministic transitions; on the 21-fiber symmetry $(T, |D|)$, amputating one half-fiber `(1, 2)` breaks closure while removing complete fiber `{(1, 2), (2, 1)}` preserves exact descent on the complement.
+   - Write $10u=7q_u+r_u$ and likewise for $v$, on all 42 ordered distinct pairs from 0 through 6. Advance to $(r_u,r_v)$. Can the current report predict its own next value? Put $T=q_u+q_v$, $D=q_v-q_u$, $S=r_u+r_v$ and $V=r_v-r_u$.
 
-- **Reason:** Since $10 > 7$, $(q_u, q_v)$ plus $(r_u, r_v)$ determine $(u, v)$ bijectively, whereas symmetric $T = q_u + q_v$ drops the signed orientation difference $D = q_v - q_u$ needed to separate $(T, |D|)$ twin pairs ([`Relational Whole`](../axioms/relational_whole.md), [`Discrete Incidence`](../axioms/discrete_incidence.md); see [`Residual Transport`](residual_transport_and_compactification_walls.md)).
-- **Space Bridged:** Bridges denominator-retaining flux hierarchies $(T_{0,2m}, J_{0,2m})$ and the 42-cell $(7, 10)$ quotient descent where signed height difference $D = q_v - q_u$ restores determinism lost under symmetric $T$.
-- **Failing Twin:** Collapsing moments to $T_{0, 2m} = 1$ without $J_{0, 2m} = 1/2^m$, predicting steps from $T$ (or $(T, S), (T, V)$) at $T \in \{5, 6, 7, 12\}$, or dropping one member of fiber `{(1, 2), (2, 1)}` breaks deterministic quotient closure.
+| Report | Present readings with more than one successor |
+|---|---|
+| $T$ | 5, 6, 7, 12 |
+| $(T,S)$ | $(5,5),(6,8),(12,6)$ |
+| $(T,V)$ | $(7,-1),(7,1)$ |
+| $(T,D)$ | None |
+| $(T,\lvert D\rvert)$ | None, if every transition remains available |
+
+- **Reason:** Recover $q_u=(T-D)/2$ and $q_v=(T+D)/2$. Since $10>7$, these quotients alone determine the ordered inputs. Retaining only the absolute difference identifies the two orders, and the step commutes with exchange. The [executable comparison](../pure_relations/timing_rhythm_and_differentials.py) groups the successors of each present reading.
+- **Space Bridged:** Descent to a quotient means the step is well-defined there. It need not decrease a numerical value. From $(1,2)$ the sums run $3,12,7,15,6,11$ and repeat. From $(1,6)$ to $(3,4)$ the sum stays 9 while $D$ falls from 7 to 1.
+- **Failing Twin:** Withhold the outgoing step from $(1,2)$ alone. The absolute report cannot even determine whether a step is available. Withhold both orders and the partial rule is well-defined again. [Compare the original division](https://github.com/TheCosmicPattern/dossiers/blob/main/Q/Q_DOSSIER.md).
