@@ -1,4 +1,4 @@
-"""Live zero-float diagnostic engine for humanity's misunderstandings around each part and the whole."""
+"""Executable examples for the mathematical diagnostic guide."""
 
 from __future__ import annotations
 
@@ -68,9 +68,9 @@ def _audit_m01() -> dict[str, Any]:
         "id": "M01",
         "scope": "whole",
         "title": "Single-Parent Foundation Illusion",
-        "misunderstanding": "Some chosen base, number system, or parent container (radix-2, radix-10, Z, R) is the fundamental source of mathematical truth from which everything else merely derives.",
-        "why_it_feels_true": "Every textbook chooses one container first to define operations, hiding the many-to-one collapse of the chosen representation.",
-        "exact_law": "Any of the 15 K_6 Core Axiom Faces reproduces the others transitively; pure-order maps can be 1-to-1 while radix representations collapse exponentially (128 odd numbers collapse to 8 s_2 buckets and 5 s_3 buckets).",
+        "misunderstanding": "If a representation is exact, any convenient count taken from it retains the same distinctions.",
+        "why_it_feels_true": "The digits still determine the number until we discard their places.",
+        "exact_law": "Even the joint binary and ternary digit sums give only 27 pairs here. The count of larger inputs falling below the image of each positive odd x in one shortcut Collatz step is x itself.",
         "live_witness": {
             "odd_count": 128,
             "pure_order_inv_sum": po["inv_sum"],
@@ -81,7 +81,7 @@ def _audit_m01() -> dict[str, Any]:
             "mutual_regime_m2_m3_m6": reg_mut["regime"],
             "transverse_regime_m2_m3": reg_trn["regime"],
         },
-        "whole_connection": "Grounds the Scene in non-privileged K_6 contact symmetry across all six relational poles before choosing any coordinate representation.",
+        "whole_connection": "Residues modulo two and three also determine the residue modulo six jointly. Neither alone suffices.",
         "core_faces": ["Face I", "Face II", "Face X", "Face XV"],
         "compendium": "relations/collatz_affine_transport_and_carry_order.md",
         "cli_command": "python3 -B -m pure_relations --audit-pure-order 128",
@@ -112,9 +112,9 @@ def _audit_m02() -> dict[str, Any]:
         "id": "M02",
         "scope": "whole",
         "title": "Remainder and Exclusion Are Noise to Discard",
-        "misunderstanding": "Remainders, wrap carries, and excluded states are disposable rounding artifacts rather than half of the structure.",
-        "why_it_feels_true": "Modular displays wrap into small integers and lossy quotients feel compact until overflow or impossible inverse states hit.",
-        "exact_law": "Every lossless view carries (quotient, section, residual), conserving U + E_ex = M along observation chains and preserving self-generated anti-incidence N(Omega).",
+        "misunderstanding": "Wrap carries and excluded states have no effect on recovery.",
+        "why_it_feels_true": "Negating -128 in an eight-bit register leaves every displayed bit unchanged.",
+        "exact_law": "Retaining the winding restores the integer. In the three-bit example both observed bits are known and the unobserved bit remains free.",
         "live_witness": {
             "sectioned_neg128_value": s128.value,
             "negated_exact_value": neg128.value,
@@ -124,7 +124,7 @@ def _audit_m02() -> dict[str, Any]:
             "remaining_alias_final_U": mb["final_U"],
             "gauge_fiber_size": mb["H_omega_size"],
         },
-        "whole_connection": "Within one declared Scene, exclusions (residual closure) and section carries (transport) pair directly with observations (relational carrier) to close reconstruction cleanly.",
+        "whole_connection": "Ask what the complement can recover on fixed carriers. Repeating a row changes multiplicity while leaving support intact.",
         "core_faces": ["Face I", "Face IV", "Face VI", "Face VIII"],
         "compendium": "relations/foundational_constructs_and_operators.md",
         "cli_command": "python3 -B -m pure_relations --audit-hfield-transport default",
@@ -133,7 +133,8 @@ def _audit_m02() -> dict[str, Any]:
 
 
 def _audit_m03() -> dict[str, Any]:
-    nk3 = Differential.three_way_schur_nkot()
+    rho, square = Fraction(-1, 5), Fraction(32, 125)
+    nk3 = Differential.three_way_schur_nkot(rho, square)
     rto = ResidualTransportAndObstructionEngine.residual_transport_semijoin_and_retraction_wall()
     sb = UniversalTransitionBridgeEngine.spectral_inertia_laguerre_and_boundary_obstruction_audit()
     tb = UniversalTransitionBridgeEngine.relative_offset_and_t_blind_trade_audit()
@@ -150,9 +151,12 @@ def _audit_m03() -> dict[str, Any]:
         "scope": "whole",
         "title": "Pairwise and Local Checks Guarantee Global Consistency",
         "misunderstanding": "If every 2-way correlation, marginal slice, or diagonal sub-block is positive and consistent, the full joint system must be consistent.",
-        "why_it_feels_true": "Testing pairs scales quadratically and suffices on trees, tempting intuition to ignore cyclic joins and dispersed multi-way tensors.",
-        "exact_law": "Dispersed interaction sum_{|T|>=2} mu_f(T) can invert every 2-way sign; t-blind integer trades on {0,1}^k obey sharp l1 floor 2^(t+1), and singular boundary cross-coupling into ker(H_k) forces negative inertia despite positive diagonal blocks.",
+        "why_it_feels_true": "Each pair has a witness. Can the witnesses at a shared place coincide?",
+        "exact_law": "All comparisons include the same target. Two predictors leave 9/25 in order three. All three would give -7/25 in order four. These proposed entries cannot be a joint covariance.",
         "live_witness": {
+            "reading": "One unit-variance target with one, two or three predictors.",
+            "predictor_correlation": rho,
+            "target_correlation_squared": square,
             "schur_1way": nk3["schur_1way"],
             "schur_2way_all_positive": nk3["schur_2way"],
             "schur_3way_joint_negative": nk3["schur_3way"],
@@ -192,7 +196,7 @@ def _audit_m04() -> dict[str, Any]:
         "title": "Shared Label, Equal Size, or Chart Equals Intrinsic Object",
         "misunderstanding": "Equal counts, identical variable spellings (like T or False vs. 0), or a particular gauge slice define the intrinsic object.",
         "why_it_feels_true": "In dynamically typed code False == 0 and on small examples two isomorphic charts happen to yield similar numbers.",
-        "exact_law": "Strict object typing separates False != 0 != () != VOID; chart relabeling shifts coordinate spans as pure artifacts while preserving relational defects and gauge-invariant Q[i] Sachs loop holonomies.",
+        "exact_law": "The table separates False from numeric zero. Reassigning numerical labels bijectively can preserve every tie and change the span. Vertex rephasing preserves the determinant of this complex matrix.",
         "live_witness": {
             "false_fiber_size": len(w_typed.fiber("val", False)),
             "zero_fiber_size": len(w_typed.fiber("val", 0)),
@@ -228,7 +232,7 @@ def _audit_m05() -> dict[str, Any]:
         "title": "Every Obstruction Is Total Failure, and Symmetries Center at Midpoints",
         "misunderstanding": "A non-splitting cocycle invalidates inner-product positivity everywhere, and asymmetric dual steps should be reflected around their midpoint c = q/2.",
         "why_it_feels_true": "Visual symmetry prefers midpoints and textbook error flags rarely separate group splitting from positive-definiteness requirements.",
-        "exact_law": "Obstructions partition strictly into REPAIRABLE coboundaries, DISPLACEABLE H^2 classes compatible with PD Gram forms (Pauli XZ = -ZX yet G_HS = I_4 > 0), and Sylvester INCOMPATIBLE negative inertia; affine involution defect product c(q-c)/4 vanishes strictly at endpoints {0, q}.",
+        "exact_law": "The Pauli representatives anticommute at X and Z while their normalized Gram matrix is the identity. In the separate affine example c(q-c)/4 vanishes at 0 and q and peaks at q/2.",
         "live_witness": {
             "pauli_h2_nontrivial_with_pd_gram": gauge["pauli_h2_nontrivial_with_pd_gram"],
             "affine_midpoint_c3_over_2_defect_prod": inv_mid["defect_product"],
@@ -265,7 +269,7 @@ def _audit_m06() -> dict[str, Any]:
         "title": "Finite Checks and Truncated Ratios Settle Infinite Limits",
         "misunderstanding": "If partial sums pass a threshold, low-order Laguerre derivatives are positive, or normalized finite ratios equal 1, the infinite limit is guaranteed.",
         "why_it_feels_true": "Computer simulations stop at finite depth N, making hidden remainder bounds, open boundaries, and vanishing denominators invisible.",
-        "exact_law": "Universal closure requires a compact target plus closed slices (or bound-free finite quotient D(q; g) = empty); partial sums require |S - theta| > R, Laguerre level m*(k) -> infinity evades finite checks where fixed H_2 catches all P_k, and T_{0,2m} = 1 can hide J_{0,2m} -> 0.",
+        "exact_law": "An absolute error bound R certifies the sign of the difference from a threshold only for a strict margin greater than R, or an exact tie with R zero. Finite intersections of closed sets in a compact space give a different test. Keep a denominator even if the ratio stays one.",
         "live_witness": {
             "truncation_point_above_1": trunc["naive_truncation_claims_above"],
             "truncation_enclosure_status": trunc["separation_status"],
@@ -292,11 +296,19 @@ def _audit_m07() -> dict[str, Any]:
     s8 = w_inf.infranegative_spectrum("m2", "m4", 0, 99)
     w_bnd = Whole([0, 1, "B"], ["x", "y"], [(0, 0), (1, 1), (AtLeast(2), 1)])
     s8_b = w_bnd.infranegative_spectrum("x", "y", 0, 99)
+    # Same question and allowed values, with one place left open,
+    # then filled each way. The carrier alone cannot settle this.
+    queried = [Whole.from_tuples(("x","t"), [(0,0),(v,1)], declared_carriers={"x":(0,2)})
+               .infranegative_spectrum("x","t",0,2) for v in (VOID,2,0)]
+    decisions = [row["6_NIL_is_empty_tuple"] for row in queried]
     neg_comp_diffs = {((-(-1 - x)) - (-1 - (-x))) % 16 for x in range(16)}
     ok = (
         s8["attained_zero_forms"] == ("0", "VOID")
         and s8["4_VOID"] == frozenset({"OUT"})
-        and s8["6_NIL_is_empty_tuple"]
+        and s8["6_NIL_is_empty_tuple"] is None
+        and s8["query_status"] == "INCOMPLETE" and s8["query_rows"] == ()
+        and s8["unavailable_query_rows"] == (6,)
+        and all(row["query_in_carrier"] for row in queried) and decisions == [None,False,True]
         and s8_b["one_sided_bounds"] == frozenset({"B"})
         and neg_comp_diffs == {2}
     )
@@ -304,14 +316,18 @@ def _audit_m07() -> dict[str, Any]:
         "id": "M07",
         "scope": "part",
         "title": "All Zeros, Absences, and Complements Are One Operation",
-        "misunderstanding": "Zero (0), missing data (None/NULL), empty set (), out-of-domain absence (VOID), and lower bounds mean the same thing; negation -x and bitwise complement ~x are interchangeable.",
-        "why_it_feels_true": "Unvalidated serialization collapses missing fields to 0 or NULL, and two's complement blends ~x and -x.",
-        "exact_law": "Eight distinct absence regimes and four zeros {(0,), (), a/0, VOID} remain disjoint; bitwise complement Comp(x) = -1 - x and negation Neg(x) = -x fail to commute by constant +2 modulo 2^w.",
+        "misunderstanding": "An unanswered query, a missing entry, a measured zero and an empty set of matches mean the same thing.",
+        "why_it_feels_true": "In each case the list of observed positive matches can be empty.",
+        "exact_law": "The queried column has an unread row. Keep that gap separate from membership in the declared carrier. On integers, negation after complement exceeds the reverse composition by two. At width one the difference vanishes.",
         "live_witness": {
             "attained_zero_forms_with_void": s8["attained_zero_forms"],
             "void_ids": sorted(str(x) for x in s8["4_VOID"]),
             "one_sided_bound_ids": sorted(str(x) for x in s8_b["one_sided_bounds"]),
             "nil_empty_tuple_distinct": s8["6_NIL_is_empty_tuple"],
+            "query_status": s8["query_status"],
+            "query_in_carrier": s8["query_in_carrier"],
+            "unavailable_query_rows": s8["unavailable_query_rows"],
+            "absent_when_unread_then_two_then_zero": decisions,
             "neg_comp_minus_comp_neg_mod16": sorted(neg_comp_diffs),
         },
         "whole_connection": "Grounds Axiom I.2, Axiom I.5, and GLOSSARY Section 1.3.",
@@ -337,6 +353,8 @@ def _audit_m08() -> dict[str, Any]:
     ]
     w_simp = Whole.from_tuples(["z1", "z2", "outcome"], rows_simp)
     reg_t = w_simp.epimorphic_regime("z1", "z2")
+    majorities = [sum(2*sum(rows_simp[i][2] for i in group) > len(group)
+                      for group in w_simp.kernel_partition(r)) for r in ("z1","z2")]
     # Circular derivation DAG: g_copy derives from g and must NOT resolve g!
     w_circ = Whole(
         [0, 1, 2, 3],
@@ -352,6 +370,7 @@ def _audit_m08() -> dict[str, Any]:
     )
     ok = (
         reg_t["regime"] == "TRANSVERSE_COMPLEMENTARITY"
+        and majorities == [1,2]
         and acq["minimal_role_sets"] == (frozenset({"y"}),)
         and do_c["obs_P_y_given_x"] == Fraction(7, 20)
         and do_c["do_P_y_given_do_x"] == Fraction(1, 2)
@@ -363,9 +382,10 @@ def _audit_m08() -> dict[str, Any]:
         "title": "Data Tables: Groupings, Derived Copies, and P(Y|do(X)) == P(Y|X)",
         "misunderstanding": "Aggregated subgroup proportions reflect global truth, high-correlation derived features add independent evidence, and conditioning P(Y|X) equals causal intervention P(Y|do(X)).",
         "why_it_feels_true": "Unweighted contingency summaries erase backdoor confounders and derivation history unless provenance DAGs are retained.",
-        "exact_law": "Transverse coarse groupings reverse subgroup majorities on invariant global support; derivation graphs G_deriv exclude target descendants from resolving witnesses; causal intervention replaces conditional slices with backdoor weights.",
+        "exact_law": "One row and two columns have a majority of ones on the same nine records. The copy uses the target, so the acquisition test retains y. Interpreting the population-weighted rate causally requires a valid adjustment set and support in every contributing stratum.",
         "live_witness": {
             "transverse_grouping_regime": reg_t["regime"],
+            "positive_majorities_rows_then_columns": majorities,
             "circ_dag_excludes_derived_copy_picks": [sorted(s) for s in acq["minimal_role_sets"]],
             "obs_P_y_given_x": do_c["obs_P_y_given_x"],
             "do_P_y_given_do_x": do_c["do_P_y_given_do_x"],
@@ -449,7 +469,7 @@ def _audit_m10() -> dict[str, Any]:
         "title": "Codes, Bits, Pins, and Unframed Byte Streams",
         "misunderstanding": "Zero parity syndrome catches every error, raw bitwise AND closes linear codes, one zero check pin proves p = 0, and raw concatenation separates records without delimiters.",
         "why_it_feels_true": "Most random noise flips parity away from codewords, and small ASCII test strings appear readable without delimiters.",
-        "exact_law": "Codeword slips yield syn = 0 (1,920/32,640) and single zero pins conceal p = 1 until paired via dual channels or Fano triples s_a ^ s_b ^ s_c = m; raw AND fabricates 28 false [7,4,3] words removed by complement pairing; unframed strings require FS/GS/RS/US.",
+        "exact_law": "Adding another codeword can preserve the syndrome. A single pin can hide odd parity. Checking both complementary intersections rejects every unequal pair. Separating concatenated records needs a recoverable cut, for instance a length or an escaped delimiter.",
         "live_witness": {
             "raw_and_false_words_on_743": raw_and_false,
             "syn_only_codeword_slips_missed": l5["syn_only_cw_missed"],
@@ -487,7 +507,7 @@ def _audit_m11() -> dict[str, Any]:
         "title": "Time, Duration, Epochs, Jitter, and Dispersion Are One Scalar Clock",
         "misunderstanding": "Net coordinate change equals elapsed extent, zero coordinate shift means stationary barycenter, bounded jitter and secular drift behave identically, and wave speed has one delay.",
         "why_it_feels_true": "Uniform Newtonian clocks flatten foliation parameter t, proper path arc-length, entropy flow, and dispersive group/phase delays into a single t.",
-        "exact_law": "Closed loop 0 -> 3 -> -1 -> 0 has Delta t = 0 yet path extent 8; moving weight shifts barycenter by 3/2 at Delta x = 0; bounded jitter remains in [-2J, +2J] while drift escapes cumulatively; H_omega splits T_g from T_phi.",
+        "exact_law": "The loop ends where it began after eight units of travel. Weights alone move the mean by 3/2. Error bounded by J at each appointment bounds any consecutive sum of gap errors by 2J for the same clock.",
         "live_witness": {
             "closed_loop_coboundary_delta_t": tr["net_spatial_displacement"],
             "closed_loop_path_extent": tr["path_integrated_extent"],
@@ -527,7 +547,7 @@ def _audit_m12() -> dict[str, Any]:
         "title": "Curved Preservation, Direct-Block Commutativity, and Zero Cycle Residuals",
         "misunderstanding": "Maps can preserve both angles and areas arbitrarily, commuting projected blocks imply overall commutativity, and zero cycle curl guarantees zero edge drift.",
         "why_it_feels_true": "Small flat patches hide Gaussian curvature, diagonal blocks hide intermediate excursions, and vertex potentials lie identically in ker(curl).",
-        "exact_law": "Angle + extent preservation forces M = I_d; off-diagonal excursions P B Q A P - P A Q B P inject order defect even when [PBP, PAP] = 0; vertex bias delta_v lies inside ker(curl) and requires per-edge metric bounds.",
+        "exact_law": "A diagonal stretch preserves area here and changes angles. A trip through a discarded block can change a commutator. Changing a vertex potential preserves cycle sums but can violate bounds on individual edges.",
         "live_witness": {
             "tissot_equal_area_only": tis["tradeoff_class"],
             "tissot_anisotropy_ratio": tis["anisotropy_2d"],
@@ -552,6 +572,9 @@ def _audit_m13() -> dict[str, Any]:
         and disp["schur_E2"] == Fraction(5, 2)
         and disp["schur_static_aliased"]
         and disp["dynamic_kernel_separates"]
+        and disp["position_kernel_at_zero"] == (1,16)
+        and disp["velocity_kernel_at_zero"] == (Fraction(1,2),2)
+        and disp["zero_at_same_covariance"]
         and disp["driven_circulation_recovered"]
         and hfb["hidden_feedback_unique_output_nonunique_state"]
         and two_s["two_site_schur_greens_and_inertia_exact"]
@@ -563,11 +586,13 @@ def _audit_m13() -> dict[str, Any]:
         "title": "Eliminating Interior Coordinates Leaves Memoryless Static Equilibrium",
         "misunderstanding": "Taking a Schur complement or observing symmetric covariance C loses nothing essential, and non-unique internal state y prevents unique output o.",
         "why_it_feels_true": "Boundary observables match on single-step static stiffness and equilibrium fluctuation-dissipation sets J = 0.",
-        "exact_law": "Distinct interiors K_2 vs K_8 share static Schur E = 5/2 yet carry 4x distinct memory kernels M(0); driven Lyapunov balance retains skew circulation J; hidden feedback gives unique output iff B ker(I - D) = 0; two-site Jacobi cuts retain bridge resolvent g_{M,LR}.",
+        "exact_law": "Both stiffnesses are 5/2. At zero lag the kernels on past positions are 1 and 16, on past velocities 1/2 and 2. With the same covariance and noise the skew circulation can be nonzero or zero. For exactly one output, Cx must lie in the image of I-D and B must vanish on its kernel. A two-site cut also needs the interior Green entry between the two sites.",
         "live_witness": {
             "schur_K2_static_E1": disp["schur_E1"],
             "schur_K8_static_E2": disp["schur_E2"],
             "dynamic_memory_separates_K2_K8": disp["dynamic_kernel_separates"],
+            "position_kernel_at_zero": disp["position_kernel_at_zero"],
+            "velocity_kernel_at_zero": disp["velocity_kernel_at_zero"],
             "driven_skew_circulation_J_recovered": disp["driven_circulation_recovered"],
             "hidden_state_nonunique_output_unique": hfb["hidden_feedback_unique_output_nonunique_state"],
             "two_site_schur_unlinked_twin_broken": two_s["unlinked_twin_breaks_offdiag"],
@@ -598,7 +623,7 @@ def _audit_m14() -> dict[str, Any]:
         "title": "Single-Edge Real Slices, Single Laguerre Signs, and Uncoupled Diagonal Blocks",
         "misunderstanding": "Fixing non-tree edges real captures full cycle holonomy, C_3 positivity breaks at 1/sqrt(3), L_1 >= 0 guarantees real-rootedness, and PSD diagonal blocks guarantee H_N >= 0.",
         "why_it_feels_true": "Trees admit gauges flattening one spanning tree, and uncoupled minor checks pass cleanly when cross-coupling is ignored.",
-        "exact_law": "Only general Q[i] Sachs cycle-cover determinants preserve multi-loop vertex gauge invariance; equal-magnitude C_n specializes strictly to r_* = 1/2 (-121/343 < 0 at r = 4/7); nonreal pairs escape L_1 (F(x) fails L_2 = -151 while L_3..L_6 >= 0); cross-coupling touching ker(H_k) forces det H_2 = -9.",
+        "exact_law": "Cycle products survive vertex phase changes. For an equal-magnitude triangle, positivity for every phase ends at 1/2. The polynomial here passes the first Laguerre test and fails the second. In the moment example a nonzero cross term on a null direction gives determinant -9.",
         "live_witness": {
             "general_k4_all_complex_sachs_det": g["general_k4_all_complex_sachs_det"],
             "real_edge_freeze_misconfig_broken": g["real_edge_freeze_misconfig_broken"],
@@ -635,7 +660,7 @@ def _audit_m15() -> dict[str, Any]:
         "title": "IEEE Floats, Linear Character Masks, and Formal-Group Lower Bounds Suffice",
         "misunderstanding": "Standard 64-bit floats resolve physical steps cleanly, linear (1 +- chi)/2 filters handle 0-ramified characters, smallest prime tiles avoid cancellation, and Honda slopes only satisfy weak O(log a) bounds.",
         "why_it_feels_true": "Doubles carry 53 bits and linear characters work on unramified units away from prime divisors.",
-        "exact_law": "Two-part exact rationals resolve sub-nanosecond offsets collapsed by 53-bit significands; 3-state characters require quadratic idempotents (c^2 +- c)/2 and 1 - c^2; mixed-tile cancellation at 3, 5 reveals eta_S(7) = -1; height-h Honda exponentials satisfy exact equality v_p(c_{1+mq}) = m(p^h-p)/(p-1).",
+        "exact_law": "The fractional day distinguishes the step. A linear character mask assigns half at zero. The tile terms cancel at 3 and 5. At indices 1+m(p^h-1) the tested Honda divided-power valuations are m(p^h-p)/(p-1). Change the second denominator and try index 16.",
         "live_witness": {
             "ieee64_collapses_1ns_vs_twopart": mc["ieee64_grid_collapses_1ns"],
             "subnanosecond_step_days": mc["subnanosecond_step_days"],
@@ -673,7 +698,7 @@ def _audit_m16() -> dict[str, Any]:
         "title": "Physical Units, Scientific Case, and Cross-Field Analogies Transfer Without Contracts",
         "misunderstanding": "Dimensional kernels omit scale balance sum lambda_k = 0, case toggling is uniformly ch ^ 0x20, and structural analogies transfer theorems automatically without lift or boundary fields.",
         "why_it_feels_true": "Basic SI groups work under fixed powers, ASCII Latin uppercase/lowercase flips uniformly by bit 5, and analogies feel self-evident.",
-        "exact_law": "Affine-invariant equipoise I(S) = ker(D) cap ker(1^T) stays open under new constants (rank 3 -> 4 with R_gas); across Greek Pi..Omega arithmetic difference stays 32 while bitwise XOR u ^ l jumps from 0x20 to 0x60; cross-domain analogies become valid transports strictly when an 8-field contract passes.",
+        "exact_law": "The extra zero-sum condition cancels the shared change of reference. The gas constant adds a dimension here. Across Greek capital pi the case difference stays 32 while XOR changes. The transfer check detects missing fields. The mathematics must justify the correspondence.",
         "live_witness": {
             "si_equipoise_rank": eq["equipoise_rank"],
             "open_extension_rank_with_Rgas": eq["open_extension_rank_with_Rgas"],
@@ -717,7 +742,7 @@ def _reject_non_str(val: Any, name: str) -> str:
 
 
 class MisunderstandingDiagnosticEngine:
-    """Zero-float live engine diagnosing humanity's 16 root misunderstandings across parts and whole."""
+    """Reproduce each example with its assumptions and computed evidence."""
 
     @staticmethod
     def list_ids() -> tuple[str, ...]:
@@ -730,7 +755,12 @@ class MisunderstandingDiagnosticEngine:
         key = _reject_non_str(mid, "mid").upper()
         if key not in _AUDIT_MAP:
             raise ValueError(f"Unknown misunderstanding ID {mid!r}; expected one of {_AUDIT_MAP.keys()}")
-        return _AUDIT_MAP[key]()
+        entry = _AUDIT_MAP[key]()
+        # An answer moved under another heading can still pass all its
+        # own checks. Keep the identity supplied by the calculation.
+        if entry["id"] != key:
+            raise ValueError(f"Expected {key}, received {entry['id']}")
+        return entry
 
     @staticmethod
     def audit_all_misunderstandings(scope: str = "all") -> dict[str, Any]:
@@ -755,7 +785,11 @@ class MisunderstandingDiagnosticEngine:
             selected = (up,)
             norm_scope = up
 
-        diagnostics = {mid: _AUDIT_MAP[mid]() for mid in selected}
+        diagnostics = {mid: MisunderstandingDiagnosticEngine.audit_misunderstanding(mid) for mid in selected}
+        if norm_scope in ("whole","parts"):
+            for mid, item in diagnostics.items():
+                if item["scope"] != norm_scope.rstrip("s"):
+                    raise ValueError(f"{mid} is outside the requested group")
         passed_count = sum(1 for v in diagnostics.values() if bool(v.get("all_checks_passed", False)))
         return {
             "scope": norm_scope,
@@ -770,8 +804,8 @@ class MisunderstandingDiagnosticEngine:
         """Render clean, plain-language + exact-rational diagnostic cards for human inspection."""
         res = MisunderstandingDiagnosticEngine.audit_all_misunderstandings(selector)
         lines = [
-            "AXIOMS / pure_relations — Live Misunderstanding-to-Truth Explorer",
-            f"Scope: {res['scope']} | Verified passing: {res['passed_count']}/{res['total_count']} (exact Z/Q, 0 float ops)",
+            "Axioms · Mathematical diagnostics",
+            f"Checks passed · {res['passed_count']}/{res['total_count']} ({res['scope']})",
             "=" * 78,
         ]
         for mid, entry in res["diagnostics"].items():
@@ -779,13 +813,14 @@ class MisunderstandingDiagnosticEngine:
             lines.extend(
                 [
                     f"[{mid}] {entry['title']} ({entry['scope'].upper()} | {status})",
-                    f"  Common assumption : {entry['misunderstanding']}",
-                    f"  Why it feels true : {entry['why_it_feels_true']}",
-                    f"  Exact law         : {entry['exact_law']}",
-                    f"  Live witness      : {_fmt_exact(entry['live_witness'])}",
-                    f"  Whole connection  : {entry['whole_connection']}",
-                    f"  Core faces        : {', '.join(entry['core_faces'])} | {entry['compendium']}",
-                    f"  Run standalone    : {entry['cli_command']}",
+                    f"  Claim to test    · {entry['misunderstanding']}",
+                    f"  Why check it     · {entry['why_it_feels_true']}",
+                    f"  What follows     · {entry['exact_law']}",
+                    "  Computed observations",
+                    *(f"    {k} = {_fmt_exact(v)}" for k,v in entry["live_witness"].items()),
+                    f"  Compare          · {entry['whole_connection']}",
+                    f"  Proofs           · {', '.join(entry['core_faces'])} | {entry['compendium']}",
+                    f"  Related example  · {entry['cli_command']}",
                     "-" * 78,
                 ]
             )

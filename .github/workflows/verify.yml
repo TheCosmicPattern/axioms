@@ -85,7 +85,9 @@ jobs:
           for y, joint in (("", []), ("0", [0])):
               path.write_text(f"x,y,out\n0,{y},0\n,1,1\n")
               report = json.loads(subprocess.check_output(command, text=True))
-              assert report["target_determined_by_all_columns"]
+              # Each individual column supports a lookup. The combined
+              # lookup has no evidence until the missing value arrives.
+              assert report["target_determined_by_all_columns"] is (True if joint else None)
               assert report["all_candidate_joint_rows"] == joint
               assert report["minimal_basis_domains"] == [
                   {"columns": ["x"], "joint_rows": [0]},

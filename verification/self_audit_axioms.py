@@ -1,17 +1,12 @@
 #!/usr/bin/env python3
-"""
-self_audit_axioms.py — Nine-Gate Release, Terminology, Clean-Room & Reciprocity Verifier.
+"""Check the delivered Axioms edition with --check-manifest.
 
-Gates:
-  1. AST Zero-Float, Zero-.bit_count(), Zero Local-Path & Exact Package Inventory (68 classes, 76 PUBLIC_API, 48 CLI flags).
-  2. Outward Prose, Terminology & Code Hygiene (zero shorthand, placeholders, A######, docket/stub tags, prose !, backtick-LaTeX, chronology, or defensive negation clutter).
-  3. Symmetric K_6 15-Face Triangle Reciprocity (15 x 8 = 120 directed = 60 pairs) & Zero Broken Markdown Links.
-  4. Context Headers, Sequential Numbering, Reason & Failing Twin Non-Vacuity across all 23 Relations (>= 3 sections) & 36 Atlas Part-B Theorems.
-  5. Terminology Topology Audit (165 object types, 200 reversible transitions, 28 forbidden collapses, 16 residuals, connected non-Newtonian graph).
-  6. Live Metric Consistency across root README.md and INDEX.md.
-  7. Meta-Reflexive Whole Audit (defect_size == 0) & Clean L8 CENSUS_MANIFEST.tsv Update (0 local paths).
-  8. Live Subprocess Verification Suites (python3 -B -m pure_relations --verify & verification/probes.py).
-  9. Clean-Room Isolated Tempdir Execution of standalone `pure_relations/`.
+The default invocation records changed contents for the release builder.
+The nine checks cover package structure, prose, indexed roles and local
+link targets, section markers, terminology, published totals, the census,
+actual case reports and an isolated execution. Only the package and exact
+regressions are checked for floating-point literals. A resolved filename
+does not certify a heading, a proof or an external destination.
 """
 from __future__ import annotations
 
@@ -30,49 +25,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
-K6_EDGES: dict[tuple[int, int], str] = {
-    (0, 1): "axioms/relational_whole.md",
-    (0, 2): "axioms/discrete_incidence.md",
-    (0, 3): "axioms/partial_offset_continuum.md",
-    (0, 4): "axioms/residual_closure.md",
-    (1, 2): "axioms/source_substantiation.md",
-    (1, 3): "axioms/sectioned_quotient_folds.md",
-    (2, 3): "axioms/toric_phase_interworking.md",
-    (1, 4): "axioms/paired_evidence_and_exclusion.md",
-    (2, 4): "axioms/chiral_orientation_and_horizon.md",
-    (3, 4): "axioms/terminal_return_and_continuation.md",
-    (0, 5): "axioms/refinement_holonomy_and_torsion.md",
-    (1, 5): "axioms/cohomology_and_fiber_separation.md",
-    (2, 5): "axioms/certified_archimedean_completion.md",
-    (3, 5): "axioms/information_and_causal_intervention.md",
-    (4, 5): "axioms/typed_categories_and_functoriality.md",
-}
+# A chapter omitted from the index still has a file, and an omitted
+# file can still have an incoming reference. Start from both directions.
+def chapters(directory: str) -> tuple[str, ...]:
+    return tuple(sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).glob("*.md")))
 
-RELATION_FILES: tuple[str, ...] = (
-    "relations/foundational_constructs_and_operators.md",
-    "relations/finite_geometry_and_cyclic_transfers.md",
-    "relations/arithmetic_cyclotomy_and_transducers.md",
-    "relations/codes_trace_algebra_and_combinatorics.md",
-    "relations/ascii_sesscii_and_boundary_delimiters.md",
-    "relations/silicon_bit_routing_and_carriers.md",
-    "relations/grammar_scripts_and_operator_dissolution.md",
-    "relations/scene_presentation_and_standards.md",
-    "relations/physical_constants_and_dimensional_incidence.md",
-    "relations/continuum_transfer_and_operational_routing.md",
-    "relations/spectral_boundary_and_physical_responses.md",
-    "relations/heat_flow_equipoise_and_cavitation.md",
-    "relations/collatz_affine_transport_and_carry_order.md",
-    "relations/residual_transport_and_compactification_walls.md",
-    "relations/measure_probability_and_martingales.md",
-    "relations/complex_residues_and_harmonic_uncertainty.md",
-    "relations/functional_operators_and_discrete_pdes.md",
-    "relations/topology_cup_products_and_discrete_curvature.md",
-    "relations/galois_sheaves_lie_and_number_rings.md",
-    "relations/logic_categories_games_and_optimization.md",
-    "relations/time_timing_rhythm_and_coupled_choreography.md",
-    "relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md",
-    "relations/universal_transition_connections_and_relative_offsets.md",
-)
+
+FACES = chapters("axioms")
+RELATION_FILES = chapters("relations")
 
 TERMINOLOGY_DOCS: tuple[str, ...] = (
     "terminology/GLOSSARY.md",
@@ -87,7 +47,7 @@ ATLAS_DOCS: tuple[str, ...] = (
 )
 
 OUTWARD_DOCS: tuple[str, ...] = (
-    tuple(K6_EDGES.values())
+    FACES
     + RELATION_FILES
     + TERMINOLOGY_DOCS
     + ATLAS_DOCS
@@ -134,13 +94,13 @@ def _strip_code_and_math(md_text: str) -> str:
 def gate_1_ast_and_inventory() -> tuple[bool, dict[str, int], list[str]]:
     errors: list[str] = []
     pkg_files = sorted((ROOT / "pure_relations").glob("*.py"))
-    py_files = pkg_files + [ROOT / "verification" / "probes.py", ROOT / "verification" / "retained_conditions.py", Path(__file__).resolve()]
+    py_files = pkg_files + sorted((ROOT / "verification").glob("*.py"))
     class_count = 0
 
     for pf in py_files:
         src = pf.read_text(encoding="utf-8")
         tree = ast.parse(src, filename=str(pf))
-        if pf.name != "probes.py":
+        if pf.parent.name == "pure_relations" or pf.name not in ("probes.py", "verify_relational_arithmetic.py"):
             floats = [
                 n.lineno
                 for n in ast.walk(tree)
@@ -284,28 +244,40 @@ def gate_2_outward_prose_and_code_hygiene() -> tuple[bool, dict[str, list[str]],
 def gate_3_k6_and_links() -> tuple[bool, dict[str, list[str]], list[str]]:
     errors: list[str] = []
     broken_links: dict[str, list[str]] = {}
-    basenames = {Path(v).name: v for v in K6_EDGES.values()}
-    adj: dict[str, set[str]] = {v: set() for v in K6_EDGES.values()}
+    index = (ROOT / "INDEX.md").read_text(encoding="utf-8")
+    references = {m[1] for m in MD_LINK_PATTERN.finditer(_strip_code_and_math(index))}
+    for name in sorted(set(FACES + RELATION_FILES) - references):
+        errors.append("Chapter absent from index: " + name)
 
-    for edge, rel in K6_EDGES.items():
+    # Header and navigation can share the same mistake. The six roles
+    # imply the complete set of pairs, and each pair predicts its actual
+    # neighbors. Swapping only two labels preserves all degree counts.
+    edge = r"\(V(\d+),\s*V(\d+)\)"
+    declared = re.findall(r"\((axioms/[^)\s]+\.md)\)[*\s`]*" + edge, index)
+    by_path = [(path, tuple(sorted((int(u), int(v))))) for path,u,v in declared]
+    if sorted(path for path,_ in by_path) != list(FACES):
+        errors.append("Expected one indexed role pair per face")
+    roles = dict(by_path)
+    if sorted(roles.values()) != [(u,v) for u in range(6) for v in range(u+1,6)]:
+        errors.append("The indexed faces do not cover each pair of the six roles exactly once")
+    basenames = {Path(v).name:v for v in FACES}
+    adj = {v:set() for v in FACES}
+
+    for rel in FACES:
         fp = ROOT / rel
-        if not fp.exists():
-            errors.append(f"Missing Axiom Face: {rel}")
-            continue
         text = fp.read_text(encoding="utf-8")
+        local = re.findall(r"\$K_6\$\s+Edge\s+`?" + edge, text.split("\n---",1)[0])
+        if len(local) != 1 or tuple(sorted(map(int,local[0]))) != roles.get(rel):
+            errors.append(f"{rel}: role pair disagrees with index")
         m_k6 = re.search(r"Symmetric \$K_6\$ Triangle Incidence.*$", text, re.S)
         if not m_k6:
             errors.append(f"{rel}: missing Symmetric K_6 Triangle Incidence block")
             continue
         sec6 = m_k6.group(0)
-        targets = {basenames[t] for t in re.findall(r"\(([a-z_]+\.md)\)", sec6) if t in basenames}
+        targets = {basenames[m[1]] for m in MD_LINK_PATTERN.finditer(sec6) if m[1] in basenames}
         adj[rel] = targets
-        u, v = edge
-        expected = {
-            K6_EDGES[tuple(sorted((u, w)))] for w in range(6) if w not in (u, v)
-        } | {
-            K6_EDGES[tuple(sorted((v, w)))] for w in range(6) if w not in (u, v)
-        }
+        expected = {name for name,pair in by_path
+                    if name != rel and set(pair).intersection(roles.get(rel,()))}
         missing = sorted(expected - targets)
         extra = sorted(targets - expected)
         if missing or extra:
@@ -340,7 +312,7 @@ def gate_3_k6_and_links() -> tuple[bool, dict[str, list[str]], list[str]]:
 
 def gate_4_headers_reasons_and_twins() -> tuple[bool, list[str]]:
     errors: list[str] = []
-    for rel in tuple(K6_EDGES.values()) + TERMINOLOGY_DOCS + RELATION_FILES + ATLAS_DOCS:
+    for rel in FACES + TERMINOLOGY_DOCS + RELATION_FILES + ATLAS_DOCS:
         txt = (ROOT / rel).read_text(encoding="utf-8")
         if "> **Context Header**" not in txt:
             errors.append(f"{rel}: missing standardized Context Header")
@@ -376,7 +348,7 @@ def gate_4_headers_reasons_and_twins() -> tuple[bool, list[str]]:
         if not face_anchor_pat.search(th):
             errors.append(f"THEOREM_ATLAS.md Theorem {idx}: missing valid Generating Core Faces anchor")
 
-    for rel in K6_EDGES.values():
+    for rel in FACES:
         ftxt = (ROOT / rel).read_text(encoding="utf-8")
         if "> **Misunderstanding Addressed**:" not in ftxt:
             errors.append(f"{rel}: missing Misunderstanding Addressed callout")
@@ -447,8 +419,10 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
         "INDEX.md": (
             "15", "23", "36", "165", "200",
             f"`{counts['modules']}` source files",
-            str(counts["classes"]), str(counts["pub_names"]), str(counts["cli_flags"]),
-            f"{verify_passed}/{verify_passed}", f"{probe_passed}/{probe_passed}",
+            f"`{counts['classes']}` top-level classes", f"`{counts['pub_names']}` public names",
+            f"`{counts['cli_flags']}` CLI modes",
+            f"`{verify_passed}/{verify_passed}` engine checks", f"`{probe_passed}/{probe_passed}` probes",
+            "`9/9` release gates", "## Release evidence",
             "(1, 1, 1, 1, 1, 1, 1, 2)", "0x68E160", "20,408", "[15, 4, 8]", "5,338,123",
             "P = (4, 6, 5, 7, 1, 2, 3)", "(24, 63)", "E = ((1,1),(1,3))",
             "32,640/32,640", "[24, 12, 8]",
@@ -457,21 +431,13 @@ def gate_6_live_metric_consistency(counts: dict[str, int], verify_passed: int, p
             "atlas/MISUNDERSTANDINGS.md",
         ),
         "README.md": (
-            "15", "23", "36", "165", "200",
-            str(counts["classes"]), str(counts["pub_names"]), str(counts["cli_flags"]),
-            f"{verify_passed}/{verify_passed}", f"{probe_passed}/{probe_passed}",
+            "(INDEX.md#release-evidence)", "verification/self_audit_axioms.py --check-manifest",
             "UniversalTransitionBridgeEngine",
             "MisunderstandingDiagnosticEngine",
             "atlas/MISUNDERSTANDINGS.md",
         ),
         "shipping_pack/AXIOMS_SHIPPING_PACK.md": (
-            f"`{counts['modules']}` stdlib modules",
-            f"`{counts['classes']}` classes",
-            f"`{counts['pub_names']}` `PUBLIC_API` exports",
-            f"`{counts['cli_flags']}` CLI flags",
-            "165", "200",
-            f"{verify_passed}/{verify_passed}", f"{probe_passed}/{probe_passed}",
-            "`9/9`",
+            "(../INDEX.md#release-evidence)", "verification/self_audit_axioms.py --check-manifest",
         ),
     }
     for fname, tokens in checks.items():
@@ -514,9 +480,11 @@ def gate_7_meta_whole_and_manifest(
             "terminology/TERMINOLOGY_TRANSITIONS.tsv",
             "LICENSE",
             "NOTICE",
+            "pyproject.toml",
         ]
-        + [str(p.relative_to(ROOT)) for p in sorted((ROOT / "pure_relations").glob("*.py"))]
-        + ["verification/probes.py", "verification/retained_conditions.py", "verification/self_audit_axioms.py"]
+        + [p.relative_to(ROOT).as_posix() for folder in ("pure_relations","verification","shipping_pack")
+           for p in (ROOT / folder).glob("*.py")]
+        + [p.relative_to(ROOT).as_posix() for p in (ROOT / "shipping_pack").glob("*.md")]
     )
     rows: list[tuple[Any, ...]] = []
     manifest_rows: list[str] = []
@@ -530,8 +498,10 @@ def gate_7_meta_whole_and_manifest(
             stratum = "GS_Relation"
         elif rel.startswith("atlas/"):
             stratum = "GS_Atlas"
-        elif rel in ("INDEX.md", "README.md", "LICENSE", "NOTICE"):
+        elif rel in ("INDEX.md", "README.md", "LICENSE", "NOTICE", "pyproject.toml"):
             stratum = "FS_Root"
+        elif rel.startswith("shipping_pack/"):
+            stratum = "FS_Examples"
         else:
             stratum = "RS_Executable"
 
@@ -573,11 +543,17 @@ def gate_7_meta_whole_and_manifest(
     if check_manifest:
         if lines[:1] != [header] or len(lines) != len(manifest_rows) + 1:
             errors.append("Census header or number of rows differs from the release inventory")
-        for saved, current in zip(lines[1:], manifest_rows):
-            # A checkout has new file times. The published time records the
-            # earlier observation; all content-derived fields must still agree.
-            if not same_record(saved, current):
-                errors.append("Census mismatch for " + current.rsplit("\t", 1)[-1])
+        # Losing one row must not accuse every later file. Match each
+        # path to its own bytes and still check repetition and order.
+        actual = [row.rsplit("\t",1)[-1] for row in lines[1:]]
+        if actual != sorted(set(actual)):
+            errors.append("Repeated or out-of-order census paths")
+        saved_rows = dict(zip(actual, lines[1:]))
+        for rel in sorted(set(actual)-set(tracked)):
+            errors.append("Unexpected census path " + rel)
+        for rel,current in zip(tracked,manifest_rows):
+            if not same_record(saved_rows.get(rel, ""), current):
+                errors.append("Census mismatch for " + rel)
     else:
         prior = {row.rsplit("\t", 1)[-1]: row for row in lines[1:]}
         for i, current in enumerate(manifest_rows):
@@ -607,12 +583,26 @@ def gate_7_meta_whole_and_manifest(
 
 
 def completed_suite_count(output: str, label: str, unit: str) -> int:
-    """Require one report in which every case ran and passed."""
+    """Match the actual reports to the named checks in the supplied program."""
     rows = re.findall(rf"^{label}: +(\d+)/(\d+) +{unit} passed\b", output, re.MULTILINE)
     if len(rows) != 1:
         return 0
     passed, total = map(int, rows[0])
-    return passed if passed == total else 0
+    # A receipt can say 36/36 after substituting a second P34 for P35.
+    # Both programs declare cases by literal name at the call site.
+    source = "verification/probes.py" if unit == "probes" else "pure_relations/verify.py"
+    tree = ast.parse((ROOT / source).read_text(encoding="utf-8"))
+    names = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "check":
+            if not node.args or not isinstance(node.args[0], ast.Constant) or type(node.args[0].value) is not str:
+                raise ValueError(f"{source}:{node.lineno} needs a literal case name")
+            names.append(node.args[0].value)
+    reports = re.findall(r"^\[(PASS|FAIL)\]\s+(\S+)\s+\|", output, re.MULTILINE)
+    observed = [key for verdict,key in reports if verdict == "PASS"]
+    if len(names) != len(set(names)) or sorted(observed) != sorted(names):
+        return 0
+    return passed if passed == total == len(reports) == len(names) else 0
 
 
 def gate_8_subprocess_suites() -> tuple[bool, int, int, list[str]]:
@@ -734,4 +724,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

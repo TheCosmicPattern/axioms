@@ -48,7 +48,11 @@ def spectral_check():
     k = [[0,0,0],[0,0,0],[1,0,0]]
     dt, dp = sub(mul(k,t),mul(t,k)), sub(mul(k,p),mul(p,k))
     naive = scale(-1, add(mul(mul(q,dt),p),mul(mul(p,dt),q)))
-    return naive != dp and sub(mul(t,dp),mul(dp,t)) == sub(mul(p,dt),mul(dt,p))
+    # The static eigenspaces at zero do not supply the derivative.
+    # Reconstruct it from the gap and the two blocks, without the generator k.
+    x = nilpotent_sylvester(jordan(1), scale(-1,jordan(2)), -1, [dt[2][:2]])
+    return (naive != dp and x == [dp[2][:2]]
+            and sub(mul(t,dp),mul(dp,t)) == sub(mul(p,dt),mul(dt,p)))
 
 
 def confluence_check():
@@ -68,10 +72,15 @@ def feedback_check():
     for entries in product(range(2), repeat=4):
         a = (entries[:2],entries[2:])
         kernel = [x for x in vectors if apply(a,x)==(0,0)]
+        left = [u for u in vectors if apply(tuple(zip(*a)),u)==(0,0)]
         for b, rhs in product(vectors, repeat=2):
             solutions = [x for x in vectors if apply(a,x)==rhs]
             outputs = {apply((b,),x) for x in solutions}
-            condition = bool(solutions) and all(apply((b,),x)==(0,) for x in kernel)
+            # Check existence independently of the enumerated solutions.
+            feasible = all(apply((u,),rhs)==(0,) for u in left)
+            condition = feasible and all(apply((b,),x)==(0,) for x in kernel)
+            if feasible != bool(solutions):
+                return False
             if (len(outputs)==1) != condition:
                 return False
     return True

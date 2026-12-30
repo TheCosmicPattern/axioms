@@ -308,6 +308,7 @@ class Whole:
             raise ValueError("Row width mismatch against roles")
         self._keys = tuple(tuple(_typed_key(v) for v in row) for row in self.rows)
         self.derivation_graph: dict[str, frozenset[str]] = {}
+        self._other_rules: set[tuple[Any, frozenset[Any]]] = set()
         if derivation_graph is not None:
             for dst, srcs in derivation_graph.items():
                 if dst not in self._role_idx:
@@ -421,7 +422,7 @@ class Whole:
         new_dc: dict[str, Iterable[Any]] = dict(self.declared_carriers)
         if declared_carrier is not None:
             new_dc[role_name] = declared_carrier
-        new_dg: dict[str, frozenset[str]] = dict(self.derivation_graph)
+        new_dg: dict[str, frozenset[str]] = {}
         if derived_from is not None:
             new_dg[role_name] = frozenset(derived_from)
         return Whole(
@@ -430,20 +431,46 @@ class Whole:
             new_rows,
             declared_carriers=new_dc,
             derivation_graph=new_dg,
-        )
+        )._inherit_rules(self)
+
+    def _rules(self):
+        yield from self.derivation_graph.items()
+        yield from self._other_rules
+
+    def _inherit_rules(self, *sources: Whole) -> Whole:
+        """Carry whole premises through a restriction, extension or join.
+
+        If z uses x and y, hiding y leaves x as an ancestor. It does
+        not give a rule from x alone. Hidden names are local to this
+        projection, so an unrelated new column called y cannot supply it.
+        """
+        for source in sources:
+            hidden = {r: object() for r in source.roles if r not in self._role_idx}
+            for r, inputs in source._rules():
+                if (r in self._role_idx and inputs <= self._role_idx.keys()
+                        and r not in self.derivation_graph):
+                    self.derivation_graph[r] = inputs
+                else:
+                    # Two sources can supply different sufficient sets for
+                    # the same joined role. Keep each conjunction intact.
+                    self._other_rules.add((hidden.get(r,r), frozenset(hidden.get(x,x) for x in inputs)))
+        return self
 
     def ancestors(self, role: str) -> frozenset[str]:
         """Transitive closure of source roles from which `role` was derived."""
         if role not in self._role_idx:
             raise KeyError(role)
-        seen: set[str] = set()
-        stack = list(self.derivation_graph.get(role, ()))
+        parents = defaultdict(set)
+        for dest, sources in self._rules():
+            parents[dest].update(sources)
+        seen: set[Any] = set()
+        stack = list(parents[role])
         while stack:
             cur = stack.pop()
             if cur not in seen:
                 seen.add(cur)
-                stack.extend(self.derivation_graph.get(cur, ()))
-        return frozenset(seen)
+                stack.extend(parents[cur])
+        return frozenset(seen.intersection(self._role_idx))
 
     def descendants(self, role: str) -> frozenset[str]:
         """All roles in this Whole that transitively depend on `role` via derivation_graph."""
@@ -461,11 +488,11 @@ class Whole:
         changed = True
         while changed:
             changed = False
-            for r, deps in self.derivation_graph.items():
+            for r, deps in self._rules():
                 if deps and r not in cl and deps.issubset(cl):
                     cl.add(r)
                     changed = True
-        taut_fwd = any((d in cl) and (d not in sset) and bool(self.derivation_graph.get(d)) for d in droles)
+        taut_fwd = any(d in cl and d not in sset for d in droles)
         return {
             "circular_backward": circ_back,
             "tautological_forward": taut_fwd,
@@ -592,69 +619,57 @@ class Whole:
                         out.add((j, i))
         return frozenset(out)
 
+    def _support(self):
+        """Recorded tuples in the declared product. VOID denotes a missing place."""
+        return self._ImageValues(row for row in self.rows if all(v is not VOID for v in row))
+
+    def _unoccupied(self, support):
+        # Even the product of no columns has one candidate, (). Its
+        # presence depends on whether at least one row actually occurred.
+        for row in itertools.product(*(self.declared_carriers[r] for r in self.roles)):
+            if row not in support:
+                yield row
+
     def iter_not_set(self) -> Iterable[tuple[Any, ...]]:
-        """Lazy O(1)-memory generator over anti-incidence N(Omega) = prod I_j \\ q(K)."""
-        if not self.roles:
-            return
-        k2v = [{_typed_key(v): v for v in self.declared_carriers[r]} for r in self.roles]
-        att_k = {self._keys[i] for i in range(len(self.occurrences)) if all(v is not VOID for v in self.rows[i])}
-        key_lists = [list(m.keys()) for m in k2v]
-        for k in itertools.product(*key_lists):
-            if k not in att_k:
-                yield tuple(k2v[j][k[j]] for j in range(len(self.roles)))
+        """Stream the complement without materializing the product."""
+        yield from self._unoccupied(self._support())
 
     def anti_incidence(self, materialize: bool | None = None, max_materialize: int = 4096) -> dict[str, Any]:
+        """Compare recorded support with the declared product at any arity.
+
+        Membership checks each role. The optional limit affects enumeration
+        only. For pending evidence use comparison_rows to ask about a value.
         """
-        Self-generated NOT (N(Omega) = prod I_j \\ q(K)) with zero external container.
-        Computes exact product_size, attained_count, not_count, and O(1) is_not() oracle
-        in O(n * |Omega|) without enumerating prod I_j unless product_size <= max_materialize
-        (or materialize=True).
-        """
-        if not self.roles:
-            return {
-                "product_size": 1, "attained_count": 1, "not_count": 0,
-                "attained": frozenset({()}), "not_set": frozenset(), "signed_contrast": {(): 1},
-                "is_not": lambda tup: False, "materialized": True,
-            }
-        k2v = [{_typed_key(v): v for v in self.declared_carriers[r]} for r in self.roles]
-        prod_size = 1
-        for m in k2v:
-            prod_size *= len(m)
-        att_k = {self._keys[i] for i in range(len(self.occurrences)) if all(v is not VOID for v in self.rows[i])}
-        att = frozenset(tuple(k2v[j][k[j]] for j in range(len(self.roles))) for k in att_k)
-        not_count = prod_size - len(att_k)
+        carriers = tuple(self._ImageValues(self.declared_carriers[r]) for r in self.roles)
+        size = math.prod(map(len, carriers))
+        attained = self._support()
 
         def is_not_fn(tup: Sequence[Any]) -> bool:
-            if len(tup) != len(self.roles):
-                return False
-            tk = tuple(_typed_key(v) for v in tup)
-            return all(tk[j] in k2v[j] for j in range(len(self.roles))) and (tk not in att_k)
+            return (len(tup) == len(carriers) and all(x in domain for x,domain in zip(tup,carriers))
+                    and tuple(tup) not in attained)
 
-        do_mat = (prod_size <= max_materialize) if materialize is None else bool(materialize)
-        if not do_mat:
-            return {
-                "product_size": prod_size, "attained_count": len(att_k), "not_count": not_count,
-                "attained": att, "not_set": None, "signed_contrast": None,
-                "is_not": is_not_fn, "materialized": False,
-            }
-        not_s = frozenset(self.iter_not_set())
-        sigma = {t: 1 for t in att}
-        sigma.update({t: -1 for t in not_s})
+        # Using ordinary Python sets only at this last step could keep
+        # the right count yet give (False,) the sign of (0,).
+        expand = size <= max_materialize if materialize is None else bool(materialize)
+        missing = self._ImageValues(self._unoccupied(attained)) if expand else None
+        signs = None
+        if expand:
+            signs = self._FactorMap((row,sign) for sign,rows in ((1,attained),(-1,missing)) for row in rows)
         return {
-            "product_size": prod_size, "attained_count": len(att_k), "not_count": not_count,
-            "attained": att, "not_set": not_s, "signed_contrast": sigma,
-            "is_not": is_not_fn, "materialized": True,
+            "product_size": size, "attained_count": len(attained), "not_count": size-len(attained),
+            "attained": attained, "not_set": missing, "signed_contrast": signs,
+            "is_not": is_not_fn, "materialized": expand,
         }
 
     # --- Self-Deepening Closure: W -> W from Own NOTs and N'Ts ---
 
     def not_whole(self, max_not: int = 65536) -> Whole:
-        """Dual Whole of W's own anti-incidence N(Omega); satisfies NOT(NOT(W)) == A_W."""
+        """Complement in the same carriers. Twice recovers support, not row multiplicity."""
         ai = self.anti_incidence(materialize=False)
         if ai["not_count"] > max_not:
             raise OverflowError(f"not_whole has {ai['not_count']} tuples exceeding max_not={max_not}; stream via iter_not_set() or raise max_not")
-        rows = sorted(self.iter_not_set(), key=lambda t: tuple(repr(x) for x in t))
-        return Whole(tuple(("NOT", i) for i in range(len(rows))), self.roles, rows, self.declared_carriers, self.derivation_graph)
+        rows = sorted(self._unoccupied(ai["attained"]), key=lambda t: tuple(repr(x) for x in t))
+        return Whole(tuple(("NOT", i) for i in range(len(rows))), self.roles, rows, self.declared_carriers)._inherit_rules(self)
 
     def iter_nt_pairs(self) -> Iterable[tuple[tuple[Any, Any], tuple[str, ...]]]:
         """Lazy O(1)-extra-memory generator over ordered pairs K^2 \\ Delta tagged N'T / DIST / VOID / BOUND."""
@@ -920,59 +935,66 @@ class Whole:
         max_size: int | None = None,
         max_sets: int | None = None,
     ) -> dict[str, Any]:
-        """Minimal hitting sets of the actual disagreement requirements, compressed per (target, cand_sig)."""
+        """Smallest-by-inclusion sets certifying each observed target difference.
+
+        Hold the rows with exact known values and target fixed. A candidate
+        must actually distinguish a pair to count for it. This differs from
+        discarding every row where any selected candidate is unreadable.
+        """
         if max_size is not None and max_size < 0 or max_sets is not None and max_sets < 0:
             raise ValueError("acquisition bounds must be nonnegative")
-        excluded = self.descendants(target) if exclude_derived_from_target else frozenset()
-        kc = self._cols(known)
-        tc = self._role_idx[target]
-        kset = set(known)
-        cands = [r for r in self.roles if r not in kset and r != target and r not in excluded]
-        cand_cols = [self._role_idx[r] for r in cands]
-
-        # Group equating rows by known-tuple; compress duplicate (target_key, cand_signature) rows per block
-        blocks: dict[tuple[Any, ...], dict[tuple[Any, tuple[Any, ...]], int]] = defaultdict(dict)
-        for i in range(len(self.occurrences)):
-            if self._non_equating_in(i, kc) or self._non_equating_in(i, (tc,)):
+        descendants = self.descendants(target)
+        excluded = descendants if exclude_derived_from_target else frozenset()
+        kc, tc = self._cols(known), self._role_idx[target]
+        given = {self.roles[c] for c in kc}
+        cands = [r for r in self.roles if r not in given and r != target and r not in excluded]
+        cc = self._cols(cands)
+        blocks = defaultdict(dict)
+        outside = []
+        for i, row in enumerate(self.rows):
+            if self._non_equating_in(i, kc) or _is_non_equating(row[tc]):
+                outside.append(i)
                 continue
-            sk = self._tkey(i, kc) if kc else ()
-            tk = self._keys[i][tc]
-            csig = tuple(None if _is_non_equating(self.rows[i][c]) else self._keys[i][c] for c in cand_cols)
-            sig_key = (tk, csig)
-            if sig_key not in blocks[sk]:
-                blocks[sk][sig_key] = i
+            # Repeated signatures impose the same requirement. Preserve
+            # an original index for a witness even if row labels repeat.
+            values = tuple(None if _is_non_equating(row[c]) else self._keys[i][c] for c in cc)
+            blocks[self._tkey(i, kc)].setdefault((self._keys[i][tc], values), i)
 
-        edge_set: set[frozenset[str]] = set()
-        for blk_reps in blocks.values():
-            items = list(blk_reps.items())
-            if len(items) < 2:
-                continue
-            for idx_a, ((t1, s1), row_i) in enumerate(items):
-                for (t2, s2), row_j in items[idx_a + 1:]:
-                    if t1 == t2:
-                        continue
-                    dset = frozenset(
-                        cands[m] for m in range(len(cands))
-                        if s1[m] is not None and s2[m] is not None and s1[m] != s2[m]
-                    )
-                    if not dset:
-                        return {
-                            "already_determined": False, "unresolvable": True,
-                            "irreducible_pair": (self.occurrences[row_i], self.occurrences[row_j]),
-                            "minimal_role_sets": (), "excluded_derived_roles": tuple(sorted(excluded)),
-                        }
-                    edge_set.add(dset)
-        if not edge_set:
-            return {
-                "already_determined": True, "unresolvable": False,
-                "minimal_role_sets": () if max_sets == 0 else (frozenset(),), "excluded_derived_roles": tuple(sorted(excluded)),
-            }
-        edges = list(edge_set)
-        return {
-            "already_determined": False, "unresolvable": False,
-            "minimal_role_sets": Conjunctival.minimal_hitting_sets(edges, max_size=max_size, max_sets=max_sets),
-            "excluded_derived_roles": tuple(sorted(excluded)),
-        }
+        scope = {"excluded_derived_roles": tuple(sorted(excluded)),
+                 "target_derived_known": tuple(sorted(given & (descendants | {target}))),
+                 "outside_exact_domain": tuple(outside), "max_size": max_size, "max_sets": max_sets}
+        edges, pending = set(), None
+        for block in blocks.values():
+            for ((u, left), i), ((v, right), j) in itertools.combinations(block.items(), 2):
+                if u == v:
+                    continue
+                diff = frozenset(r for r,x,y in zip(cands,left,right)
+                                 if x is not None and y is not None and x != y)
+                if diff:
+                    edges.add(diff)
+                elif None in left or None in right:
+                    # A later fully observed collision can still rule out
+                    # the whole family, even with this comparison open.
+                    if pending is None:
+                        pending = (i, j)
+                else:
+                    return {**scope, "status": "INDISTINGUISHABLE_BY_CANDIDATES",
+                            "witness_rows": (i, j), "already_determined": False, "unresolvable": True,
+                            "irreducible_pair": (self.occurrences[i], self.occurrences[j]),
+                            "minimal_role_sets": ()}
+        if pending is not None or not blocks:
+            return {**scope, "status": "OPEN_COMPARISON" if blocks else "NO_EXACT_ROWS",
+                    "witness_rows": pending, "already_determined": False if blocks else None,
+                    "unresolvable": None, "minimal_role_sets": ()}
+        # One further answer distinguishes a binding output limit from
+        # an exhaustive result of exactly the requested size.
+        found = Conjunctival.minimal_hitting_sets(tuple(edges), max_size=max_size,
+                                                   max_sets=None if max_sets is None else max_sets + 1)
+        status = ("OUTPUT_LIMIT" if max_sets is not None and len(found) > max_sets else
+                  "NO_SET_WITHIN_SIZE_LIMIT" if not found else
+                  "SEPARATORS_ON_EXACT_DOMAIN" if edges else "DETERMINED_ON_EXACT_DOMAIN")
+        return {**scope, "status": status, "already_determined": not edges,
+                "unresolvable": False, "minimal_role_sets": found[:max_sets]}
 
     def spread(self, known: str | Sequence[str], target: str) -> dict[str, Any]:
         """
@@ -1410,8 +1432,8 @@ class Whole:
                functionally determines target_role on the equating domain).
             3. Purely relative-to-each-other cross-striping overlay (R_jk(x) = B_j(x) ^ B_k(x), with
                zero absolute NULL/ARE labels): determines sigma(x) up to global inversion sigma <-> ~sigma;
-               determines target_role directly (relative_defect == 0) whenever attained K breaks
-               global complement symmetry, otherwise returns the exact complementary polarity pairs.
+               determines an exact target when it agrees within each signature and across
+               each complementary pair. The latter conflicts are returned separately.
             4. Pairwise 4-atom relative counts (NULL_NULL, NULL_ARE, ARE_NULL, ARE_ARE) across all pairs.
         """
         if not striping_roles:
@@ -1570,40 +1592,62 @@ class Whole:
         return Conditional.classify_null_places(dom, lambda i: self._keys[i][j1], lambda i: self._keys[i][j2], anchor_idx)
 
     def infranegative_spectrum(self, r1: str, r2: str, anchor_idx: int = 0, unattained_val: Any = VOID) -> dict[str, Any]:
-        """Complete 8-kind absence/exclusion spectrum with one-sided bounds and data-driven zero-form census."""
-        j1, j2, n = self._role_idx[r1], self._role_idx[r2], len(self.occurrences)
-        voids = frozenset(self.occurrences[i] for i in range(n) if self.rows[i][j1] is VOID or self.rows[i][j2] is VOID)
-        one_sided = frozenset(
-            self.occurrences[i] for i in range(n)
-            if _is_one_sided(self.rows[i][j1]) or _is_one_sided(self.rows[i][j2])
-        )
-        dom = [i for i in range(n) if not _is_non_equating(self.rows[i][j1]) and not _is_non_equating(self.rows[i][j2])]
-        k1, k2 = self._keys[anchor_idx][j1], self._keys[anchor_idx][j2]
-        H1 = frozenset(self.occurrences[i] for i in dom if self._keys[i][j1] == k1)
-        H2 = frozenset(self.occurrences[i] for i in dom if self._keys[i][j2] == k2)
-        dom_o = frozenset(self.occurrences[i] for i in dom)
-        I1, I2, A12 = {self._keys[i][j1] for i in dom}, {self._keys[i][j2] for i in dom}, {(self._keys[i][j1], self._keys[i][j2]) for i in dom}
-        nil_f = () if unattained_val is VOID else self.fiber(r1, unattained_val)
-        H12 = H1 & H2
-        U_val, E_val, M_val = len(H1 - H12), len(dom_o - H1), len(dom_o - H12)
-        zero_forms_seen = tuple(sorted({
-            repr(self.rows[i][c])
-            for i in range(n)
-            for c in (j1, j2)
-            if self.rows[i][c] is VOID or self.rows[i][c] in (0, False, (), (0,))
-        }))
+        """Compare the anchor on two roles and an optional query on the first.
+
+        Count by row index. Repeated labels can hide distinct comparisons.
+        A blank second column need not hide a hit on the first column.
+        """
+        a, b = self._cols((r1, r2))
+        if self.rows and not 0 <= anchor_idx < len(self.rows):
+            raise IndexError(anchor_idx)
+        missing = {i: tuple((self.roles[c], row[c]) for c in dict.fromkeys((a,b))
+                            if _is_non_equating(row[c]))
+                   for i,row in enumerate(self.rows) if self._non_equating_in(i, (a,b))}
+        dom = frozenset(range(len(self.rows))).difference(missing)
+        valid = anchor_idx in dom
+        first = {self._keys[i][a] for i in dom}
+        second = {self._keys[i][b] for i in dom}
+        both = {(self._keys[i][a],self._keys[i][b]) for i in dom}
+        h1 = frozenset(i for i in dom if valid and self._keys[i][a] == self._keys[anchor_idx][a])
+        h2 = frozenset(i for i in dom if valid and self._keys[i][b] == self._keys[anchor_idx][b])
+        inside = h1 & h2
+        exterior, split, neither = dom-h1, h1-inside, dom-(h1|h2)
+        counts = {"U": len(split), "E": len(exterior), "M": len(dom-inside)}
+        def labels(indices):
+            return self._ImageValues(self.occurrences[i] for i in indices)
+
+        # No recorded match with an unread row cannot settle absence.
+        # Keep membership in the declared carrier as a separate question.
+        query = not _is_non_equating(unattained_val)
+        hits = self.fiber_indices(r1, unattained_val) if query else None
+        pending = tuple(i for i,row in enumerate(self.rows) if _is_non_equating(row[a]))
+        allowed = unattained_val in self._ImageValues(self.declared_carriers[r1]) if query else None
+        status = ("UNASKED" if unattained_val is VOID else "BOUND" if not query else
+                  "ATTAINED" if hits else "EMPTY_SOURCE" if not self.rows else
+                  "INCOMPLETE" if pending else "UNATTAINED" if allowed else "OUTSIDE_CARRIER")
+        zeros = self._ImageValues((0, False, (), (0,)))
         return {
-            "0_NOT": dom_o - H1,
-            "1_NT": H1 - H12,
-            "2_Not_Maybes_count": len(I1) * len(I2) - len(A12),
-            "3_NULL_counts": {"U": U_val, "E": E_val, "M": M_val},
-            "3_NULL_balance": (U_val + E_val) - M_val,
-            "4_VOID": voids,
-            "one_sided_bounds": one_sided,
-            "5_NOR": dom_o - (H1 | H2),
-            "6_NIL_is_empty_tuple": nil_f == (),
-            "7_Npp_non_implication": self.defect_size(r1, r2) > 0,
-            "attained_zero_forms": zero_forms_seen,
+            "anchor_status": "EXACT" if valid else "UNAVAILABLE" if self.rows else "EMPTY_SOURCE",
+            "row_indices": {"domain": dom, "exterior": exterior if valid else None,
+                            "aliases": h1-{anchor_idx} if valid else None,
+                            "split": split if valid else None, "joint": inside if valid else None,
+                            "neither": neither if valid else None},
+            "unavailable_by_row": missing,
+            "0_NOT": labels(exterior) if valid else None,
+            "1_NT": labels(split) if valid else None,
+            "2_Not_Maybes_count": len(first)*len(second)-len(both),
+            "3_NULL_counts": counts if valid else None,
+            "3_NULL_balance": counts["U"]+counts["E"]-counts["M"] if valid else None,
+            "4_VOID": labels(i for i,row in enumerate(self.rows) if row[a] is VOID or row[b] is VOID),
+            "one_sided_bounds": labels(i for i,row in enumerate(self.rows)
+                                       if _is_one_sided(row[a]) or _is_one_sided(row[b])),
+            "5_NOR": labels(neither) if valid else None,
+            "6_NIL_is_empty_tuple": None if not query or (not hits and pending) else not hits,
+            "query_status": status, "query_in_carrier": allowed, "query_rows": hits,
+            "unavailable_query_rows": pending,
+            "7_Npp_non_implication": self.defect_size(r1, r2) > 0 if dom else None,
+            "attained_zero_forms": tuple(sorted({repr(row[c]) for row in self.rows for c in (a,b)
+                                                 if row[c] is VOID or row[c] in zeros})),
         }
 
     def scene_decisions(self, exclusions: Mapping[str, Iterable[Any]]) -> dict[str, Any]:
@@ -1618,7 +1662,7 @@ class Whole:
         kept = tuple(i for i, why in enumerate(reasons) if not why)
         removed = tuple(i for i, why in enumerate(reasons) if why)
         return {"kept": Whole([self.occurrences[i] for i in kept], self.roles,
-                              [self.rows[i] for i in kept], self.declared_carriers, self.derivation_graph),
+                              [self.rows[i] for i in kept], self.declared_carriers)._inherit_rules(self),
                 "kept_rows": kept, "excluded_rows": removed, "reasons_by_row": reasons}
 
     def scene_inward(self, exclusions: Mapping[str, Iterable[Any]]) -> tuple[Whole, frozenset[Any]]:
@@ -1684,9 +1728,8 @@ class Whole:
 
     def project(self, cols: Sequence[str]) -> Whole:
         idxs = [self._role_idx[c] for c in cols]
-        cset = set(cols)
-        sub_dg = {k: v & cset for k, v in self.derivation_graph.items() if k in cset and (v & cset)}
-        return Whole(self.occurrences, cols, [tuple(row[j] for j in idxs) for row in self.rows], {c: self.declared_carriers[c] for c in cols}, sub_dg)
+        return Whole(self.occurrences, cols, [tuple(row[j] for j in idxs) for row in self.rows],
+                     {c: self.declared_carriers[c] for c in cols})._inherit_rules(self)
 
     def natural_join(self, other: Whole) -> Whole:
         shared = [r for r in self.roles if r in other._role_idx]
@@ -1703,7 +1746,7 @@ class Whole:
                     j_occs.append((self.occurrences[i], other.occurrences[j]))
                     j_rows.append(self.rows[i] + tuple(other.rows[j][c] for c in o2))
         car = {**self.declared_carriers, **{r: other.declared_carriers[r] for r in o_only}}
-        return Whole(j_occs, self.roles + tuple(o_only), j_rows, car)
+        return Whole(j_occs, self.roles + tuple(o_only), j_rows, car)._inherit_rules(self, other)
 
     def marginal_vs_joint(self, role_groups: Sequence[Sequence[str]]) -> dict[str, Any]:
         """Compare distinct recorded rows with the support recovered by the join.
@@ -2032,9 +2075,11 @@ class Whole:
         self, role: str, c: int | Fraction, q: int | Fraction = 1
     ) -> dict[str, Any]:
         """
-        Classify role values under shifted involution iota_c(x) = c - x into fixed points,
-        closed mirror pairs, and unpaired elements; compute exact affine step f_{3,q}
-        equivariance defect eps_odd(c) * eps_even(c) == c * (q - c) / 4 (zero iff c in {0, q}).
+        Compare the affine branches at -c and the two orders of reflection.
+        The product detects branch fixed points. For integer c and odd
+        integer q, commuting_steps[x] counts consecutive agreements from
+        x, using None for an infinite run. Without this model the field
+        itself is None. Every supplied integer start participates.
         """
         col = self._role_idx[role]
         cq = _Q(c)
@@ -2048,23 +2093,34 @@ class Whole:
         fixed = tuple(sorted(v for v in att_set if v == cq - v))
         paired = tuple(sorted((v, cq - v) for v in att_set if v < cq - v and (cq - v) in att_set))
         unpaired = tuple(sorted(v for v in att_set if (cq - v) not in att_set))
-        # Exact f_{3, q} involution equivariance defect product for integers
-        int_vals = [v.numerator for v in att_set if v.denominator == 1]
-        def _f3q(x: Fraction) -> Fraction:
-            if x.denominator == 1 and (x.numerator & 1) == 1:
-                return (Fraction(3) * x + qq) / Fraction(2)
-            return x / Fraction(2)
-        eps_even_val = cq / Fraction(2)
-        eps_odd_val = (qq - cq) / Fraction(2)
+        # Evaluate each affine extension at the same point. Substitution
+        # in the product formula alone cannot check either branch.
+        int_vals = sorted(v.numerator for v in att_set if v.denominator == 1)
+        z = -cq
+        eps_even_val = z/2 - z
+        eps_odd_val = (3*z + qq)/2 - z
         defect_prod = eps_odd_val * eps_even_val
         formula_prod = cq * (qq - cq) / Fraction(4)
-        sample_defects = {
-            x: (
-                cq - _f3q(Fraction(x)),
-                _f3q(cq - Fraction(x)),
-            )
-            for x in int_vals[:6]
-        }
+        pairs, runs = {}, None
+        if cq.denominator == 1:
+            center = cq.numerator
+            def step(x):
+                return (3*x+qq)/2 if x % 2 else Fraction(x,2)
+            pairs = {x: (cq-step(x), step(center-x)) for x in int_vals}
+            if qq.denominator == 1 and qq.numerator % 2:
+                runs = {}
+                for x, (left, right) in pairs.items():
+                    if left != right:
+                        runs[x] = 0
+                    elif center % 2:
+                        # The sole agreeing pair either closes or leaves
+                        # the agreement set at the very next step.
+                        runs[x] = None if center in (-qq, 3*qq) else 1
+                    else:
+                        # On either possible branch the displacement from
+                        # its fixed point loses exactly one factor of two.
+                        distance = abs(x-center//2)
+                        runs[x] = (distance & -distance).bit_length()-1 if distance else None
         return {
             "role": role,
             "c": cq,
@@ -2077,7 +2133,9 @@ class Whole:
             "defect_product": defect_prod,
             "formula_cq_product_exact": defect_prod == formula_prod,
             "vanishes_iff_c_in_0_q": (defect_prod == 0) == (cq in (Fraction(0), qq)),
-            "sample_pairings": sample_defects,
+            "sample_pairings": pairs,
+            "integer_reflection": cq.denominator == 1,
+            "commuting_steps": runs,
         }
 
     def scope_enlargement(
@@ -4116,6 +4174,35 @@ class Cardinal:
 
 class Differential:
     @staticmethod
+    def gap_coordinates(gaps: Sequence[int | Fraction]) -> dict[str, Any]:
+        """Shortest rational sum of squares for consecutive differences.
+
+        For gaps of uncorrelated readings of unit variance, energy is
+        the precision quadratic form. Coordinates have identity covariance
+        exactly in the square case. Keep the number of sites: three output
+        coordinates could have come from either three or four sites.
+        """
+        levels = [Fraction(0)]
+        for gap in gaps:
+            levels.append(levels[-1] + _Q(gap))
+        n = len(levels)
+        mean = sum(levels) / n
+        z = tuple(x - mean for x in levels)
+        s = math.isqrt(n)
+        if s*s != n:
+            coords = z
+        elif n == 1:
+            coords = ()
+        else:
+            # Reflect the all-ones direction onto the last axis.
+            # Only that axis vanishes for the whole centered subspace.
+            shift = z[-1] / (s - 1)
+            coords = tuple(x + shift for x in z[:-1])
+        return {"sites": n, "coordinates": coords,
+                "energy": sum((x*x for x in coords), Fraction(0)),
+                "identity_covariance": s*s == n}
+
+    @staticmethod
     def divided_differences(nodes: Sequence[tuple[int | Fraction, Sequence[int | Fraction]]]) -> list[list[Fraction]]:
         xs, jets = [], []
         for x, ds in nodes:
@@ -4294,11 +4381,13 @@ class Differential:
           For C_F = (1 - rho)*I_3 + rho*J_3 and cross-vector v = (v0, v0, v0) with v0^2 = v_sq,
           all 2-way pairwise Schur complements equal 1 - 2*v_sq/(1 + rho) while the 3-way
           Schur complement equals 1 - 3*v_sq/(1 + 2*rho). At rho=-1/5, v_sq=32/125:
-          every 2-way minor is +9/25 > 0 yet the 3-way Schur complement is -7/25 < 0!
+          the residual for two predictors plus the target is 9/25, while
+          all three with the same target would give -7/25. The covariance
+          interpretation requires -1/2 < rho < 1 and v_sq >= 0.
         """
         rq, vq = _Q(rho), _Q(v_sq)
-        if 1 + rq == 0 or 1 + 2 * rq == 0:
-            raise ValueError("Singular C_F at rho = -1 or rho = -1/2")
+        if rq in (-1, Fraction(-1, 2), 1):
+            raise ValueError("A predictor block is singular at rho = -1, -1/2 or 1")
         s1 = Fraction(1) - vq
         s2 = Fraction(1) - (2 * vq) / (1 + rq)
         s3 = Fraction(1) - (3 * vq) / (1 + 2 * rq)
@@ -4822,7 +4911,7 @@ class Conditional:
         mod = 1 << width_bits
         mask = mod - 1
         comm_ok = all(
-            (((-( (~x) & mask )) & mask) - ((~((-x) & mask)) & mask)) % mod == 2
+            (((-(~x & mask)) & mask) - (~(-x) & mask)) % mod == 2 % mod
             for x in range(mod)
         )
         return {
@@ -5351,9 +5440,9 @@ class Horizonal:
         Symmetric Blindness vs. Asymmetric Recovery, Hidden Feedback Unique-Output Law & Skew Three-Way Split:
           - Homometric sets A={0,1,4,6} and B={0,1,3,7} in Z/12Z share identical symmetric autocorrelation
             (4,1,1,1,1,1,2,1,1,1,1,1) yet separate immediately under asymmetric cross-correlation with D={0,1}.
-          - Hidden feedback y = C*x + D*y, o = A*x + B*y (K = I - D singular): output fiber A*x + B*y0 + B*ker(K)
-            is unique iff B*ker(K) == 0 even when hidden state y is non-unique!
-          - Skew interaction R = [[A, B], [-B^T, D]]: fixing v=0 vs deleting block differs by (1/2)||B^T u||^2 > 0.
+          - For K = I - D, the output A*x + B*y is unique exactly when
+            K*y = C*x has a solution and B kills the kernel of K.
+          - Fixing v at zero adds ||B^T u||^2 / 2 to the energy after deletion.
         """
         A, B = {0, 1, 4, 6}, {0, 1, 3, 7}
         ac = lambda S: tuple(sum(1 for x in S if (x + g) % 12 in S) for g in range(12))
@@ -5370,7 +5459,8 @@ class Horizonal:
         # Skew interaction R = [[2, 3], [-3, 1]] at u = 4:
         #   fix v=0: 1/2 * ( (2*4)^2 + (-3*4)^2 ) = 1/2*(64 + 144) = 104
         #   delete block: 1/2 * (2*4)^2 = 32; difference == 72 == 1/2 * (3*4)^2!
-        #   relax v: min_v 1/2*((8 + 3v)^2 + (-12 + v)^2) at v = -6/5 -> 1/2*((22/5)^2 + (-66/5)^2) = 242/5 < 104!
+        # Completing the square gives 5*(v + 6/5)^2 + 484/5.
+        # Testing only the ordering would miss an incorrect minimum.
         u = Fraction(4)
         e_fix = Fraction(1, 2) * ((2 * u) ** 2 + (-3 * u) ** 2)
         e_del = Fraction(1, 2) * ((2 * u) ** 2)
@@ -5380,7 +5470,7 @@ class Horizonal:
             "homometric_autocorr_blind_asymmetric_xc_separates": same_ac and diff_xc,
             "hidden_feedback_unique_output_nonunique_state": (o_uniq_0 == o_uniq_5 == 7) and (y_t0 != y_t5),
             "hidden_feedback_failing_twin_ambiguous": o_amb_0 != o_amb_5,
-            "skew_three_way_split_exact": (e_fix - e_del == Fraction(1, 2) * (3 * u) ** 2) and (e_del < e_relax < e_fix),
+            "skew_three_way_split_exact": (e_del, e_relax, e_fix) == (32, Fraction(484, 5), 104),
         }
 
     @staticmethod
@@ -6915,12 +7005,11 @@ class SectionedInt:
         if isinstance(section, str):
             if section == "unsigned":
                 tab = tuple(range(n))
-            elif section == "signed_low":
-                half = n // 2
-                tab = tuple(r if r < (n - half) else r - n for r in range(n))
-            elif section == "signed_high":
-                half = (n - 1) // 2
-                tab = tuple(r if r <= half else r - n for r in range(n))
+            elif section in ("signed_low", "signed_high"):
+                # Only an even modulus has a tie. The representative changes
+                # by a whole modulus there, so winding must change with it.
+                upper = (n - 1) // 2 if section == "signed_low" else n // 2
+                tab = tuple(r if r <= upper else r - n for r in range(n))
             else:
                 raise ValueError(f"Unknown section mode {section!r}")
             name = section
@@ -7263,62 +7352,46 @@ class ArtifactStripper:
         target_role: str,
         new_role_name: str | None = None,
     ) -> dict[str, Any]:
-        """
-        Construct the canonical minimal-cardinality separator reader directly from surviving
-        blind N'T fibers of `known_roles` over `target_role`, returning an extended Whole
-        whose defect_size drops to 0. When `new_role_name` is None, picks the first unused
-        name in ("next_coord", "next_coord_2", ...) for seamless iterative 10 -> 10+ discovery.
+        """Number distinct targets locally in order of first appearance.
+
+        The largest number of distinct targets on any one exact block is
+        the minimum alphabet size. Its labels use the observed answers.
         """
         w = self.whole
-        if new_role_name is None:
-            cand = "next_coord"
-            suffix = 2
-            while cand in w._role_idx:
-                cand = f"next_coord_{suffix}"
-                suffix += 1
-            chosen_name = cand
-        else:
-            chosen_name = new_role_name
-        cols_k = w._cols(known_roles)
-        col_t = w._cols(target_role)[0]
-        part = w.kernel_partition(known_roles)
-        n = len(w.occurrences)
-        next_vals: list[Any] = [0] * n
-        unresolved_fibers: list[tuple[int, ...]] = []
-        max_split = 1
-        for block in part:
-            ordered_block = tuple(sorted(block))
-            t_keys_order: list[Any] = []
-            t_map: dict[Any, int] = {}
-            for idx in ordered_block:
-                if w._non_equating_in(idx, (col_t,)):
-                    next_vals[idx] = w.rows[idx][col_t]
-                    continue
-                tk = w._keys[idx][col_t]
-                if tk not in t_map:
-                    t_map[tk] = len(t_keys_order)
-                    t_keys_order.append(tk)
-                next_vals[idx] = t_map[tk]
-            if len(t_keys_order) > 1:
-                unresolved_fibers.append(ordered_block)
-                if len(t_keys_order) > max_split:
-                    max_split = len(t_keys_order)
-        # Preserve VOID / one-sided bounds consistently on non-equating rows
-        for idx in range(n):
-            if w._non_equating_in(idx, (col_t,)):
-                next_vals[idx] = w.rows[idx][col_t]
-            elif w._non_equating_in(idx, cols_k):
-                next_vals[idx] = 0
-        extended = w.with_added_role(chosen_name, next_vals)
-        defect_before = w.defect_size(known_roles, target_role)
-        defect_after = extended.defect_size(list(known_roles) + [chosen_name], target_role)
+        known = (known_roles,) if isinstance(known_roles, str) else tuple(known_roles)
+        chosen_name = new_role_name
+        if chosen_name is None:
+            chosen_name = "next_coord"
+            for suffix in itertools.count(2):
+                if chosen_name not in w._role_idx:
+                    break
+                chosen_name = f"next_coord_{suffix}"
+
+        col = w._role_idx[target_role]
+        next_vals = [VOID] * len(w.rows)
+        unresolved = max_split = 0
+        for block in w.kernel_partition(known):
+            labels = {}
+            for i in sorted(block):
+                if not _is_non_equating(w.rows[i][col]):
+                    key = w._keys[i][col]
+                    next_vals[i] = labels.setdefault(key, len(labels))
+            unresolved += int(len(labels) > 1)
+            max_split = max(max_split, len(labels))
+
+        # Zero is an actual label. No number exists without a block and
+        # an exact target. Recording the parents also prevents the next
+        # search from offering its own answer as an independent probe.
+        sources = tuple(dict.fromkeys((*known, target_role)))
+        extended = w.with_added_role(chosen_name, next_vals, derived_from=sources)
         return {
-            "new_role_name": chosen_name,
+            "new_role_name": chosen_name, "derived_from": sources,
+            "outside_exact_domain": tuple(i for i,v in enumerate(next_vals) if v is VOID),
             "values": tuple(next_vals),
-            "unresolved_fiber_count": len(unresolved_fibers),
+            "unresolved_fiber_count": unresolved,
             "minimal_separator_cardinality": max_split,
-            "defect_before": defect_before,
-            "defect_after": defect_after,
+            "defect_before": w.defect_size(known, target_role),
+            "defect_after": extended.defect_size((*known, chosen_name), target_role),
             "extended_whole": extended,
         }
 
@@ -7352,7 +7425,9 @@ class ArtifactStripper:
         non_equating_target = sum(1 for i in range(len(w.occurrences)) if w._non_equating_in(i, (w._role_idx[target_role],)))
         return {
             "deduplication": dedup,
-            "available_from_known": avail["available"],
+            "available_from_known": (None if avail["available"] and
+                                     (not w.rows or acq["outside_exact_domain"]) else avail["available"]),
+            "acquisition_evidence": acq,
             "tautological_from_derivation": avail["tautological_from_derivation"],
             "defect_size": defect_n,
             "obstruction_witness": avail.get("obstruction_pair"),

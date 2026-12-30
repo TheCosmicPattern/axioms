@@ -110,13 +110,18 @@ class TemporalRhythmAndChoreographyEngine:
             and path_integrated_extent == 8
             and duration_span != net_spatial_displacement
         )
-        # Lorentzian proper arc-length squared: straight (0,0)->(5,0) = 25 > broken (0,0)->(3,2)->(5,4) = 5 + 0
-        # Rational twin (0,0)->(5,4)->(10,0): legs 3 + 3 = 6 < 10
+        # Compare paths with the same endpoints. Proper times add,
+        # whereas the squared intervals of the legs need not.
+        def interval(start, end):
+            return (end[0]-start[0])**2 - (end[1]-start[1])**2
+
+        first, bend, last = (0,0), (3,2), (5,4)
+        finish = (10,0)
         lorentz_proper_separated = (
-            (5 * 5 - 0 * 0 == 25)
-            and (3 * 3 - 2 * 2 == 5)
-            and (2 * 2 - 2 * 2 == 0)
-            and (3 + 3 == 6 < 10)
+            interval(first, bend) == 5 < interval(first, last) == 9
+            and interval(bend, last) == 0
+            and interval(last, finish) == 9
+            and 2**2 * interval(first,last) < interval(first,finish) == 100
         )
 
         # Common-mode registration difference invariant under uniform shift
@@ -135,7 +140,8 @@ class TemporalRhythmAndChoreographyEngine:
         sturmian_two_gap_exact = (
             len(beat_idx) == bv
             and sum(gaps) == mv
-            and set(gaps) <= expected_step_set
+            and set(gaps) == expected_step_set
+            and gaps.count(low_gap+1) == mv % bv
         )
         # Conservation: active beats + held complementary beats == mv
         held_idx = tuple(h for h in range(1, mv + 1) if cuts[h] == cuts[h - 1])
@@ -176,8 +182,10 @@ class TemporalRhythmAndChoreographyEngine:
             and active_held_total_exact
             and projective_ratio_scale_invariant
             and tempo_separated_from_ratio
-            and nonuniform_perturbation_breaks_ratio
-            and meter_vs_cycle_separated
+            # A sole gap has no relative length to change. The beat
+            # count and meter can coincide without invalidating the walk.
+            and nonuniform_perturbation_breaks_ratio == (bv > 1)
+            and meter_beat0_positions == tuple(range(0, mv, ms))
             and c2_winding_alias_exact
             and phase_collapses_winding
             and orbit_vs_output_period_separated
@@ -239,8 +247,10 @@ class TemporalRhythmAndChoreographyEngine:
             if p9_syns[i] == p9_syns[j]
         )
         pigeonhole_triggered_at_9 = len(pigeonhole_pairs_len9) >= 1
-        # Full 7-bit word preserves information without syndrome collapse
-        lossless_inversion_9 = (len(set(p9_words)) == 9)
+        # Word 7 shares a syndrome with 0, but it is a different word.
+        # Appending 0 itself instead preserves a tie even at full width.
+        repeated = tuple(w for w in range(128) if w in tight_8_prefixes)
+        lossless_inversion_9 = len(set(p9_words)) == 9 and repeated == tight_8_prefixes
 
         # Epoch Class 3 (CAPTURE_SNAPSHOT_EPOCH): two-part (jd1, jd2) integer+fraction avoids truncation collision
         jd1 = 2460000
@@ -282,6 +292,8 @@ class TemporalRhythmAndChoreographyEngine:
             "pigeonhole_pairs_len9": pigeonhole_pairs_len9,
             "pigeonhole_triggered_at_9": pigeonhole_triggered_at_9,
             "lossless_inversion_9": lossless_inversion_9,
+            "repeated_ninth_words": repeated,
+            "snapshot_step_days": frac_step,
             "four_epoch_classes_separated": snap_separated and weight_derivative_shift_exact and tight_8_zero_collisions and open_tail_typed_lower_bound,
             "barycenter_shift": barycenter_shift,
             "weight_derivative_shift_exact": weight_derivative_shift_exact,
@@ -479,10 +491,11 @@ class TemporalRhythmAndChoreographyEngine:
         jd1 = 2460000
         sub_ns_step_days = Fraction(1, 2 * 86400 * 10**9)  # 0.5 ns in days
         two_part_resolves_subnanosecond = (Fraction(jd1) + sub_ns_step_days != Fraction(jd1))
-        # At magnitude ~2^22 > 2^21, ULP for 53-bit significand is 2^(21 - 52) = 2^-31 days (~4.66e-10 days ~ 40 us >> 1 ns)
-        ieee53_ulp_at_2460000 = Fraction(1, 1 << 31)
+        # The reference day is exact. Below half the upward spacing
+        # an added positive step disappears under nearest rounding.
+        ieee53_ulp_at_2460000 = Fraction(1, 1 << (53-jd1.bit_length()))
         sub_1ns_step = Fraction(1, 86400 * 10**9)
-        ieee64_grid_collapses_1ns = (sub_1ns_step < ieee53_ulp_at_2460000)
+        ieee64_grid_collapses_1ns = (2*sub_1ns_step < ieee53_ulp_at_2460000)
         single_day_truncation_collapses = (2460000 == (jd1 + int(sub_ns_step_days)))
 
         all_ok = (
@@ -520,7 +533,7 @@ class TemporalRhythmAndChoreographyEngine:
     def dispersive_delay_schur_memory_and_lag_cov_audit() -> dict[str, Any]:
         """Verify H_omega dispersive jet inversion, S/X dual-band ambiguity break, Schur 5/2 vs distinct interior (2 vs 8), and forward Lyapunov skew circulation."""
         # 1. Exact RationalJet dispersion operator H_omega = omega^2 d/d_omega (f / omega)
-        # Phase phi(omega) = T0*omega - k_disp/omega evaluated via RationalJet around omega0 = 2
+        # Phase phi(omega) = T0*omega + k_disp/omega at omega0 = 2.
         omega0 = Fraction(2)
         T0, k_disp = Fraction(3), Fraction(4)
         # Non-dispersive linear phase: k_disp = 0 -> group delay = phase delay = T0 -> H_omega vanishes
@@ -528,13 +541,14 @@ class TemporalRhythmAndChoreographyEngine:
         # Check via RationalJet of reciprocal 1/(omega0 + eps):
         inv_omega = RationalJet((omega0, Fraction(1))).inv()
         jet_disp = RationalJet((T0, Fraction(0))) + RationalJet((k_disp, Fraction(0))) * (inv_omega * inv_omega)
-        # Reconstruct (T0, k_disp) from value & derivative at omega0
-        tau_p0 = T0 + k_disp / (omega0 * omega0)
-        tau_g0 = T0 - k_disp / (omega0 * omega0)
+        # Differentiate omega*tau_p to obtain tau_g. Reading both delays
+        # from the input parameters would not test the derivative at all.
+        tau_p0 = jet_disp.c[0]
+        tau_g0 = tau_p0 + omega0*jet_disp.c[1]
         split_delay = (tau_p0 - tau_g0) / 2
         k_rec = split_delay * (omega0 * omega0)
         T0_rec = (tau_p0 + tau_g0) / 2
-        dispersive_inversion_exact = (k_rec == k_disp and T0_rec == T0 and jet_disp.c[0] == tau_p0)
+        dispersive_inversion_exact = (k_rec == k_disp and T0_rec == T0)
         nondispersive_annihilated = (((T0 + Fraction(0)) - (T0 - Fraction(0))) / 2 == 0)
 
         # Two-band plasma (N1, N2): (5, 7) vs (8, 4) share single-pass sum 12, separated by two-pass 2*N1 + N2 (17 vs 20)
@@ -542,14 +556,31 @@ class TemporalRhythmAndChoreographyEngine:
         two_band_sum_preserved = (sum(p1) == sum(p2) == 12)
         multipass_breaks_degeneracy = ((2 * p1[0] + p1[1]) != (2 * p2[0] + p2[1]))
 
-        # 2. Schur interior elimination: K_2 = [[3,-1],[-1,2]] vs K_8 = [[9/2,-4],[-4,8]]
-        # Both give static Schur complement S = 5/2 while having distinct interior eigenvalues (2 vs 8) & memory M(0) = 1/2 vs 2
-        schur_E1 = Fraction(3) - (Fraction(-1) * Fraction(-1)) / Fraction(2)
-        schur_E2 = Fraction(9, 2) - (Fraction(-4) * Fraction(-4)) / Fraction(8)
-        m0_1 = (Fraction(-1) * Fraction(-1)) / Fraction(2)
-        m0_2 = (Fraction(-4) * Fraction(-4)) / Fraction(8)
-        schur_static_aliased = (schur_E1 == schur_E2 == Fraction(5, 2))
-        dynamic_kernel_separates = (m0_1 == Fraction(1, 2) and m0_2 == Fraction(2) and m0_1 != m0_2)
+        # Integrating by parts changes both the kernel and the initial
+        # term. Static stiffness cannot tell which history was used.
+        def history(a, c, d):
+            velocity = Fraction(c*c, d)
+            stiffness = a - velocity
+            position = c*c
+            for s in (0, 1, d):  # Laplace variable, including static response
+                gap = Fraction(1, s+d)
+                # Solve the original two equations before eliminating either
+                # coordinate. At the relaxed initial state the slip vanishes,
+                # so testing only that state could miss a dropped term.
+                for x0, y0 in ((1,0),(0,1),(1,Fraction(-c,d))):
+                    x, _ = _solve_Q_linear([[s+a,c],[c,s+d]],[x0,y0])
+                    rate = s*x - x0
+                    slip = c*gap*(y0+Fraction(c,d)*x0)
+                    if rate != -a*x - c*gap*y0 + position*gap*x:
+                        raise ArithmeticError("position history")
+                    if rate != -stiffness*x - slip - velocity*gap*rate:
+                        raise ArithmeticError("velocity history")
+            return stiffness, position, velocity
+
+        cases = (history(3, -1, 2), history(Fraction(9,2), -4, 8))
+        (schur_E1, schur_E2), position, velocity = zip(*cases)
+        schur_static_aliased = schur_E1 == schur_E2 == Fraction(5, 2)
+        dynamic_kernel_separates = position == (1,16) and velocity == (Fraction(1,2),2)
 
         # 3. Forward Lyapunov equation A C + C A^T = -Q -> skew circulation J = (AC - (AC)^T)/2
         A = [[Fraction(-2), Fraction(1)], [Fraction(-3), Fraction(-2)]]
@@ -569,6 +600,9 @@ class TemporalRhythmAndChoreographyEngine:
         )
         J_circ = (AC[0][1] - AC[1][0]) / 2
         driven_circulation_recovered = (J_circ == Fraction(2) != 0)
+        # Hold the *same* covariance and noise fixed while changing drift.
+        other = [[-2*x for x in row] for row in inv_Q(C_mat)]
+        zero_at_same_covariance = matmul_Q(other,C_mat) == [[-2,0],[0,-2]]
 
         # Symmetric equilibrium twin A_eq = -2 I -> C_eq = I -> J_eq == 0
         A_eq = [[Fraction(-2), Fraction(0)], [Fraction(0), Fraction(-2)]]
@@ -583,6 +617,7 @@ class TemporalRhythmAndChoreographyEngine:
             and multipass_breaks_degeneracy
             and schur_static_aliased
             and dynamic_kernel_separates
+            and zero_at_same_covariance
             and lyapunov_driven_exact
             and driven_circulation_recovered
             and equilibrium_twin_symmetric
@@ -596,8 +631,11 @@ class TemporalRhythmAndChoreographyEngine:
             "schur_E2": schur_E2,
             "schur_static_aliased": schur_static_aliased,
             "dynamic_kernel_separates": dynamic_kernel_separates,
+            "position_kernel_at_zero": position,
+            "velocity_kernel_at_zero": velocity,
             "lyapunov_driven_exact": lyapunov_driven_exact,
             "driven_circulation_recovered": driven_circulation_recovered,
+            "zero_at_same_covariance": zero_at_same_covariance,
             "equilibrium_twin_symmetric": equilibrium_twin_symmetric,
             "all_checks_passed": all_ok,
         }
@@ -654,8 +692,8 @@ class TemporalRhythmAndChoreographyEngine:
             return (len(bad) == 0), sorted(bad)
 
         ok_T, bad_T = _check_descent(("T",))
-        ok_TS, _ = _check_descent(("T", "S"))
-        ok_TV, _ = _check_descent(("T", "V"))
+        ok_TS, bad_TS = _check_descent(("T", "S"))
+        ok_TV, bad_TV = _check_descent(("T", "V"))
         ok_TD, _ = _check_descent(("T", "D"))
         ok_uv, _ = _check_descent(("u", "v"))
 
@@ -663,30 +701,35 @@ class TemporalRhythmAndChoreographyEngine:
         ok_half_drop, _ = _check_descent(("T", "absD"), set(cells) - {(1, 2)})
         ok_whole_drop, _ = _check_descent(("T", "absD"), set(cells) - {(1, 2), (2, 1)})
 
-        # Concrete step witness where T stays constant (7 -> 7) while |D| drops or D evolves
-        # On u=1,v=5: (10*1)=10 -> q=1,r=3; (10*5)=50 -> q=7,r=1 -> T=8, next=(3,1): (10*3)=30->q=4,r=2; (10*1)=10->q=1,r=3 -> T=5
-        # Find exact flat-T witness in the 42 cells
+        # A fixed sum can hide a change of the signed difference.
         flat_t_witness = tuple(
             ((c[0], c[1]), cell_data[c]["next"], (cell_data[c]["T"], cell_data[c]["D"]))
             for c in cells
             if cell_data[c]["T"] == cell_data[cell_data[c]["next"]]["T"]
         )[0]
-        # Walk orbit from (1, 2) checking lexicographic / deterministic transition
+        # Descent here means a well-defined map on a quotient.
+        # A strict decrease would be impossible around a nontrivial cycle.
         cur = (1, 2)
         descent_path = []
-        for _ in range(6):
-            descent_path.append((cur, cell_data[cur]["T"], cell_data[cur]["D"]))
+        seen = set()
+        while cur not in seen:
+            seen.add(cur)
+            descent_path.append((cur,cell_data[cur]["T"],cell_data[cur]["D"]))
             cur = cell_data[cur]["next"]
-
-        t_only_strict_stalls = (not ok_T) and (bad_T == [(5,), (6,), (7,), (12,)]) and (not ok_TS) and (not ok_TV)
-        lex_descends_every_step = ok_TD and ok_uv and (not ok_half_drop) and ok_whole_drop
+        t_only_strict_stalls = (not ok_T and bad_T == [(5,), (6,), (7,), (12,)]
+                                and not ok_TS and bad_TS == [(5,5),(6,8),(12,6)]
+                                and not ok_TV and bad_TV == [(7,-1),(7,1)])
+        step_determined = (ok_TD and ok_uv and not ok_half_drop and ok_whole_drop
+                           and cur == (1,2) and len(seen) == 6)
+        decreasing = all((row["T"],row["D"]) > (cell_data[row["next"]]["T"],cell_data[row["next"]]["D"])
+                         for row in cell_data.values())
         all_ok = (
             ratio_stays_one
             and denominator_halves
             and omitting_denominator_fails_limit
             and numerator_balance_exact
             and t_only_strict_stalls
-            and lex_descends_every_step
+            and step_determined and not decreasing
         )
         return {
             "quotient_pairs": quotient_pairs,
@@ -699,7 +742,10 @@ class TemporalRhythmAndChoreographyEngine:
             "t_only_collision_heights": tuple(b[0] for b in bad_T),
             "flat_t_step_witness": flat_t_witness,
             "descent_path": tuple(descent_path),
-            "lex_descends_every_step": lex_descends_every_step,
+            "lex_descends_every_step": decreasing,
+            "step_determined_by_signed_pair": step_determined,
+            "T_S_conflicts": bad_TS,
+            "T_V_conflicts": bad_TV,
             "partial_fiber_drop_rejected": not ok_half_drop,
             "whole_fiber_drop_admitted": ok_whole_drop,
             "all_checks_passed": all_ok,
@@ -754,36 +800,47 @@ class DifferentialSyndromeAndRetimingEngine:
         turyn_twin_distinct_from_rm = (turyn_twin != set(rm_code))
 
         # Horizon translations over 16 sections x 8 horizons == 128 charts
-        rm_horizon_charts = {(c, h, _translate8(c, h)) for c in rm_code for h in range(8)}
-        horizon_128_charts_exact = (len(rm_horizon_charts) == 128)
+        horizon_128_charts_exact = all(
+            {_translate8(c,h) for c in code} == set(code)
+            and all(_translate8(_translate8(c,h),h)==c for c in code)
+            for code in (rm_code,turyn_twin) for h in range(8)
+        )
 
-        # Layer 2: [7,4,3] non-homomorphism on addition & exhaustive all-7 weight-1 errors & weight-2 folding
-        layer2_non_homomorphism = any(_syn7_vec((a + b) & 127) != (_syn7_vec(a) ^ _syn7_vec(b)) for a in range(32) for b in range(32))
+        # The syndrome can miss a nonzero *internal carry word*. Count
+        # the assignments independently from runs of the carry bits.
+        counts = [0]*128
+        agreements = 0
+        for a in range(128):
+            for b in range(128):
+                total = (a+b) & 127
+                carry = total ^ a ^ b
+                counts[carry] += 1
+                matches = _syn7_vec(total) == (_syn7_vec(a) ^ _syn7_vec(b))
+                if matches != (carry in ker7):
+                    raise ArithmeticError("carry syndrome")
+                agreements += matches
+        expected = [0 if c & 1 else 4*3**(6-_popcount((c ^ (c<<1)) & 127))
+                    for c in range(128)]
+        layer2_non_homomorphism = counts == expected and counts[0] < agreements < 128**2
         w1_errs = [1 << i for i in range(7)]
         layer2_w1_collapses = all((w1 ^ _err7_coset(_syn7_vec(w1))) == 0 for w1 in w1_errs)
-        # Weight-2 addition swaps coset leaders in fixed-point-free 2-cycles on [7,4,3] vs clean (7,21) bit-0 partition on [8,4,4]
-        w2_7 = [(1 << i) | (1 << j) for i in range(7) for j in range(i + 1, 7)]
-        leader_map = {e: _err7_coset(_syn7_vec(e)) for e in w2_7}
-        layer2_w2_fixed_point_free_2cycles = (len(w2_7) == 21 and all(v != 0 and (v not in w2_7) for v in leader_map.values()))
+        # Each fixed two-bit change permutes syndrome classes in pairs.
+        # Sending the 21 errors to seven leaders is a different map.
+        w2_7 = [(1 << i) | (1 << j) for i in range(7) for j in range(i+1,7)]
+        leaders = tuple(_err7_coset(i) for i in range(8))
+        def step(e, leader):
+            return _err7_coset(_syn7_vec(leader ^ e))
+        layer2_w2_fixed_point_free_2cycles = all(
+            step(e,w) != w and step(e,step(e,w)) == w for w in leaders for e in w2_7
+        )
         w2_8 = [(1 << i) | (1 << j) for i in range(8) for j in range(i + 1, 8)]
         touch_bit0 = sum(1 for e in w2_8 if (e & 1) != 0)
         no_bit0 = sum(1 for e in w2_8 if (e & 1) == 0)
         layer2_h8_weight2_split = (touch_bit0, no_bit0)
         layer2_h8_weight2_exact = (layer2_h8_weight2_split == (7, 21) and all(_syn8(e) != 0 for e in w2_8))
 
-        # Layer 3: [7,4,3] x [8,4,4] 4096 bijection & EpochInverse (info4 << 4) | syn4 non-circular 8-bit roundtrip
-        info4_to_rm = {i: (0 if i == 0 else rm_code[i]) for i in range(16)}
-        # Construct explicit 16x16 info4-section x syn4 bijection via basis
-        c_basis = rm_rows
-        s_basis = (0x01, 0x02, 0x04, 0x08)
-        rm_by_info = []
-        for idx in range(16):
-            cw = 0
-            for b_i in range(4):
-                if (idx >> b_i) & 1:
-                    cw ^= c_basis[b_i]
-            rm_by_info.append(cw)
-        layer3_lens_all_4096 = (len(set(rm_by_info)) == 16 and len(rm_by_info) * 256 == 4096)
+        # The basis of an extended code labels sixteen reference words.
+        # Check the paired inverse below on every individual byte.
 
         # Canonical coset leader table for [8,4,4]: 1 minimal leader per nonzero 4-bit syndrome (8 weight-1 + 7 min weight-2)
         coset_leader: dict[int, int] = {}
@@ -825,9 +882,14 @@ class DifferentialSyndromeAndRetimingEngine:
                     out |= 1 << r_idx
             return out
 
-        epoch_inv_ok = (
-            all(_apply_gf2(m_inv, (_info4(b_val) << 4) | _syn8(b_val)) == b_val for b_val in range(256))
-            and all(_syn8(c) == 0 and _info4(c) != 0 for c in rm_code if c != 0)
+        def address(word):
+            return (_info4(word)<<4) | _syn8(word)
+
+        epoch_inv_ok = (all(_apply_gf2(m_inv,address(x))==x for x in range(256))
+                        and len({_info4(c) for c in rm_code})==16)
+        layer3_lens_all_4096 = all(
+            _apply_gf2(m_inv,address(c)^address(x)) == c^x
+            for c in rm_code for x in range(256)
         )
 
         # Layer 4: Exhaustive 32,640 distinct pairs (128 even-parity tx x 255 rx != tx) & GF(2) dual-channel EpochInverse recovery
@@ -906,6 +968,8 @@ class DifferentialSyndromeAndRetimingEngine:
             "turyn_twin_distinct_from_rm": turyn_twin_distinct_from_rm,
             "horizon_128_charts_exact": horizon_128_charts_exact,
             "layer2_non_homomorphism": layer2_non_homomorphism,
+            "syndrome_agreements_on_addition": agreements,
+            "missed_internal_carries": agreements-counts[0],
             "layer2_w1_collapses": layer2_w1_collapses,
             "layer2_w2_fixed_point_free_2cycles": layer2_w2_fixed_point_free_2cycles,
             "layer2_h8_weight2_split": layer2_h8_weight2_split,
@@ -1005,8 +1069,11 @@ class DifferentialSyndromeAndRetimingEngine:
         zero_syndrome_0x2a_separated = (_syn7_vec(0x2A) == 0 and saw_0x2a and moves_ok == 420)
         # Order separation: (65, 66) vs (66, 65) share total XOR 65^66 yet differ at prefix index 0
         order_separated = (_pref_xor((65, 66))[0] != _pref_xor((66, 65))[0] and _pref_xor((65, 66))[1] == _pref_xor((66, 65))[1])
-        # Intra-gap trace [p, p]: flipping twice in same gap collapses gap prefix unless sub-position index is retained
-        intra_gap_trace_separates = (_boundary_deriv(_pref_xor((65, 65 ^ 0x2A ^ 0x2A))) == [65, 65])
+        # Opposite mutations at one address cancel in the final word.
+        # Read the actual intermediate value before the second toggle.
+        path = (65,65^0x2A,65)
+        intra_gap_trace_separates = (_boundary_deriv(path)[1:]==[0x2A,0x2A]
+                                     and _boundary_deriv(path[::2])[1:]==[0])
 
         all_ok = (
             turyn_golay_exact
@@ -1040,9 +1107,16 @@ class DifferentialSyndromeAndRetimingEngine:
         bound = 2
         bounded = (1, -1, 1, -1, 0)
         secular = (2, 2, 2, 2, 2)
-        cum_b = tuple(sum(bounded[: k + 1]) for k in range(len(bounded)))
-        cum_s = tuple(sum(secular[: k + 1]) for k in range(len(secular)))
-        bounded_vs_secular_separated = (max(abs(v) for v in cum_b) <= 2 * bound) and (max(abs(v) for v in cum_s) > 2 * bound)
+        # A single origin must work at every prefix, including the start.
+        # Testing absolute changes from the first contact can miss a
+        # larger excursion between two interior contacts.
+        def spread(steps):
+            sums = [0]
+            for step in steps:
+                sums.append(sums[-1]+step)
+            return max(sums)-min(sums)
+        bounded_vs_secular_separated = (spread(bounded) <= 2*bound < spread(secular)
+                                        and spread((3,-6,3)) > 2*bound)
         # Codeword slip in [7,4,3]: syn == 0 with nonzero word 0x07
         cw_slip = 0b0000111
         discrete_slip_detected = (_syn7_vec(cw_slip) == 0 and cw_slip != 0)
@@ -1060,17 +1134,21 @@ class DifferentialSyndromeAndRetimingEngine:
                 rows.append((Fraction(1, 8), Fraction(1, 16), jm, jd, phys, leaky))
         w_disp = Whole.from_tuples(["j_acq", "j_enc", "j_medium", "j_display", "phys", "leaky"], rows)
         display_ablation_invariant = (w_disp.defect_size(["j_acq", "j_enc", "j_medium"], "phys") == 0)
-        display_leak_twin_fails = (w_disp.defect_size(["j_acq", "j_enc", "j_medium"], "leaky") > 0)
+        display_leak_twin_fails = (w_disp.defect_size(["j_acq","j_enc","j_medium"], "leaky") > 0
+                                   and w_disp.defect_size(["j_acq","j_enc"], "phys") > 0)
 
-        # 3. Schur pairwise vs joint marginal positivity (-7/25 vs 1/2) on 3x3 exact rational PSD block matrices
-        # Bad matrix B = [[1, 4/5, 4/5], [4/5, 1, 0], [4/5, 0, 1]]: each 2x2 minor is 1 - 16/25 = 9/25 > 0, yet joint Schur is 1 - 32/25 = -7/25 < 0.
-        schur_12 = Fraction(1) - Fraction(16, 25)
-        schur_13 = Fraction(1) - Fraction(16, 25)
-        schur_bad_joint = Fraction(1) - Fraction(16, 25) - Fraction(16, 25)
-        # Passing twin with off-diagonal 1/2 each: 1 - 1/4 - 1/4 = 1/2 > 0
-        schur_ok_joint = Fraction(1) - Fraction(1, 4) - Fraction(1, 4)
-        schur_2x2_minors = (schur_12, schur_13)
-        schur_pairwise_vs_joint_exact = (schur_12 > 0 and schur_13 > 0 and schur_bad_joint == Fraction(-7, 25) and schur_ok_joint == Fraction(1, 2))
+        # Two orthogonal predictors plus a target. The third principal
+        # minor is the predictor block. Changing both signs preserves all three.
+        def schur(c):
+            return [[1,c,c],[c,1,0],[c,0,1]]
+        matrix = schur(Fraction(4,5))
+        minors = tuple(det_Q([[matrix[a][b] for b in pair] for a in pair])
+                       for pair in ((0,1),(0,2),(1,2)))
+        schur_bad_joint = det_Q(matrix)
+        schur_ok_joint = det_Q(schur(Fraction(1,2)))
+        schur_pairwise_vs_joint_exact = (minors == (Fraction(9,25),Fraction(9,25),1)
+                                        and schur_bad_joint == det_Q(schur(Fraction(-4,5))) == Fraction(-7,25)
+                                        and schur_ok_joint == Fraction(1,2))
 
         # 4. Zero-Tikhonov rank-1 pseudoinverse C_F^+ & range-consistency residual V - C_F C_F^+ V == 0 vs nonzero Tikhonov regularization
         u_col = [Fraction(1), Fraction(2)]
@@ -1084,8 +1162,14 @@ class DifferentialSyndromeAndRetimingEngine:
         range_residual_zero = ([[V_in[r][0] - proj_V[r][0]] for r in range(2)] == [[Fraction(0)], [Fraction(0)]])
         # Check exact idempotency C_F C_pinv C_F == C_F vs Tikhonov (eps=1 -> 25/26 scaling distortion)
         zero_tikhonov_exact = (matmul_Q(matmul_Q(C_F, C_pinv), C_F) == C_F) and range_residual_zero
-        tikhonov_distorted_scale = Fraction(25, 26)
-        tikhonov_invents_null_energy = (tikhonov_distorted_scale != Fraction(1))
+        # Solve the regularized normal equations for each direction.
+        # Shrinking a visible component creates no component in the nullspace.
+        normal = matmul_Q(C_F,C_F)
+        for i in range(2):
+            normal[i][i] += 1
+        fitted = matmul_Q(C_F, matmul_Q(inv_Q(normal),C_F))
+        tikhonov_distorted_scale = matmul_Q(fitted, V_in)
+        tikhonov_invents_null_energy = any(_mat_vec_Q_exact(fitted, [-2,1]))
 
         all_ok = (
             bounded_vs_secular_separated
@@ -1096,7 +1180,8 @@ class DifferentialSyndromeAndRetimingEngine:
             and display_leak_twin_fails
             and schur_pairwise_vs_joint_exact
             and zero_tikhonov_exact
-            and tikhonov_invents_null_energy
+            and tikhonov_distorted_scale == [[Fraction(25,26)],[Fraction(25,13)]]
+            and not tikhonov_invents_null_energy
         )
         return {
             "bounded_vs_secular_separated": bounded_vs_secular_separated,
@@ -1105,12 +1190,14 @@ class DifferentialSyndromeAndRetimingEngine:
             "interferometric_exact": interferometric_exact,
             "display_ablation_invariant": display_ablation_invariant,
             "display_leak_twin_fails": display_leak_twin_fails,
-            "schur_2x2_minors": schur_2x2_minors,
+            "schur_2x2_minors": minors[:2],
+            "all_principal_pairs": minors,
             "schur_bad_joint": schur_bad_joint,
             "schur_ok_joint": schur_ok_joint,
             "schur_pairwise_vs_joint_exact": schur_pairwise_vs_joint_exact,
             "zero_tikhonov_exact": zero_tikhonov_exact,
             "tikhonov_invents_null_energy": tikhonov_invents_null_energy,
+            "regularized_projection": tikhonov_distorted_scale,
             "all_checks_passed": all_ok,
         }
 
@@ -1314,7 +1401,10 @@ class DifferentialSyndromeAndRetimingEngine:
                 d = [(v[0], -v[1], v[2]) for v in d]
             return _det3(d[0], d[1], d[2])
 
-        xi_1_seq = tuple(_xi_h(t, 1) for t in range(4))
+        # The stride is part of the observation. A fourth step can reverse
+        # orientation even when the first three strides have the same sign.
+        xi_1_seq = tuple(_xi_h(t,1) for t in range(4))
+        xi_tumble_h3 = _xi_h(0,3)
         xi_4_seq = tuple(_xi_h(t, 4) for t in range(4))
         xi_tumble_h1 = xi_1_seq[0]
         xi_tumble_h4 = xi_4_seq[0]
@@ -1329,6 +1419,8 @@ class DifferentialSyndromeAndRetimingEngine:
         unsigned_dot_blind_to_mirror = (_dot_Q_exact(list(v1), list(v1)) == _dot_Q_exact(list(v1_mir), list(v1_mir)))
         finite_offset_sign_tumbling = (
             all(val == Fraction(64, 125) > 0 for val in xi_1_seq)
+            and all(_xi_h(0,h) == 4*h*_helix(h)[1]*(1-_helix(h)[0])**2
+                    for h in (1,2,3,4))
             and all(val == Fraction(-7134511104, 244140625) < 0 for val in xi_4_seq)
         )
         # Distinguish parameter reversal t -> -t vs route swap vs ambient mirror
@@ -1358,7 +1450,7 @@ class DifferentialSyndromeAndRetimingEngine:
             "xi_pos": xi_pos,
             "xi_mir": xi_mir,
             "xi_tumble_h1": xi_tumble_h1,
-            "xi_tumble_h3": xi_tumble_h4,
+            "xi_tumble_h3": xi_tumble_h3,
             "xi_tumble_h4": xi_tumble_h4,
             "chirality_separates_mirror": chirality_separates_mirror,
             "unsigned_dot_blind_to_mirror": unsigned_dot_blind_to_mirror,
