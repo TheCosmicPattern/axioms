@@ -57,7 +57,7 @@ L8_AXIOMS_Current_Release	f86ee47b43c93d7f	12884	1798658760	0	2	0		relations/log
 L8_AXIOMS_Current_Release	9d6b4ba1b026bf3a	13681	1797871298	2	2	0		relations/measure_probability_and_martingales.md
 L8_AXIOMS_Current_Release	5493d892dc2265a4	13334	1797871299	0	1	0		relations/physical_constants_and_dimensional_incidence.md
 L8_AXIOMS_Current_Release	300532b38e9ca782	16757	1798659239	0	1	0		relations/polytemporal_retiming_plural_jitter_and_differential_upgrades.md
-L8_AXIOMS_Current_Release	88da6f269dc50942	21314	1797871340	0	3	0		relations/residual_transport_and_compactification_walls.md
+L8_AXIOMS_Current_Release	2668b134e9b5b343	22275	1798695402	0	4	0		relations/residual_transport_and_compactification_walls.md
 L8_AXIOMS_Current_Release	77a32b59ac24b2a1	15495	1797871341	1	2	0		relations/scene_presentation_and_standards.md
 L8_AXIOMS_Current_Release	23d9941824e95da5	24526	1797871342	0	2	0		relations/silicon_bit_routing_and_carriers.md
 L8_AXIOMS_Current_Release	ae95ff6d799987c7	20775	1797871343	0	1	0		relations/spectral_boundary_and_physical_responses.md
@@ -75,4 +75,4 @@ L8_AXIOMS_Current_Release	7edf60a0574db7f6	74689	1797749214	0	0	0		terminology/T
 L8_AXIOMS_Current_Release	2ed8bb5674ce0e34	46602	1798662586	0	0	0		verification/probes.py
 L8_AXIOMS_Current_Release	19c2bf61ba2b98e5	3552	1798658250	0	0	0		verification/retained_conditions.py
 L8_AXIOMS_Current_Release	3a2f729e34b5413b	34018	1798658672	0	7	0		verification/self_audit_axioms.py
-L8_AXIOMS_Current_Release	1d707ea9e4f1a56e	15895	1798268902	0	4	0		verification/verify_relational_arithmetic.py
+L8_AXIOMS_Current_Release	39002e1e20800a57	15593	1798695402	0	3	0		verification/verify_relational_arithmetic.py

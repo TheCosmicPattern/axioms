@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Copied unchanged, apart from this line, from the programs of Relational Distinction, the monograph whose Theorem E(d)(3) it checks (2026-12-10). That repository is not yet public; this copy lets the statement in relations/residual_transport_and_compactification_walls.md section 3.2 be checked here.
 """Prime-side relational arithmetic verifier (`RA1`–`RA5`, zero zeros used).
 
 Python 3 standard library only (`math`, `sys`). Refuses to run under `python -O`.

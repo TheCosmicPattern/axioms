@@ -116,6 +116,17 @@ jobs:
           python3 -B -W error verification/self_audit_axioms.py --check-manifest
           python3 -B -W error shipping_pack/verify_shipping_pack.py
           python3 -B -W error verification/verify_relational_arithmetic.py
+          python3 -B -W error - <<'PY'
+          # The pole can vanish while the gamma term survives. Cancel
+          # the weight with a test function so the integrand is one.
+          from verification import verify_relational_arithmetic as ra
+          from math import exp
+          lag = 1 + 2*ra.EPS
+          def test(v):
+              u = v + lag
+              return exp(u/2)*(1-exp(-2*u))
+          assert abs(ra.arch(lag,[1/4],test) + 4*ra.EPS) < 1e-12
+          PY
       - name: Verify standalone clean-room copy of pure_relations
         if: matrix.os == 'ubuntu-latest'
         run: |
